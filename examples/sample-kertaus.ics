@@ -1,0 +1,74 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//finland-homework-coach//EN
+CALSCALE:GREGORIAN
+X-WR-TIMEZONE:Europe/Helsinki
+BEGIN:VTIMEZONE
+TZID:Europe/Helsinki
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:EEST
+DTSTART:19700329T030000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:EET
+DTSTART:19701025T040000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:e29aa9e6-9984-4772-b8e6-8f079b1ec6b1@finland-homework-coach
+DTSTAMP:20261202T211432Z
+DTSTART;TZID=Europe/Helsinki:20261203T183000
+DTEND;TZID=Europe/Helsinki:20261203T184000
+SUMMARY:🍚 饭桌复习 2 题（30 秒/题）
+DESCRIPTION:[第1天] jäljellä = 剩下\n问：你有 20 欧，花了 7 
+ 欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
+ 下要用减法”，20 − 7 = 13\n\n[第1天] kertaa niin paljon = 几倍
+ 那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
+ 几页？\n关键点：说出“乘以 2”，20 页
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:5819f610-9bc0-42e6-bf6e-5e5fb89c8e0d@finland-homework-coach
+DTSTAMP:20261202T211432Z
+DTSTART;TZID=Europe/Helsinki:20261205T183000
+DTEND;TZID=Europe/Helsinki:20261205T184000
+SUMMARY:🍚 饭桌复习 2 题（30 秒/题）
+DESCRIPTION:[第3天] jäljellä = 剩下\n问：你有 20 欧，花了 7 
+ 欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
+ 下要用减法”，20 − 7 = 13\n\n[第3天] kertaa niin paljon = 几倍
+ 那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
+ 几页？\n关键点：说出“乘以 2”，20 页
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:e999f9ac-50bc-4bf8-a77e-b16ec174b54a@finland-homework-coach
+DTSTAMP:20261202T211432Z
+DTSTART;TZID=Europe/Helsinki:20261209T183000
+DTEND;TZID=Europe/Helsinki:20261209T184000
+SUMMARY:🍚 饭桌复习 2 题（30 秒/题）
+DESCRIPTION:[第7天] jäljellä = 剩下\n问：你有 20 欧，花了 7 
+ 欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
+ 下要用减法”，20 − 7 = 13\n\n[第7天] kertaa niin paljon = 几倍
+ 那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
+ 几页？\n关键点：说出“乘以 2”，20 页
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+END:VCALENDAR

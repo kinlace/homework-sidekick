@@ -1,0 +1,38 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "finland-homework-coach",
+  "version": "0.6.5",
+  "description": "帮在芬兰的移民家长每天 5–10 分钟辅导孩子：看懂芬兰语/瑞典语作业和 Wilma，诊断错题真实错因，给一张一级一级提问的今日辅导卡，安排 1/3/7 天口头复习。",
+  "keywords": [
+    "education",
+    "parents",
+    "finland",
+    "homework",
+    "wilma"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "辅导锦囊 Homework Sidekick",
+        "shortDescription": "看懂芬兰语作业，教家长一步步引导孩子",
+        "longDescription": "给在芬兰的移民家长用（尤其是看不懂芬兰语或瑞典语的华人家长）。拍下孩子的作业、试卷、课本页或 Wilma 消息，用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算。最后给一张今日辅导卡：先夸孩子做对的一步，再一级一级地提问，让孩子自己想出来，尽量不直接给答案；还有第 1、3、7 天的口头复习卡和可打印的同类题练习纸。家长每天 5–10 分钟，孩子在自己的作业本上做，不用看屏幕。这是给家长用的工具，不面向儿童。\n\nHomework Sidekick: an AI homework sidekick for immigrant parents in Finland, inside ChatGPT. Snap a photo of your child's Finnish or Swedish homework; it explains the task in your own language, finds the real cause of each mistake (the Finnish wording or the math), and gives you a 5-minute coaching card of guiding questions so your child works it out on their own. For parents, not for children.",
+        "category": "Education",
+        "capabilities": [
+          "Read"
+        ],
+        "defaultPrompt": [
+          "我拍了孩子的作业，帮我看看哪里错了，今晚怎么一步步问孩子",
+          "帮我看懂老师在 Wilma 上发的这条消息，要不要回复",
+          "孩子下周三考试，帮我排个每天 10 分钟的复习计划"
+        ],
+        "developerName": "Zhao Hanbo",
+        "logo": "./assets/logo.png",
+        "privacyPolicyURL": "https://parentrecap.com/privacy/homework-coach/",
+        "supportURL": "https://parentrecap.com/contact/"
+      }
+    }
+  },
+  "author": {
+    "name": "Zhao Hanbo"
+  }
+}

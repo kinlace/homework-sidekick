@@ -1,0 +1,74 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//finland-homework-coach//EN
+CALSCALE:GREGORIAN
+X-WR-TIMEZONE:Europe/Helsinki
+BEGIN:VTIMEZONE
+TZID:Europe/Helsinki
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:EEST
+DTSTART:19700329T030000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:EET
+DTSTART:19701025T040000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:925dd958-43ba-4b49-a70d-73c3b37bf9d2@finland-homework-coach
+DTSTAMP:20261203T090343Z
+DTSTART;TZID=Europe/Helsinki:20261204T183000
+DTEND;TZID=Europe/Helsinki:20261204T184000
+SUMMARY:🍚 饭桌复习 3 题（30 秒/题）
+DESCRIPTION:[第1天] jäljellä = 剩下\n问：你有 30 欧，花了 12 
+ 欧，jäljellä 是多少？\n关键点：用减法，18 欧\n\n[第1天] 
+ viikossa = 一周里\n问：每天读 12 页，viikossa 读几页？\n关
+ 键点：12 · 7 = 84 页\n\n[第1天] 通分\n问：2/3 + 1/6 等于多少
+ ？第一步做什么？\n关键点：先通分，4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:c929674c-c003-452b-bb5f-a97ba7b161b5@finland-homework-coach
+DTSTAMP:20261203T090343Z
+DTSTART;TZID=Europe/Helsinki:20261206T183000
+DTEND;TZID=Europe/Helsinki:20261206T184000
+SUMMARY:🍚 饭桌复习 3 题（30 秒/题）
+DESCRIPTION:[第3天] jäljellä = 剩下\n问：你有 30 欧，花了 12 
+ 欧，jäljellä 是多少？\n关键点：用减法，18 欧\n\n[第3天] 
+ viikossa = 一周里\n问：每天读 12 页，viikossa 读几页？\n关
+ 键点：12 · 7 = 84 页\n\n[第3天] 通分\n问：2/3 + 1/6 等于多少
+ ？第一步做什么？\n关键点：先通分，4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2aef7cbd-bb39-42b3-8861-ad579acfb8b6@finland-homework-coach
+DTSTAMP:20261203T090343Z
+DTSTART;TZID=Europe/Helsinki:20261210T183000
+DTEND;TZID=Europe/Helsinki:20261210T184000
+SUMMARY:🍚 饭桌复习 3 题（30 秒/题）
+DESCRIPTION:[第7天] jäljellä = 剩下\n问：你有 30 欧，花了 12 
+ 欧，jäljellä 是多少？\n关键点：用减法，18 欧\n\n[第7天] 
+ viikossa = 一周里\n问：每天读 12 页，viikossa 读几页？\n关
+ 键点：12 · 7 = 84 页\n\n[第7天] 通分\n问：2/3 + 1/6 等于多少
+ ？第一步做什么？\n关键点：先通分，4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:今晚随口问孩子几个问题
+END:VALARM
+END:VEVENT
+END:VCALENDAR

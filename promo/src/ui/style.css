@@ -1,0 +1,55 @@
+:root{--ink:#1A1D27;--cream:#FBF6EA;--night:#0F1B33;--night2:#1C2D52;--yellow:#FFD23F;--orange:#FF6B35;--teal:#17A398;--blue:#2457D6;--red:#E5392E;--soft:#6A6F80;--line:#E9E1CF}
+*{box-sizing:border-box}
+html,body{margin:0;font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.fi{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-style:italic;font-weight:700;color:var(--blue)}
+b{font-weight:800}
+/* —— 聊天气泡 —— */
+.user{display:inline-flex;flex-direction:column;align-items:flex-end;gap:12px;width:560px}
+.user img{width:250px;border-radius:22px;border:5px solid #fff;box-shadow:0 6px 18px rgba(20,30,60,.18);display:block}
+.user .b{background:var(--blue);color:#fff;font-size:31px;line-height:1.42;font-weight:600;padding:20px 26px;border-radius:30px 30px 8px 30px}
+.ai{width:680px;background:#fff;border-radius:8px 30px 30px 30px;padding:22px 26px;font-size:31px;line-height:1.48;font-weight:500;box-shadow:0 4px 14px rgba(20,30,60,.08)}
+.ai mark{background:linear-gradient(transparent 58%,#FFE27A 58%);font-weight:800;color:inherit}
+/* —— 错因表 —— */
+.tbl{width:680px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 4px 14px rgba(20,30,60,.08)}
+.tbl .h{display:flex;background:#EEF2FB;color:#4A5370;font-size:24px;font-weight:700;padding:12px 24px}
+.tbl .h span:first-child{width:116px}.tbl .h span:nth-child(2){flex:1}
+.tbl .r{display:flex;align-items:flex-start;padding:18px 24px;border-top:2px solid #EEF0F5}
+.tbl .n{width:116px;white-space:nowrap;flex:none;font-size:28px;font-weight:800;color:#4A5370;padding-top:4px}
+.tbl .c{flex:1}
+.tbl .eq{font-size:33px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
+.tbl .eq s{color:var(--red);text-decoration-thickness:3px;font-weight:600}
+.tbl .eq i{font-style:normal;color:var(--soft);margin:0 8px;font-weight:500}
+.tbl .eq u{text-decoration:none;color:#0E8A62}
+.tbl .why{margin-top:8px;font-size:26px;line-height:1.4;color:#3A3F52;font-weight:500}
+.chip{display:inline-block;font-size:23px;font-weight:800;border-radius:999px;padding:3px 14px;margin-right:8px;vertical-align:2px}
+.chip.read{background:#FFE9A8;color:#6B4A00}.chip.calc{background:#E4E8F1;color:#4A5370}
+.tbl .f{padding:14px 24px;border-top:2px solid #EEF0F5;font-size:26px;color:#0E8A62;font-weight:700}
+/* —— 今晚卡片 / 复习卡 —— */
+.card{width:680px;background:#FFFDF6;border-radius:30px;border:3px solid #F1DFA8;box-shadow:0 8px 24px rgba(60,40,0,.12);overflow:hidden}
+.card .hd{background:linear-gradient(135deg,#17233F,#2A3F70);color:#fff;font-size:36px;font-weight:900;padding:18px 26px;display:flex;justify-content:space-between;align-items:center}
+.card .hd small{font-size:22px;font-weight:600;opacity:.8}
+.card .row{display:flex;gap:14px;padding:15px 24px 15px 20px;font-size:29px;line-height:1.42;font-weight:500;border-top:2px dashed #F0E6C8}
+.card .hd + .row{border-top:none}
+.card .row .e{width:42px;flex:none;font-size:31px;text-align:center}
+.card .row .t{flex:1}
+.card .row .k{font-weight:800}
+.card .sub{margin:0;padding:0 24px 0 76px;font-size:28px;line-height:1.42;font-weight:500}
+.card .sub .l{padding:9px 14px;border-radius:14px;margin-bottom:6px;background:#FFF6D6}
+.card .sub .l:last-child{margin-bottom:16px}
+.card .tag{display:inline-block;background:var(--orange);color:#fff;font-weight:900;font-size:24px;border-radius:10px;padding:1px 12px;margin-right:8px;vertical-align:2px}
+.card.review .hd{background:linear-gradient(135deg,#0E6F68,#17A398)}
+.card.review .q{position:relative;padding:16px 24px 16px 78px;border-top:2px dashed #DCEFEA;font-size:28px;line-height:1.42;font-weight:500}
+.card.review .hd + .q{border-top:none}
+.card.review .q .a{display:block;font-weight:800;font-size:28px}
+.card.review .q .ok{color:#0E8A62;font-weight:700;font-size:26px;margin-top:4px}
+.card.review .q .tip{color:var(--soft);font-size:25px;margin-top:2px}
+.num{display:inline-block;width:40px;height:40px;line-height:40px;text-align:center;border-radius:50%;background:var(--teal);color:#fff;font-weight:900;font-size:25px;position:absolute;left:24px;top:17px}
+/* —— 日历通知 —— */
+.notif{width:680px;background:rgba(250,250,252,.96);border-radius:34px;padding:20px 24px;display:flex;gap:18px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.notif .ic{width:76px;height:76px;border-radius:18px;background:#fff;flex:none;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);text-align:center}
+.notif .ic .m{background:var(--red);color:#fff;font-size:17px;font-weight:800;line-height:24px}
+.notif .ic .d{font-size:40px;font-weight:300;line-height:50px}
+.notif .tx{flex:1}
+.notif .top{display:flex;justify-content:space-between;font-size:23px;color:#70748A;font-weight:600}
+.notif .ti{font-size:31px;font-weight:800;margin-top:2px}
+.notif .de{font-size:26px;color:#3A3F52;margin-top:2px;font-weight:500}

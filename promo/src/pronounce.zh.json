@@ -1,0 +1,14 @@
+{
+  "_说明": "强制读音词典：词 → 带数字声调的拼音（5 为轻声）。Kokoro 中文配音会按这里读。改完运行 tools/zh_pron.py 核对。",
+  "干了": "gan1 le5", "变干": "bian4 gan1", "干后": "gan1 hou4", "水干了": "shui3 gan1 le5",
+  "没过多久": "mei2 guo4 duo1 jiu3",
+  "就得": "jiu4 dei3", "刹得": "sha1 de5", "开得": "kai1 de5", "转得": "zhuan4 de5", "离得": "li2 de5",
+  "往后转": "wang3 hou4 zhuan4", "往前转": "wang3 qian2 zhuan4", "转到": "zhuan4 dao4", "刚好": "gang1 hao3",
+  "越转越快": "yue4 zhuan4 yue4 kuai4", "倒转": "dao4 zhuan4", "在转": "zai4 zhuan4",
+  "慢慢地": "man4 man4 de5", "照片": "zhao4 pian4",
+  "一滴": "yi4 di1", "一块": "yi2 kuai4", "一条": "yi4 tiao2", "一批": "yi4 pi1", "一圈": "yi4 quan1", "同一个": "tong2 yi2 ge4",
+  "一看": "yi2 kan4", "一下": "yi2 xia4", "一脚": "yi4 jiao3", "一辆": "yi2 liang4", "一辆车": "yi2 liang4 che1", "一样": "yi2 yang4",
+  "一两公里": "yi4 liang3 gong1 li3", "一张": "yi4 zhang1", "一张张": "yi4 zhang1 zhang1", "一模一样": "yi4 mu2 yi2 yang4", "一根": "yi4 gen1",
+  "一步": "yi2 bu4", "一小步": "yi4 xiao3 bu4", "一动不动": "yi2 dong4 bu2 dong4",
+  "不够": "bu2 gou4", "不断": "bu2 duan4", "不信": "bu2 xin4"
+}

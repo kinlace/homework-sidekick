@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>body{background:transparent;padding:40px;width:900px}.a{display:inline-block;margin-bottom:60px;padding:0}</style></head><body>
+<div class="a" data-asset="user" data-c="user|../videos/promo/assets/homework.png"></div><br>
+<div class="a" data-asset="intro" data-c="intro"></div><br>
+<div class="a" data-asset="table" data-c="table"></div><br>
+<div class="a" data-asset="tonight" data-c="tonight"></div><br>
+<div class="a" data-asset="review" data-c="review"></div><br>
+<div class="a" data-asset="notif" data-c="notif"></div>
+<script type="module">import { mount } from './components.js'; mount(); await Promise.all([...document.images].map((i) => i.decode().catch(() => 0))); await document.fonts.ready; window.READY = true;</script>
+</body></html>

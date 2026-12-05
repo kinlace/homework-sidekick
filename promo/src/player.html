@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>预览</title>
+<style>
+  html,body{margin:0;background:#111;height:100%;font-family:"PingFang SC",sans-serif;color:#ddd}
+  body.render{background:#000}
+  #wrap{display:flex;gap:24px;align-items:flex-start;justify-content:center;padding:16px}
+  canvas{display:block;background:#fff}
+  body:not(.render) canvas{height:calc(100vh - 32px);width:auto;border-radius:12px}
+  body.render #wrap{padding:0;display:block}
+  body.render #ui{display:none}
+  #ui{min-width:260px;font-size:14px;line-height:1.8}
+  #ui button{font-size:14px;padding:6px 14px;margin-right:6px}
+  #ui input[type=range]{width:260px}
+  a{color:#f96}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1080" height="1920"></canvas>
+  <div id="ui">
+    <div id="name"></div>
+    <button id="play">播放 / 暂停</button><button id="restart">从头</button>
+    <div><input id="seek" type="range" min="0" max="1" step="0.001" value="0"></div>
+    <div id="time"></div>
+    <div id="list"></div>
+    <p>空格：播放/暂停　←/→：前后 1 秒</p>
+  </div>
+</div>
+<audio id="audio"></audio>
+<script type="module">
+import { background, header, subtitle, progress, makeT, cover, SERIES } from './lib/stage.js';
+import * as S2 from './lib/stage2.js';
+
+const q = new URLSearchParams(location.search);
+const v = q.get('v');
+const renderMode = q.has('render');
+const lang = q.get('lang') || 'zh';
+const buildDir = lang === 'zh' ? 'build' : `build-${lang}`;
+document.documentElement.lang = lang;
+if (renderMode) document.body.classList.add('render');
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const index = await (await fetch('./videos/index.json')).json();
+document.getElementById('list').innerHTML = index.map(s => `<div><a href="?v=${s}">${s}</a></div>`).join('');
+
+if (v) {
+  const timeline = await (await fetch(`./videos/${v}/${buildDir}/timeline.json`)).json();
+  const mod = await import(`./videos/${v}/scene.js`);
+  const T = makeT(timeline);
+  const v2 = mod.style === 'v2';
+  if (mod.init) await mod.init(T, lang, { base: `./videos/${v}/` }); // cast：角色试验版本
+  const meta = { ...(mod.metaFor ? mod.metaFor(lang) : mod.meta), series: SERIES[lang] || SERIES.zh };
+  await document.fonts.load('800 60px "PingFang SC"', '测试');
+
+  window.DURATION = timeline.duration;
+  window.renderAt = (t) => {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    if (v2) {
+      ctx.save();
+      mod.draw(ctx, t, T);
+      ctx.restore();
+      S2.captions(ctx, t, timeline);
+      S2.progress(ctx, t, timeline.duration);
+      return;
+    }
+    background(ctx);
+    ctx.save();
+    mod.draw(ctx, t, T);
+    ctx.restore();
+    header(ctx, t, meta);
+    subtitle(ctx, t, timeline);
+    progress(ctx, t, timeline.duration);
+  };
+  window.renderCover = (wide = false) => {
+     // 横版封面 16:9
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    if (v2) { if (wide) throw new Error('no wide cover'); mod.cover(ctx, meta, T, { wide }); return; }
+    cover(ctx, meta, (c) => mod.coverArt(c, T));
+  };
+  window.frameData = (type = 'image/png', quality) => canvas.toDataURL(type, quality);
+  window.READY = true;
+
+  if (!renderMode) {
+    const audio = document.getElementById('audio');
+    audio.src = `./videos/${v}/${buildDir}/${v2 ? 'mix' : 'narration'}.wav`;
+    const seek = document.getElementById('seek');
+    document.getElementById('name').textContent = `${v} · ${meta.title}`;
+    const tick = () => {
+      const t = audio.currentTime;
+      window.renderAt(t);
+      seek.value = t / timeline.duration;
+      document.getElementById('time').textContent = `${t.toFixed(2)} / ${timeline.duration.toFixed(2)} s`;
+      requestAnimationFrame(tick);
+    };
+    tick();
+    const toggle = () => (audio.paused ? audio.play() : audio.pause());
+    document.getElementById('play').onclick = toggle;
+    document.getElementById('restart').onclick = () => { audio.currentTime = 0; audio.play(); };
+    seek.oninput = () => { audio.currentTime = seek.value * timeline.duration; };
+    addEventListener('keydown', (e) => {
+      if (e.code === 'Space') { e.preventDefault(); toggle(); }
+      if (e.code === 'ArrowRight') audio.currentTime += 1;
+      if (e.code === 'ArrowLeft') audio.currentTime -= 1;
+    });
+  }
+} else {
+  document.getElementById('name').textContent = '选择一条视频：';
+}
+</script>
+</body>
+</html>

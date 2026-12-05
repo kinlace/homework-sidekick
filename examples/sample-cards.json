@@ -1,0 +1,4 @@
+[
+  {"topic": "jäljellä = 剩下", "ask": "你有 20 欧，花了 7 欧，jäljellä 是多少？用什么方法？", "key": "说出“剩下要用减法”，20 − 7 = 13"},
+  {"topic": "kertaa niin paljon = 几倍那么多", "ask": "我读 10 页，你读 kaksi kertaa niin paljon，你读几页？", "key": "说出“乘以 2”，20 页"}
+]

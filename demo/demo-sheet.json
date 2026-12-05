@@ -1,0 +1,12 @@
+{
+  "title": "Harjoitus – sanalliset tehtävät",
+  "subtitle": "给家长：第 1–3 题练信号词 jäljellä（剩下）和 viikossa（一周里），第 4 题练通分。",
+  "date": "2026-12-04",
+  "keywords": [["jäljellä", "剩下"], ["viikossa", "一周里"], ["yhteensä", "一共"]],
+  "problems": [
+    {"level": "L1", "text": "Ainolla on 30 euroa. Hän ostaa pelin, joka maksaa 12 euroa. Paljonko rahaa on jäljellä?", "parent_note": "jäljellä = 剩下，用减法", "answer": "30 − 12 = 18. Vastaus: 18 euroa.", "work_lines": 3},
+    {"level": "L2", "text": "Leo juoksee 2 kilometriä päivässä. Kuinka monta kilometriä hän juoksee viikossa?", "parent_note": "viikko = 7 天", "answer": "2 · 7 = 14. Vastaus: 14 km.", "work_lines": 3},
+    {"level": "L2", "text": "Pussissa on 50 karkkia. Mia syö 17. Kuinka monta karkkia on jäljellä?", "parent_note": "jäljellä 换了情境", "answer": "50 − 17 = 33. Vastaus: 33 karkkia.", "work_lines": 3},
+    {"level": "L1", "text": "Laske: 2/3 + 1/6", "parent_note": "先通分成 4/6", "answer": "4/6 + 1/6 = 5/6", "work_lines": 3}
+  ]
+}

@@ -1,0 +1,19 @@
+# Private materials (separate git repo, never public)
+/private/
+
+# Build outputs (publish via GitHub Releases instead)
+/dist/
+/site/downloads/*.zip
+/promo/output/
+/promo/src/videos/*/build/
+
+# Large media rendered from promo/
+/site/media/*.mp4
+
+# Local state
+/store/monitor-state.json
+
+# Dependencies and OS files
+node_modules/
+__pycache__/
+.DS_Store

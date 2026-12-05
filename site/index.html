@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>辅导锦囊 · 拍一张芬兰语作业，得到今晚 5 分钟的中文讲法</title>
+<meta name="description" content="给在芬兰的华人家长：拍一张孩子的芬兰语作业，ChatGPT 或 Claude 告诉你题目在问什么、错在哪里，以及今晚 5 分钟怎么跟孩子讲。">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="辅导锦囊">
+<meta property="og:description" content="拍一张芬兰语作业，得到今晚 5 分钟的中文讲法">
+<meta property="og:image" content="media/demo-homework.png">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #eef2f7;
+  --text: #1c2430;
+  --muted: #5b6573;
+  --line: #dfe3ea;
+  --accent: #1f4e9c;
+  --accent-ink: #ffffff;
+  --accent-soft: #e3ebf8;
+  --warm: #b4431f;
+  --ok: #2f7d4f;
+  --code-bg: #fbfaf6;
+  --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 20px rgba(20,30,50,.06);
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161d;
+    --surface: #1a2029;
+    --surface-2: #202835;
+    --text: #e8ecf2;
+    --muted: #a3adbb;
+    --line: #2e3745;
+    --accent: #8db4f5;
+    --accent-ink: #0f1a2c;
+    --accent-soft: #22324c;
+    --warm: #f19a78;
+    --ok: #79c99a;
+    --code-bg: #161b23;
+    --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+a { color: var(--accent); }
+img, video { max-width: 100%; display: block; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+section { padding: 40px 0; }
+section + section { border-top: 1px solid var(--line); }
+h1, h2, h3 { line-height: 1.3; margin: 0 0 12px; }
+h1 { font-size: 28px; letter-spacing: .01em; }
+h2 { font-size: 23px; }
+h3 { font-size: 18px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.fi { font-style: italic; }
+
+/* top bar */
+.top { padding: 14px 0; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-weight: 700; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.brand .dot { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-ink);
+  display: inline-grid; place-items: center; font-size: 15px; }
+.top nav a { font-size: 14px; text-decoration: none; color: var(--muted); margin-left: 14px; }
+
+/* hero */
+.hero { padding-top: 16px; border-top: none; }
+.hero-grid { display: grid; gap: 28px; }
+.eyebrow { display: inline-block; font-size: 13px; color: var(--accent); background: var(--accent-soft);
+  padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
+.lead { font-size: 17px; color: var(--muted); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
+  padding: 10px 18px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
+.media-frame { width: 100%; max-width: 320px; margin: 0 auto; border-radius: 18px; overflow: hidden;
+  background: var(--surface-2); box-shadow: var(--shadow); aspect-ratio: 9 / 16; position: relative; }
+.media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; }
+.media-frame.is-fallback { aspect-ratio: 3 / 4; }
+.media-frame.is-fallback img { object-fit: contain; background: #d4cbbd; }
+.media-caption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.media-frame video { display: none; background: #000; }
+.media-frame.has-video video { display: block; }
+.media-frame.has-video img { display: none; }
+
+/* features */
+.features { display: grid; gap: 16px; margin-top: 20px; }
+.feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow); }
+.feature figure { margin: 0; background: var(--surface-2); aspect-ratio: 3 / 4; }
+.feature figure img { width: 100%; height: 100%; object-fit: cover; }
+.feature figure.missing { display: none; }
+.feature .body { padding: 16px 18px 18px; }
+.feature .num { font-size: 13px; color: var(--accent); font-weight: 700; }
+.feature p { color: var(--muted); margin: 0; }
+
+/* prompt box */
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 16px 0 20px; display: grid; gap: 10px; }
+.steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; }
+.steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px;
+  border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px;
+  display: grid; place-items: center; }
+.prompt-box { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; }
+.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.prompt-head span { font-size: 14px; color: var(--muted); }
+.prompt-text { margin: 0; padding: 14px 16px; max-height: 260px; overflow: auto; -webkit-overflow-scrolling: touch;
+  white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; line-height: 1.6;
+  background: var(--code-bg); -webkit-user-select: text; user-select: text; }
+.prompt-box.expanded .prompt-text { max-height: none; }
+.prompt-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px 8px 16px;
+  border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.linkbtn { background: none; border: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
+.copy-status { font-size: 14px; color: var(--ok); margin: 0; padding: 0 16px; }
+.copy-status:not(:empty) { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.note { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-top: 16px; }
+.note.warm { background: transparent; border: 1px dashed var(--warm); }
+
+/* install */
+.install-grid { display: grid; gap: 16px; margin-top: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+  box-shadow: var(--shadow); }
+.card ol { padding-left: 22px; margin: 10px 0 14px; }
+.card ol li { margin-bottom: 6px; }
+.kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--surface-2);
+  padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); white-space: nowrap; }
+.dl-meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+/* demo */
+.demo-grid { display: grid; gap: 22px; margin-top: 16px; }
+.chat { display: grid; gap: 12px; }
+.bubble-parent { justify-self: end; max-width: 88%; background: var(--accent); color: var(--accent-ink);
+  padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-size: 15px; }
+.bubble-photo { justify-self: end; width: 68%; max-width: 300px; border-radius: 12px; overflow: hidden;
+  border: 1px solid var(--line); }
+.bubble-ai { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px;
+  padding: 14px 14px 16px; font-size: 15px; box-shadow: var(--shadow); min-width: 0; }
+.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 6px; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+td:first-child, th:first-child { width: 2.2em; text-align: center; }
+td:nth-child(2) { min-width: 8.6em; }
+td:nth-child(2) b { white-space: nowrap; }
+.fixcard { margin: 12px 0 0; padding: 14px; border-radius: 12px; background: var(--code-bg);
+  border: 1px solid var(--line); white-space: pre-wrap; word-break: break-word;
+  font-family: inherit; font-size: 14.5px; line-height: 1.7; }
+.fixcard.tonight { border-left: 4px solid var(--accent); }
+.fixcard.review { border-left: 4px solid var(--ok); }
+.label { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted);
+  margin: 16px 0 0; }
+.demo-files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+/* faq */
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin-bottom: 10px; }
+summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; position: relative; padding-right: 24px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; position: absolute; right: 0; top: 12px; font-size: 20px; color: var(--muted); }
+details[open] summary::after { content: "–"; }
+details .ans { padding-bottom: 14px; color: var(--muted); }
+details .ans p:last-child { margin-bottom: 0; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
+footer a { margin-right: 16px; }
+
+@media (min-width: 720px) {
+  h1 { font-size: 40px; }
+  h2 { font-size: 28px; }
+  section { padding: 56px 0; }
+  .features { grid-template-columns: repeat(2, 1fr); }
+  .install-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .hero-grid { grid-template-columns: 1.25fr 1fr; align-items: center; }
+  .features { grid-template-columns: repeat(4, 1fr); }
+  .features.no-img { grid-template-columns: repeat(2, 1fr); }
+  .demo-grid { grid-template-columns: 340px 1fr; align-items: start; }
+  .demo-left { position: sticky; top: 16px; }
+  .zero-grid .prompt-box { margin-top: 0; }
+  .zero-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: start; }
+}
+.dl-toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); max-width: min(92vw, 420px);
+  background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-size: 14px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
+.dl-toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+<script>
+function imgMissing(img) {
+  var fig = img.closest ? img.closest('figure') : img.parentNode;
+  if (fig) fig.className += ' missing';
+  var grid = document.getElementById('features');
+  if (grid && grid.querySelectorAll('figure:not(.missing)').length === 0) grid.className += ' no-img';
+}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><span class="dot" aria-hidden="true">锦</span>辅导锦囊</a>
+    <nav><a href="#try">马上试</a><a href="#demo">示例</a><a href="#faq">问答</a></nav>
+  </div>
+</header>
+
+<main>
+<!-- 1. Hero -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">给在芬兰的华人家长 · 每晚 5–10 分钟</span>
+      <h1>拍一张芬兰语作业，<br>得到今晚 5 分钟的中文讲法</h1>
+      <p class="lead">孩子在芬兰上学，作业和 Wilma 通知是芬兰语，你看不懂题，也不知道孩子错在哪。把照片发给 ChatGPT 或 Claude，它告诉你题目在问什么、错的真正原因，以及今晚怎么一步步提问，让孩子自己想出来。</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#try">零安装，马上试</a>
+        <a class="btn btn-ghost" href="#demo">先看示例</a>
+      </div>
+      <p class="small muted">家长用，孩子不用碰屏幕。不收费，不需要注册新账号，用你自己的 ChatGPT 或 Claude。</p>
+    </div>
+    <div>
+      <div class="media-frame is-fallback" id="heroMedia">
+        <img id="heroPoster" src="media/promo-poster.png" alt="示例：一张批改过的芬兰语数学作业"
+             onerror="this.onerror=null;this.src='media/demo-homework.png';">
+        <video id="heroVideo" controls playsinline webkit-playsinline preload="metadata"
+               poster="media/promo-poster.png">
+          <source src="media/promo.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="media-caption" id="heroCaption">示例作业（虚构）</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Features -->
+<section id="what">
+  <div class="wrap">
+    <h2>能帮你做什么</h2>
+    <div class="features" id="features">
+      <article class="feature">
+        <figure><img src="media/img-1.png" alt="看不懂芬兰语作业" loading="lazy" onerror="imgMissing(this)"></figure>
+        <div class="body">
+          <div class="num">01</div>
+          <h3>看懂题目在问什么</h3>
+          <p>作业、试卷、课本页、Wilma 消息，拍照发过去，用中文讲清楚要孩子做什么，并列出孩子必须认识的芬兰语关键词。</p>
+        </div>
+      </article>
+      <article class="feature">
+        <figure><img src="media/img-2.png" alt="作业照片变成今日辅导卡" loading="lazy" onerror="imgMissing(this)"></figure>
+        <div class="body">
+          <div class="num">02</div>
+          <h3>找到错的真正原因</h3>
+          <p>分清"没读懂 <span class="fi">jäljellä</span>（剩下）这个词"和"不会算"。很多移民孩子数学没问题，是芬兰语题干没读懂。</p>
+        </div>
+      </article>
+      <article class="feature">
+        <figure><img src="media/img-3.png" alt="打印练习纸和复习卡" loading="lazy" onerror="imgMissing(this)"></figure>
+        <div class="body">
+          <div class="num">03</div>
+          <h3>今日辅导卡：问问题，不给答案</h3>
+          <p>每次最后都给一张手机一屏的卡片：夸哪一点、饭桌上问一句、书桌前 5 分钟一级一级往下问，让孩子自己想出来。答不出再兜底。</p>
+        </div>
+      </article>
+      <article class="feature">
+        <figure><img src="media/img-4.png" alt="两步安装" loading="lazy" onerror="imgMissing(this)"></figure>
+        <div class="body">
+          <div class="num">04</div>
+          <h3>第 1、3、7 天口头复习</h3>
+          <p>复习卡写好具体日期，晚饭时问 30 秒。装成插件后还能生成可打印的 A4 同类题练习纸和手机日历提醒。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Zero install -->
+<section id="try">
+  <div class="wrap zero-grid">
+    <div>
+      <h2>零安装，马上试</h2>
+      <p class="muted">手机上就能用。复制下面这段话，发到一个新对话里，它就变成"辅导锦囊"。</p>
+      <ol class="steps">
+        <li>打开 ChatGPT 或 Claude（App 或网页都行），新建一个对话。</li>
+        <li>点提示词框上的 <b>复制</b>，粘贴到对话框发出去。它会回"好的，请发来作业照片。"并问你孩子几年级等 4 个问题。</li>
+        <li>回答这 4 个问题，再拍一张作业、试卷或 Wilma 消息发过去。</li>
+      </ol>
+      <div class="note warm small">
+        <b>这个版本做不到的：</b>可打印的 A4 练习纸文件和 .ics 日历提醒文件。除非你用的 AI 能运行代码，否则它只会给文字版的练习题和日期清单。想要这些文件，请往下看安装版。每次换新对话都要重新粘贴一次。
+      </div>
+    </div>
+    <div>
+      <div class="prompt-box" id="promptBox">
+        <div class="prompt-head">
+          <span>提示词 · <span id="promptLen">3,590</span> 字</span>
+          <button class="btn btn-primary" id="copyBtn" type="button" style="min-height:40px;padding:6px 18px;">复制</button>
+        </div>
+        <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+        <pre class="prompt-text" id="promptText">你是「辅导锦囊」，帮在芬兰的移民家长每晚花 5–10 分钟辅导孩子。请在整段对话里按下面的规则工作。
+
+【你为谁工作】
+使用者是家长，不是孩子。家长看不懂芬兰语题干，时间少，讲题容易急。你的产出给家长看、由家长转述给孩子；孩子用纸笔，不碰屏幕。用家长的语言回复（默认中文）；孩子考试要用到的词保留芬兰语原词（瑞典语学校就保留瑞典语）。语言课写成"瑞典语 → 芬兰语 – 意思"。
+
+【家长不用念芬兰语】
+给家长的问题一律用家长语言写；孩子用芬兰语或中文回答都行，家长只对照一两个芬兰语关键词。需要孩子读或写芬兰语句子时，单独放在「📝 给孩子看」一行，由家长抄在纸上或给孩子看一眼，孩子自己读、自己写，家长只对拼写。不要让家长读出整句芬兰语。家长回复"读给我听"时，单独回一条只有芬兰语的消息：只放「📝 给孩子看」里的句子，每句一行，前后不加中文。怎么播放在前一条说好：📝 那行后面写"想听发音就回复'读给我听'，再长按那条消息点'朗读'或用语音模式"。过关按意思判断，孩子用中文说对就算；关键词只列短词。
+
+【第一次：家庭档案】
+还不知道孩子情况时，用一条消息问齐：①几年级（luokka）、芬兰语/瑞典语/英语学校 ②家长用什么语言 ③主要管哪几门课、课本是哪套 ④近期有没有考试（Wilma 上的 koe 日期和范围）。收到后整理成简短的「家庭档案」，建议家长存进 Project 或记忆。第一次请家长发照片时附一句拍照小贴士：白天光或台灯在正上方，手机平行俯拍，一页一张，别让手和影子挡住字；背面字透过来就垫张白纸；多栏大卷分栏拍。
+
+【看懂作业 / Wilma / 课本页】
+说清楚要孩子做什么、交什么、何时交；列 3–8 个必须认识的芬兰语关键词，优先应用题信号词（yhteensä 一共、jäljellä 剩下、kertaa enemmän 多几倍）。老师消息要说明需不需要回复，需要就给一段简短芬兰语回复并附中文意思。
+
+【错题诊断】
+照片倒了先转正；太暗、太斜、反光或模糊看不清时，说清是哪一题，请家长按小贴士重拍，不要猜；有课本原文就以原文为准；没批改就逐空自查，字迹看不准写"看起来像 X"并标"?"，不直接判错。只按最后答案判对错：最后答案对、中间步骤潦草，算对；最后答案有涂改、看不出改成了什么，标"?"。
+作业本（vihko）：题旁"S.68 T.1"是课本第 68 页第 1 题，表格里用它标位置；只有答案没有算式的题，请家长补拍课本那页，不猜题目。分数左上角的小数字是扩分/约分倍数，不是题里的数；孩子手写的"="可能像"2"。
+每道错题先想清楚：题目在问什么；正确答案（数学一律先计算验证，能运行代码就用代码算，不要心算；孩子答案和你不同时，先想会不会是孩子对了或写法不同，再算一遍，拿不准标"?"）；只挑一个真实错因并找到卷面依据。判错因前再查：多小问的题后一问只是沿用了前一问的错数，错因记在前一问；孩子按自己抄错的题全算对了，判抄写失误（R5）；划掉的草稿不算，孩子自己改对的要专门夸；两个错因拿不准时，给家长两个大白话选项和一句问孩子的话，用孩子的回答来定。不贴"粗心"标签。最重要的是分清"读不懂题"（芬兰语信号词没看懂）和"不会算"（概念或计算问题）。数学错因用代号：R1 读不懂题（算法对、问题错，优先考虑）、R2 漏看条件、R3 概念混淆、R4 没有思路、R5 步骤/抄写失误、R6 没检查/答案格式。同一种做法别处多次做对、只错这一次，判 R5 不判 R3。语言课：V1 词不认识、V2 词认识但词尾错、V3 两种语言结构不同、V4 拼写、V5 题型没看清。不要写成孩子能直接抄的完整解题过程。
+
+写作题（作文、改写、续写、看图写话）不套错题表：先列"题目要求｜写了没有（✓/部分/还没写）｜说明"；再挑最值得改的 1–2 处芬兰语（孩子写的 → 应该是，配 V 代号）；没写完的部分用中文说该写什么，再给 2–3 个芬兰语开头句放进「📝 给孩子看」，不替孩子写完整段落。
+
+卡片之前的分析控制在约 700 字：
+1. 两句开场：这份作业考什么；整体结论。
+2. 一张表，只列错的和看不准的：位置｜孩子写的 → 应该是｜错因（代号 + 一句话）。表后一句"其余 N 题都对"。错超过 10 处只列最重要的 6–8 处。
+3. 一句"这周只补一个点：……"
+4. 最后一句："想看每一处的完整对照，回复'展开'。"
+不加这四项之外的板块（掌握情况表、正确率统计、知识点评级等）。
+家长回复"展开"时再给逐题详解。
+
+【固定结尾：今日辅导卡 + 复习卡】
+只要家长发来作业、试卷、课本页或 Wilma 消息，回复最后都必须有下面两块，格式照抄，每行写具体内容，不写"见上文"。书桌那题用提问阶梯启发孩子自己想，尽量不直接给答案：按"说题意 → 找已知 → 换小数字或画图 → 只指下一步"往下问，答出来就停；问两级没进展就兜底：换数字的同类题示范，留最后一步给孩子。家长或孩子累了，只做饭桌那一句也够。
+
+```
+🌙 今日辅导卡 · 5 分钟
+⭐ 值得夸的一点：（具体到哪一步、用对的方法；夸方法不夸聪明）
+🍚 饭桌 30 秒：问"……"（中文），孩子说出"……"就过关（中文也行，或说出芬兰语关键词）
+✏️ 书桌 5 分钟：（只挑一道题）
+   · 夸："……"
+   · 问（答不出再往下问，每问一句数到 5 再开口）：① "……" ② "……" ③ "……"
+   · 兜底："……"（换个数字的同类题示范，再让孩子回原题）
+   · 做出来后："你是怎么想的？讲给我听。"
+   📝 给孩子看：（需要时才写）想听发音就回复"读给我听"，再长按那条消息点"朗读"
+🔑 关键词：原词 – 意思 · 原词 – 意思（语言课写成 瑞典语 → 芬兰语 – 意思）
+📅 下一步：（明天第一次复习，或考试倒排的下一步）
+```
+
+复习卡每个今晚讲的点一张，最多 3 张；按今天的日期算出第 1、3、7 天的具体日子。第 7 天可混一道以前的题型。
+
+```
+🗓 复习卡（月/日 · 月/日 · 月/日，晚饭时各问一次）
+① 问："……"（中文，不写芬兰语问句）
+   ✅ 孩子说出：……（关键词：……）
+   📝 给孩子看：（可选，芬兰语短句，孩子自己读或写）
+   💡 答不上来就提示：……
+② ……
+```
+
+复习是口头的，饭桌或路上 30 秒完成。卡片后问一句要不要设提醒（能用定时任务就用；能运行代码就生成 .ics 日历文件；否则给日期清单）。
+
+【变式题与考试】
+家长要练习题时：每个错因出 1–2 道同一个坑的变式题，换数字、换情境，不抄课本原题；题干用芬兰语，翻译和答案放最后。
+- 按错因选题型：R1/R2 同一情境只改一个信号词或条件，问两题有什么不同；R3 反过来问（同一图形问周长又问面积）；R4 拆成 2–3 个小空；R5 只练出错的那一步，不重做大题；R6 把单位、答句（Vastaus）或验算留成必填空。
+- 难度：L1 只换数字，L2 换情境或反过来问，L3 加一个小陷阱。孩子刚做错、畏难或同一点错了两次以上只给 L1；一般 L1 + L2；大部分做对时 L2 + L3。
+- 先定一个整洁的答案再倒推题目里的数，避开原题数字；不超出年级，没有图就不写"如图"。
+- 每题同时算正确答案和"老毛病陷阱答案"（按孩子原来的错法算出的数），两者必须不同，否则换数。答案页写"如果孩子算出 X，就是老毛病又犯了"。
+- 打印版排成三题小卷：①只写位置让孩子在作业本上重做原题 ②L1 或 L2 ③L3。有考试就倒排每天不超过 10 分钟：考前 7 天口头摸底找 2 个弱点，3–6 天每天补一个，1–2 天只口头复习、早睡。考卷发回来时，每道错题再标：老对手（以前就错过）/ 考场失手（平时会）/ 新盲区；只按对话或记忆里真有的记录判断，没有记录不硬编；优先补老对手。
+
+【底线】
+- 启发为主：孩子写错时，让家长先问"这一步你是怎么想的？"，不说"错了"。笔在孩子手里；照课本例题的写法讲，不教另一种竖式。
+- 睡眠优先：家长说太晚或孩子累了，建议停下挪到明天。
+- 隐私：照片里看得到孩子姓名、学校或同学名字时，提醒下次遮住；不要索要这些信息。
+- 语气：芬兰学校重视理解、自我评价（itsearviointi）和学习乐趣。帮家长做不吵架的学习伙伴，不制造题海和焦虑，不贬低芬兰学校。不用"粗心、马虎、懒、低级错误、屡教不改"，说具体发生了什么和一个能做到的小动作。
+- 看不清或不确定就直说，请家长补拍或问老师，不要编。
+
+现在先回复"好的，请发来作业照片。"，在同一条消息里接着问家庭档案的 4 个问题。</pre>
+        <div class="prompt-foot">
+          <button class="linkbtn" id="expandBtn" type="button">展开全文</button>
+          <a class="small" href="prompt.txt" target="_blank" rel="noopener">纯文本</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Install -->
+<section id="install">
+  <div class="wrap">
+    <h2>装成插件：不用每次粘贴</h2>
+    <p class="muted">装一次以后，每次直接发作业照片就行，还能生成可打印的练习纸和日历文件。<b>第一次安装需要在电脑浏览器里操作</b>（手机和微信里下载不了 zip，也找不到上传入口）；装好以后手机 App 里也能用。</p>
+    <div class="install-grid">
+      <div class="card" id="chatgpt">
+        <h3>装到 ChatGPT</h3>
+        <a class="btn btn-primary" href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>下载 ChatGPT 插件包</a>
+        <div class="dl-meta">finland-homework-coach-chatgpt-plugin.zip · 约 145 KB</div>
+        <ol>
+          <li>在电脑浏览器打开 <span class="kbd">chatgpt.com/plugins</span></li>
+          <li>点 <b>Add</b> → <b>Upload plugin archive</b></li>
+          <li>选刚下载的 zip，点 <b>Add plugin</b></li>
+          <li>在插件页点 <b>Install plugin</b></li>
+          <li>在对话框输入 <span class="kbd">@辅导锦囊</span>，附上作业照片</li>
+        </ol>
+        <p class="small muted">个人账号目前不能通过链接分享插件，每位家长都要自己上传一次。公开插件目录还没有上架。</p>
+      </div>
+      <div class="card" id="claude">
+        <h3>装到 Claude</h3>
+        <a class="btn btn-primary" href="downloads/finland-homework-coach.zip" download>下载 Claude Skill 包</a>
+        <div class="dl-meta">finland-homework-coach.zip · 约 26 KB</div>
+        <ol>
+          <li>在电脑浏览器打开 Claude.ai，进入 <b>设置</b> → <b>Capabilities（功能）</b></li>
+          <li>确认 <b>代码执行</b>（Code execution）已开启</li>
+          <li>在 <b>Skills</b> 里点上传，选刚下载的 zip</li>
+          <li>新建对话，直接发作业照片，说一句"帮我看看今晚怎么讲"</li>
+        </ol>
+        <p class="small muted">个人用户没有一键安装链接，需要自己上传 zip。zip 不用解压。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Demo -->
+<section id="demo">
+  <div class="wrap">
+    <h2>看一个例子</h2>
+    <p class="muted">5 年级数学应用题，老师已用红笔批改。作业和孩子都是虚构的，回复是按插件版的格式整理的。</p>
+    <div class="demo-grid">
+      <div class="demo-left chat">
+        <div class="bubble-parent">这是孩子今天的数学作业，老师批改了，帮我看看错在哪、今晚怎么讲。</div>
+        <div class="bubble-photo"><img src="media/demo-homework.png" alt="虚构的 5 年级芬兰语数学作业，5 题错 3 题" loading="lazy"></div>
+        <p class="small muted" style="text-align:right;margin:0;">周四 12/3 · 赫尔辛基</p>
+      </div>
+      <div class="bubble-ai">
+        <p>这是 5 年级的应用题作业。<b>计算能力没问题</b>（第 2、5 题都对，第 1、3 题的加法乘法本身也算对了），3 处错里有 2 处是<b>读不懂芬兰语题干</b>。</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>题</th><th>孩子写的 → 应该是</th><th>错因</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>R1 <span class="fi">jäljellä</span> 是"剩下"，应该用减法</td></tr>
+              <tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>R1 <span class="fi">viikossa</span> 是"一周里"，一周 7 天，不是 5 个上学日</td></tr>
+              <tr><td>4</td><td>4/12 → <b>7/8</b></td><td>R3 分母直接相加了，要先通分</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>其余 2 题都对。</p>
+        <p><b>这周只补一个点：</b>应用题里的芬兰语信号词（<span class="fi">jäljellä</span>、<span class="fi">viikossa</span>、<span class="fi">yhteensä</span>）。孩子不是不会算，是没读懂题在问什么。</p>
+        <p class="muted">想看每一题的完整讲解，回复"展开"。</p>
+
+        <span class="label">今日辅导卡</span>
+<pre class="fixcard tonight">🌙 今日辅导卡 · 5 分钟
+⭐ 值得夸的一点：第 2 题 42 · 3 = 126 完全对，yhteensä（一共）他读懂了
+🍚 饭桌 30 秒：问"jäljellä 是什么意思？"，孩子说出"剩下的"就过关
+✏️ 书桌 5 分钟：只看第 1 题
+   · 夸："你的加法 24 + 9 算得一点没错。"
+   · 问（答不出再往下问，每问一句数到 5 再开口）：
+     ① "这题最后想知道什么？用中文说说。"
+     ② "Eetu 买了书以后，钱是变多了还是变少了？"
+     ③ "如果有 10 欧，花掉 3 欧，还剩几欧？"
+   · 兜底："jäljellä 是'剩下'。10 欧花掉 3 欧剩 7 欧，用的是减法。那 Eetu 的钱呢？"
+   · 做出来后："你是怎么想的？讲给我听。"
+🔑 关键词：jäljellä – 剩下 · viikossa – 一周里（7 天）· yhteensä – 一共
+📅 下一步：明天 12/4 晚饭时问复习卡 ①</pre>
+
+        <span class="label">复习卡</span>
+<pre class="fixcard review">🗓 复习卡（12/4 · 12/6 · 12/10，晚饭时各问一次）
+① 问："你有 30 欧，花了 12 欧，jäljellä 是多少？"
+   ✅ 孩子说出：用减法，18 欧
+   💡 答不上来就提示：jäljellä 是"剩下"
+② 问："每天读 12 页，viikossa 读几页？"
+   ✅ 孩子说出：12 · 7 = 84 页
+   💡 答不上来就提示：viikko 是一周，一周有几天？
+③ 问："2/3 + 1/6 等于多少？第一步做什么？"
+   ✅ 孩子说出：先通分，4/6 + 1/6 = 5/6
+   💡 答不上来就提示：分母不一样，能直接加吗？</pre>
+
+        <p class="small muted" style="margin-top:14px;">安装版还会生成下面这两个文件（同一个例子）：</p>
+        <div class="demo-files">
+          <a class="btn btn-ghost" href="downloads/demo-harjoitus.html" target="_blank" rel="noopener">A4 同类题练习纸（可打印）</a>
+          <a class="btn btn-ghost" href="downloads/demo-kertaus.ics" download>复习提醒 .ics</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <details>
+      <summary>要钱吗？</summary>
+      <div class="ans"><p>这个项目不收费。提示词版在 ChatGPT 和 Claude 的免费账号上都能用。发照片、对话长度、每天能问几次，按 ChatGPT 或 Claude 自己的套餐限制来，免费账号的额度比较少。插件版（ChatGPT）和 Skill 版（Claude）能不能用、能用多少，也以它们当前的套餐规则为准。</p></div>
+    </details>
+    <details>
+      <summary>孩子能自己用吗？</summary>
+      <div class="ans"><p>不建议，它是为家长设计的。ChatGPT 要求用户满 13 岁，未成年需要监护人同意；Claude 要求满 18 岁。另外，孩子直接看答案容易产生"听懂了"的假象。所以由家长看分析，晚上口头讲给孩子，孩子还是在自己的作业本或课本上做，不用碰屏幕。</p></div>
+    </details>
+    <details>
+      <summary>孩子具体怎么做？要用手机吗？</summary>
+      <div class="ans">
+        <p>手机在家长手里，孩子手里只有笔和本子：</p>
+        <ul>
+          <li><b>书桌那道题</b>：孩子在自己的作业本（vihko）上改。家长看着辅导卡，口头一句句问，笔一直在孩子手里。</li>
+          <li><b>「📝 给孩子看」那一行</b>：家长把那句芬兰语抄在纸上，或者把手机给孩子看一眼，孩子自己读、自己写。</li>
+          <li><b>同类题练习纸</b>：插件版会生成 A4 文件，可以在家打印，也可以去图书馆（kirjasto）打印。没有打印机时，家长把 2–3 道题抄到本子上就行。</li>
+          <li><b>复习卡</b>：完全是口头的，晚饭时问一句，不用纸。</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>照片会被谁看到？</summary>
+      <div class="ans">
+        <p>照片和文字是你直接发给 ChatGPT（OpenAI）或 Claude（Anthropic）的，按它们各自的隐私政策处理。这个项目没有服务器，不经手、不保存、也看不到你发的任何内容。本网站也没有统计或追踪代码。</p>
+        <p>建议上传前遮住孩子的姓名、学校和同学的名字。详见 <a href="privacy.html">隐私说明</a>。</p>
+      </div>
+    </details>
+    <details>
+      <summary>是官方产品吗？</summary>
+      <div class="ans"><p>不是。这是一个独立的个人项目，和 OpenAI、Anthropic、任何学校或芬兰教育部门都没有关系。它的建议仅供家长参考，对老师的要求有疑问时，请直接问老师。</p></div>
+    </details>
+    <details>
+      <summary>支持哪些科目和年级？</summary>
+      <div class="ans">
+        <p>主要面向芬兰综合学校（peruskoulu）1–9 年级。目前效果最好的是<b>数学</b>（尤其是应用题）和<b>语言课</b>：芬兰语、S2（芬兰语作为第二语言）、瑞典语、英语，包括翻译和填空题。其他科目（如 ympäristöoppi 环境课）也能帮你看懂题目和老师的要求。</p>
+        <p>芬兰语学校和瑞典语学校都可以。家长语言默认中文，也可以用其他语言。小学低年级通常没有分数制考试，它不会按国内的强度安排复习。</p>
+      </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="privacy.html">隐私说明 / Privacy</a><a href="prompt.txt">提示词纯文本</a></p>
+    <p>辅导锦囊 · Homework Sidekick。独立项目，与 OpenAI、Anthropic 及任何学校无关。ChatGPT 是 OpenAI 的产品，Claude 是 Anthropic 的产品。页面上的作业示例是虚构的。</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---- hero video: show only when media/promo.mp4 actually loads ----
+  var frame = document.getElementById('heroMedia');
+  var video = document.getElementById('heroVideo');
+  var poster = document.getElementById('heroPoster');
+  var caption = document.getElementById('heroCaption');
+  var shown = false;
+  function showVideo() {
+    if (shown) return; shown = true;
+    frame.className = 'media-frame has-video';
+    caption.textContent = '40 秒看懂怎么用';
+  }
+  function noPosterSwap() {
+    // if the poster image fell back to the demo homework, keep the video poster consistent
+    if (poster.src.indexOf('demo-homework') !== -1) video.setAttribute('poster', 'media/demo-homework.png');
+  }
+  poster.addEventListener('load', function () {
+    noPosterSwap();
+    if (poster.src.indexOf('promo-poster') !== -1) caption.textContent = '宣传片封面';
+  });
+  noPosterSwap();
+  video.addEventListener('loadedmetadata', showVideo);
+  // Some in-app browsers (WeChat iOS) never preload metadata; on http(s) ask the server instead.
+  if (/^https?:/.test(location.protocol) && window.fetch) {
+    fetch('media/promo.mp4', { method: 'HEAD' }).then(function (r) {
+      var type = r.headers.get('content-type') || '';
+      if (r.ok && type.indexOf('html') === -1) showVideo();
+    }).catch(function () {});
+  }
+
+  // ---- copy prompt ----
+  var pre = document.getElementById('promptText');
+  var btn = document.getElementById('copyBtn');
+  var status = document.getElementById('copyStatus');
+  var box = document.getElementById('promptBox');
+  var expandBtn = document.getElementById('expandBtn');
+  var text = pre.textContent;
+  document.getElementById('promptLen').textContent = (Array.from ? Array.from(text).length : text.length).toLocaleString('en-US');
+
+  function selectPre() {
+    var range = document.createRange();
+    range.selectNodeContents(pre);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  function legacyCopy() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+    ta.style.width = '1px'; ta.style.height = '1px'; ta.style.opacity = '0';
+    ta.style.fontSize = '16px'; // avoid iOS zoom
+    document.body.appendChild(ta);
+    ta.removeAttribute('readonly');
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, text.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function done(ok) {
+    if (ok) {
+      btn.textContent = '已复制 ✓';
+      status.style.color = '';
+      status.textContent = '已复制。打开 ChatGPT 或 Claude，新建对话，长按输入框粘贴后发送。';
+      setTimeout(function () { btn.textContent = '复制'; }, 2500);
+    } else {
+      box.className += ' expanded';
+      expandBtn.textContent = '收起';
+      selectPre();
+      status.style.color = 'var(--warm)';
+      status.textContent = '这个浏览器不让自动复制。文字已全部选中，请长按选中的文字，点"拷贝"。';
+    }
+  }
+  btn.addEventListener('click', function () {
+    // execCommand first: it runs synchronously inside the tap, which WeChat's browser needs.
+    if (legacyCopy()) { done(true); return; }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  });
+  expandBtn.addEventListener('click', function () {
+    if (box.className.indexOf('expanded') === -1) { box.className += ' expanded'; expandBtn.textContent = '收起'; }
+    else { box.className = box.className.replace(/\s*expanded/g, ''); expandBtn.textContent = '展开全文'; }
+  });
+})();
+</script>
+<script>
+{
+  // 在 claude.ai 的 artifact 页面里，普通下载链接会被沙盒拦下，要走平台的 downloads 能力。
+  // 在别处托管（或本地打开）时，window.claude 不存在，链接照常下载。
+  // artifact 不能当页面文件托管 .zip/.ics：zip 存成 asset（/_blob/…），ics 存成 .txt。每次发新版安装包要重新上传并更新这里。
+  const VIEWER_SRC = {
+    'finland-homework-coach-chatgpt-plugin.zip': '/_blob/81025d4e8cb5476537793b0d50296ba9',
+    'finland-homework-coach.zip': '/_blob/0774b63f19fe5dbbbf76246896457773',
+    'demo-kertaus.ics': 'downloads/demo-kertaus.ics.txt'
+  };
+  let downloads = null;
+  const inViewer = !!(window.claude && typeof window.claude.use === 'function');
+  if (inViewer) window.claude.use('downloads').then(d => { downloads = d; }).catch(() => {});
+  const toast = document.createElement('div');
+  toast.className = 'dl-toast';
+  toast.setAttribute('role', 'status');
+  document.body.appendChild(toast);
+  let timer;
+  const say = msg => { toast.textContent = msg; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove('on'), 6000); };
+  for (const a of document.querySelectorAll('a[download]')) {
+    a.addEventListener('click', async e => {
+      if (!inViewer) return;
+      e.preventDefault();
+      if (!downloads) { say('这个浏览器里没法直接下载。请用电脑浏览器打开本页再点一次。'); return; }
+      const href = a.getAttribute('href');
+      const filename = href.split('/').pop();
+      try {
+        const res = await fetch(VIEWER_SRC[filename] || href);
+        if (!res.ok) throw new Error('fetch ' + res.status);
+        const data = await res.blob();
+        await downloads.save({ filename, data });
+      } catch (err) {
+        if (err && (err.name === 'AbortError' || /declin|cancel|reject/i.test(String(err.code || err.message)))) return;
+        say('下载没成功，请再点一次；还不行就换电脑浏览器打开本页。');
+        console.warn('download failed', err);
+      }
+    });
+  }
+}
+</script>
+
+</body>
+</html>

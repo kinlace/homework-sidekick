@@ -1,0 +1,15 @@
+{
+  "name": "homework-sidekick-promo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tts": "node tools/tts.mjs",
+    "render": "node tools/render.mjs",
+    "build": "node tools/build.mjs",
+    "preview": "node tools/serve.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0",
+    "three": "^0.170.0"
+  }
+}
