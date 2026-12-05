@@ -41,7 +41,7 @@ All homework shown in `demo/`, `examples/`, the landing page and the promo video
 
 ## Acknowledgements
 
-The error-diagnosis and variant-problem rules (from v0.6.5) are adapted from the method behind [HabiKnow 勤知](https://app.habiknow.cn), shared by Sun Bin ([@Pliman](https://github.com/Pliman)).
+The error-diagnosis and variant-problem rules (from v0.6.5) are adapted from the method behind [HabiKnow 勤知](https://app.habiknow.cn), shared by Sun Bin ([@Pliman](https://github.com/Pliman)). These rules cover carried-over errors, crossed-out corrections, asking the child when two causes are possible, choosing the problem type by error cause, setting difficulty by the child's state, picking a clean answer first and working the numbers backwards, and the "old habit" trap answer on the answer page.
 
 错因诊断和变式出题的规则（0.6.5 起）参考了孙彬（[@Pliman](https://github.com/Pliman)）整理的勤知方法。
 
