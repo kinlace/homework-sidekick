@@ -19,33 +19,13 @@ cd site && python3 -m http.server 8000
 
 | 文件 | 说明 |
 |---|---|
-| `index.html` | 落地页。CSS 和 JS 都写在页面里。提示词全文也嵌在页面里（`<pre id="promptText">`），因为 file:// 下读不到 `prompt.txt`。 |
-| `prompt.txt` | 零安装提示词（2,853 字符），从 SKILL.md v0.6.0 浓缩。家长粘贴到新对话的第一条。 |
+| `index.html` | 落地页。CSS 和 JS 都写在页面里。 |
 | `privacy.html` | 隐私说明，中文在上、英文在下，可用于 OpenAI 插件目录提交。 |
 | `downloads/finland-homework-coach-chatgpt-plugin.zip` | ChatGPT 插件包，从 `dist/` 复制。 |
 | `downloads/finland-homework-coach.zip` | Claude Skill 包，从 `dist/` 复制。 |
 | `downloads/demo-harjoitus.html` | 示例 A4 变式小卷（虚构），从 `demo/` 复制，示例区的按钮链接到它。 |
 | `downloads/demo-kertaus.ics` | 示例复习提醒（12/4、12/6、12/10），从 `demo/` 复制。 |
 | `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。示例区使用，同时是视频缺失时的封面兜底。 |
-
-## 改了提示词以后
-
-`prompt.txt` 和 `index.html` 里的那份要保持一致。改完 `prompt.txt` 后运行：
-
-```bash
-cd site && python3 - <<'EOF'
-import re, html
-p = open('prompt.txt', encoding='utf-8').read().rstrip('\n')
-s = open('index.html', encoding='utf-8').read()
-s = re.sub(r'(<pre class="prompt-text" id="promptText">).*?(</pre>)',
-           lambda m: m.group(1) + html.escape(p, quote=False) + m.group(2), s, flags=re.S)
-s = re.sub(r'(<span id="promptLen">)[^<]*', lambda m: m.group(1) + format(len(p), ','), s)
-open('index.html', 'w', encoding='utf-8').write(s)
-print(len(p), 'chars')
-EOF
-```
-
-改了 Skill 以后，重新打包 `dist/` 里的两个 zip，再复制到 `downloads/`。
 
 ## 还是占位的东西
 

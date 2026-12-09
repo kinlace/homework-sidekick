@@ -15,7 +15,6 @@ The same skill folder ships in three forms. None of them needs a new app.
 | ChatGPT plugin | `plugin/finland-homework-coach/` | See `chatgpt-plugin/SETUP.md` |
 | Claude plugin | `plugin/finland-homework-coach/` (same folder, with `.claude-plugin/plugin.json`) | Claude Code: `claude --plugin-dir plugin/finland-homework-coach` |
 | Claude Skill | `skill/finland-homework-coach/` | Zip the folder, then Claude.ai → Settings → Capabilities → Skills → upload (code execution must be on) |
-| Zero-install prompt | `site/prompt.txt` | Paste it as the first message of a new chat |
 
 Ready-made zips are on the [landing page](https://claude.ai/artifact/1m8Adq2t7QzwyFmWL2wtMd).
 
@@ -33,7 +32,7 @@ skill/finland-homework-coach/
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
 plugin/                                  ChatGPT and Claude plugin source (plugin.json, .claude-plugin/plugin.json, mcp.json + a synced copy of skills/)
 mcp-server/                              Remote MCP server on Cloudflare Workers (practice sheet and review calendar tools)
-site/                                    Landing page and the zero-install prompt
+site/                                    Landing page
 promo/src/                               Source for the promo video and images
 demo/, examples/                         Fictional sample homework, cards and sheets
 docs/                                    Pedagogy research notes
@@ -43,7 +42,7 @@ All homework shown in `demo/`, `examples/`, the landing page and the promo video
 
 ## MCP server
 
-`mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (phones, prompt-only chats) can still get the practice sheet and the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
+`mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (such as phones) can still get the practice sheet and the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
 
 Tools:
 

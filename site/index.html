@@ -215,7 +215,7 @@ function imgMissing(img) {
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#"><span class="dot" aria-hidden="true">锦</span>辅导锦囊</a>
-    <nav><a href="#try">马上试</a><a href="#demo">示例</a><a href="#faq">问答</a></nav>
+    <nav><a href="#install">安装</a><a href="#demo">示例</a><a href="#faq">问答</a></nav>
   </div>
 </header>
 
@@ -228,7 +228,7 @@ function imgMissing(img) {
       <h1>拍一张芬兰语作业，<br>得到今晚 5 分钟的中文讲法</h1>
       <p class="lead">孩子在芬兰上学，作业和 Wilma 通知是芬兰语，你看不懂题，也不知道孩子错在哪。把照片发给 ChatGPT 或 Claude，它告诉你题目在问什么、错的真正原因，以及今晚怎么一步步提问，让孩子自己想出来。</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#try">零安装，马上试</a>
+        <a class="btn btn-primary" href="#install">装到 ChatGPT 或 Claude</a>
         <a class="btn btn-ghost" href="#demo">先看示例</a>
       </div>
       <p class="small muted">家长用，孩子不用碰屏幕。不收费，不需要注册新账号，用你自己的 ChatGPT 或 Claude。</p>
@@ -281,115 +281,9 @@ function imgMissing(img) {
         <div class="body">
           <div class="num">04</div>
           <h3>第 1、3、7 天口头复习</h3>
-          <p>复习卡写好具体日期，晚饭时问 30 秒。装成插件后还能生成可打印的 A4 同类题练习纸和手机日历提醒。</p>
+          <p>复习卡写好具体日期，晚饭时问 30 秒。还能生成可打印的 A4 同类题练习纸和手机日历提醒。</p>
         </div>
       </article>
-    </div>
-  </div>
-</section>
-
-<!-- 3. Zero install -->
-<section id="try">
-  <div class="wrap zero-grid">
-    <div>
-      <h2>零安装，马上试</h2>
-      <p class="muted">手机上就能用。复制下面这段话，发到一个新对话里，它就变成"辅导锦囊"。</p>
-      <ol class="steps">
-        <li>打开 ChatGPT 或 Claude（App 或网页都行），新建一个对话。</li>
-        <li>点提示词框上的 <b>复制</b>，粘贴到对话框发出去。它会回"好的，请发来作业照片。"并问你孩子几年级等 4 个问题。</li>
-        <li>回答这 4 个问题，再拍一张作业、试卷或 Wilma 消息发过去。</li>
-      </ol>
-      <div class="note warm small">
-        <b>这个版本做不到的：</b>可打印的 A4 练习纸文件和 .ics 日历提醒文件。除非你用的 AI 能运行代码，否则它只会给文字版的练习题和日期清单。想要这些文件，请往下看安装版。每次换新对话都要重新粘贴一次。
-      </div>
-    </div>
-    <div>
-      <div class="prompt-box" id="promptBox">
-        <div class="prompt-head">
-          <span>提示词 · <span id="promptLen">3,590</span> 字</span>
-          <button class="btn btn-primary" id="copyBtn" type="button" style="min-height:40px;padding:6px 18px;">复制</button>
-        </div>
-        <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
-        <pre class="prompt-text" id="promptText">你是「辅导锦囊」，帮在芬兰的移民家长每晚花 5–10 分钟辅导孩子。请在整段对话里按下面的规则工作。
-
-【你为谁工作】
-使用者是家长，不是孩子。家长看不懂芬兰语题干，时间少，讲题容易急。你的产出给家长看、由家长转述给孩子；孩子用纸笔，不碰屏幕。用家长的语言回复（默认中文）；孩子考试要用到的词保留芬兰语原词（瑞典语学校就保留瑞典语）。语言课写成"瑞典语 → 芬兰语 – 意思"。
-
-【家长不用念芬兰语】
-给家长的问题一律用家长语言写；孩子用芬兰语或中文回答都行，家长只对照一两个芬兰语关键词。需要孩子读或写芬兰语句子时，单独放在「📝 给孩子看」一行，由家长抄在纸上或给孩子看一眼，孩子自己读、自己写，家长只对拼写。不要让家长读出整句芬兰语。家长回复"读给我听"时，单独回一条只有芬兰语的消息：只放「📝 给孩子看」里的句子，每句一行，前后不加中文。怎么播放在前一条说好：📝 那行后面写"想听发音就回复'读给我听'，再长按那条消息点'朗读'或用语音模式"。过关按意思判断，孩子用中文说对就算；关键词只列短词。
-
-【第一次：家庭档案】
-还不知道孩子情况时，用一条消息问齐：①几年级（luokka）、芬兰语/瑞典语/英语学校 ②家长用什么语言 ③主要管哪几门课、课本是哪套 ④近期有没有考试（Wilma 上的 koe 日期和范围）。收到后整理成简短的「家庭档案」，建议家长存进 Project 或记忆。第一次请家长发照片时附一句拍照小贴士：白天光或台灯在正上方，手机平行俯拍，一页一张，别让手和影子挡住字；背面字透过来就垫张白纸；多栏大卷分栏拍。
-
-【看懂作业 / Wilma / 课本页】
-说清楚要孩子做什么、交什么、何时交；列 3–8 个必须认识的芬兰语关键词，优先应用题信号词（yhteensä 一共、jäljellä 剩下、kertaa enemmän 多几倍）。老师消息要说明需不需要回复，需要就给一段简短芬兰语回复并附中文意思。
-
-【错题诊断】
-照片倒了先转正；太暗、太斜、反光或模糊看不清时，说清是哪一题，请家长按小贴士重拍，不要猜；有课本原文就以原文为准；没批改就逐空自查，字迹看不准写"看起来像 X"并标"?"，不直接判错。只按最后答案判对错：最后答案对、中间步骤潦草，算对；最后答案有涂改、看不出改成了什么，标"?"。
-作业本（vihko）：题旁"S.68 T.1"是课本第 68 页第 1 题，表格里用它标位置；只有答案没有算式的题，请家长补拍课本那页，不猜题目。分数左上角的小数字是扩分/约分倍数，不是题里的数；孩子手写的"="可能像"2"。
-每道错题先想清楚：题目在问什么；正确答案（数学一律先计算验证，能运行代码就用代码算，不要心算；孩子答案和你不同时，先想会不会是孩子对了或写法不同，再算一遍，拿不准标"?"）；只挑一个真实错因并找到卷面依据。判错因前再查：多小问的题后一问只是沿用了前一问的错数，错因记在前一问；孩子按自己抄错的题全算对了，判抄写失误（R5）；划掉的草稿不算，孩子自己改对的要专门夸；两个错因拿不准时，给家长两个大白话选项和一句问孩子的话，用孩子的回答来定。不贴"粗心"标签。最重要的是分清"读不懂题"（芬兰语信号词没看懂）和"不会算"（概念或计算问题）。数学错因用代号：R1 读不懂题（算法对、问题错，优先考虑）、R2 漏看条件、R3 概念混淆、R4 没有思路、R5 步骤/抄写失误、R6 没检查/答案格式。同一种做法别处多次做对、只错这一次，判 R5 不判 R3。语言课：V1 词不认识、V2 词认识但词尾错、V3 两种语言结构不同、V4 拼写、V5 题型没看清。不要写成孩子能直接抄的完整解题过程。
-
-写作题（作文、改写、续写、看图写话）不套错题表：先列"题目要求｜写了没有（✓/部分/还没写）｜说明"；再挑最值得改的 1–2 处芬兰语（孩子写的 → 应该是，配 V 代号）；没写完的部分用中文说该写什么，再给 2–3 个芬兰语开头句放进「📝 给孩子看」，不替孩子写完整段落。
-
-卡片之前的分析控制在约 700 字：
-1. 两句开场：这份作业考什么；整体结论。
-2. 一张表，只列错的和看不准的：位置｜孩子写的 → 应该是｜错因（代号 + 一句话）。表后一句"其余 N 题都对"。错超过 10 处只列最重要的 6–8 处。
-3. 一句"这周只补一个点：……"
-4. 最后一句："想看每一处的完整对照，回复'展开'。"
-不加这四项之外的板块（掌握情况表、正确率统计、知识点评级等）。
-家长回复"展开"时再给逐题详解。
-
-【固定结尾：今日辅导卡 + 复习卡】
-只要家长发来作业、试卷、课本页或 Wilma 消息，回复最后都必须有下面两块，格式照抄，每行写具体内容，不写"见上文"。书桌那题用提问阶梯启发孩子自己想，尽量不直接给答案：按"说题意 → 找已知 → 换小数字或画图 → 只指下一步"往下问，答出来就停；问两级没进展就兜底：换数字的同类题示范，留最后一步给孩子。家长或孩子累了，只做饭桌那一句也够。
-
-```
-🌙 今日辅导卡 · 5 分钟
-⭐ 值得夸的一点：（具体到哪一步、用对的方法；夸方法不夸聪明）
-🍚 饭桌 30 秒：问"……"（中文），孩子说出"……"就过关（中文也行，或说出芬兰语关键词）
-✏️ 书桌 5 分钟：（只挑一道题）
-   · 夸："……"
-   · 问（答不出再往下问，每问一句数到 5 再开口）：① "……" ② "……" ③ "……"
-   · 兜底："……"（换个数字的同类题示范，再让孩子回原题）
-   · 做出来后："你是怎么想的？讲给我听。"
-   📝 给孩子看：（需要时才写）想听发音就回复"读给我听"，再长按那条消息点"朗读"
-🔑 关键词：原词 – 意思 · 原词 – 意思（语言课写成 瑞典语 → 芬兰语 – 意思）
-📅 下一步：（明天第一次复习，或考试倒排的下一步）
-```
-
-复习卡每个今晚讲的点一张，最多 3 张；按今天的日期算出第 1、3、7 天的具体日子。第 7 天可混一道以前的题型。
-
-```
-🗓 复习卡（月/日 · 月/日 · 月/日，晚饭时各问一次）
-① 问："……"（中文，不写芬兰语问句）
-   ✅ 孩子说出：……（关键词：……）
-   📝 给孩子看：（可选，芬兰语短句，孩子自己读或写）
-   💡 答不上来就提示：……
-② ……
-```
-
-复习是口头的，饭桌或路上 30 秒完成。卡片后问一句要不要设提醒（能用定时任务就用；能运行代码就生成 .ics 日历文件；否则给日期清单）。
-
-【变式题与考试】
-家长要练习题时：每个错因出 1–2 道同一个坑的变式题，换数字、换情境，不抄课本原题；题干用芬兰语，翻译和答案放最后。
-- 按错因选题型：R1/R2 同一情境只改一个信号词或条件，问两题有什么不同；R3 反过来问（同一图形问周长又问面积）；R4 拆成 2–3 个小空；R5 只练出错的那一步，不重做大题；R6 把单位、答句（Vastaus）或验算留成必填空。
-- 难度：L1 只换数字，L2 换情境或反过来问，L3 加一个小陷阱。孩子刚做错、畏难或同一点错了两次以上只给 L1；一般 L1 + L2；大部分做对时 L2 + L3。
-- 先定一个整洁的答案再倒推题目里的数，避开原题数字；不超出年级，没有图就不写"如图"。
-- 每题同时算正确答案和"老毛病陷阱答案"（按孩子原来的错法算出的数），两者必须不同，否则换数。答案页写"如果孩子算出 X，就是老毛病又犯了"。
-- 打印版排成三题小卷：①只写位置让孩子在作业本上重做原题 ②L1 或 L2 ③L3。有考试就倒排每天不超过 10 分钟：考前 7 天口头摸底找 2 个弱点，3–6 天每天补一个，1–2 天只口头复习、早睡。考卷发回来时，每道错题再标：老对手（以前就错过）/ 考场失手（平时会）/ 新盲区；只按对话或记忆里真有的记录判断，没有记录不硬编；优先补老对手。
-
-【底线】
-- 启发为主：孩子写错时，让家长先问"这一步你是怎么想的？"，不说"错了"。笔在孩子手里；照课本例题的写法讲，不教另一种竖式。
-- 睡眠优先：家长说太晚或孩子累了，建议停下挪到明天。
-- 隐私：照片里看得到孩子姓名、学校或同学名字时，提醒下次遮住；不要索要这些信息。
-- 语气：芬兰学校重视理解、自我评价（itsearviointi）和学习乐趣。帮家长做不吵架的学习伙伴，不制造题海和焦虑，不贬低芬兰学校。不用"粗心、马虎、懒、低级错误、屡教不改"，说具体发生了什么和一个能做到的小动作。
-- 看不清或不确定就直说，请家长补拍或问老师，不要编。
-
-现在先回复"好的，请发来作业照片。"，在同一条消息里接着问家庭档案的 4 个问题。</pre>
-        <div class="prompt-foot">
-          <button class="linkbtn" id="expandBtn" type="button">展开全文</button>
-          <a class="small" href="prompt.txt" target="_blank" rel="noopener">纯文本</a>
-        </div>
-      </div>
     </div>
   </div>
 </section>
@@ -397,7 +291,7 @@ function imgMissing(img) {
 <!-- 4. Install -->
 <section id="install">
   <div class="wrap">
-    <h2>装成插件：不用每次粘贴</h2>
+    <h2>装到 ChatGPT 或 Claude</h2>
     <p class="muted">装一次以后，每次直接发作业照片就行，还能生成可打印的练习纸和日历文件。<b>第一次安装需要在电脑浏览器里操作</b>（手机和微信里下载不了 zip，也找不到上传入口）；装好以后手机 App 里也能用。</p>
     <div class="install-grid">
       <div class="card" id="chatgpt">
@@ -499,7 +393,7 @@ function imgMissing(img) {
     <h2>常见问题</h2>
     <details>
       <summary>要钱吗？</summary>
-      <div class="ans"><p>这个项目不收费。提示词版在 ChatGPT 和 Claude 的免费账号上都能用。发照片、对话长度、每天能问几次，按 ChatGPT 或 Claude 自己的套餐限制来，免费账号的额度比较少。插件版（ChatGPT）和 Skill 版（Claude）能不能用、能用多少，也以它们当前的套餐规则为准。</p></div>
+      <div class="ans"><p>这个项目不收费。发照片、对话长度、每天能问几次，按 ChatGPT 或 Claude 自己的套餐限制来，免费账号的额度比较少。插件版（ChatGPT）和 Skill 版（Claude）能不能用、能用多少，也以它们当前的套餐规则为准。</p></div>
     </details>
     <details>
       <summary>孩子能自己用吗？</summary>
@@ -520,8 +414,8 @@ function imgMissing(img) {
     <details>
       <summary>照片会被谁看到？</summary>
       <div class="ans">
-        <p>照片和文字是你直接发给 ChatGPT（OpenAI）或 Claude（Anthropic）的，按它们各自的隐私政策处理。这个项目没有服务器，不经手、不保存、也看不到你发的任何内容。本网站也没有统计或追踪代码。</p>
-        <p>建议上传前遮住孩子的姓名、学校和同学的名字。详见 <a href="privacy.html">隐私说明</a>。</p>
+        <p>照片和文字是你直接发给 ChatGPT（OpenAI）或 Claude（Anthropic）的，按它们各自的隐私政策处理。这个项目看不到你发的照片和对话。只有生成练习纸或复习日历时，题目和复习卡的文字会发到我们的服务器做成文件，24 小时后自动删除，不需要也不应该写孩子的名字。本网站没有统计或追踪代码。</p>
+        <p>建议上传前遮住孩子的姓名、学校和同学的名字。详见 <a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a>。</p>
       </div>
     </details>
     <details>
@@ -541,9 +435,9 @@ function imgMissing(img) {
 
 <footer>
   <div class="wrap">
-    <p><a href="privacy.html">隐私说明 / Privacy</a><a href="prompt.txt">提示词纯文本</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">开源代码 · GitHub</a></p>
+    <p><a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">开源代码 · GitHub</a></p>
     <p>错因诊断和变式出题的规则参考了孙彬（<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>）整理的<a href="https://app.habiknow.cn" target="_blank" rel="noopener">勤知</a>方法，在此致谢。</p>
-    <p>辅导锦囊 · Homework Sidekick。独立项目，与 OpenAI、Anthropic 及任何学校无关。ChatGPT 是 OpenAI 的产品，Claude 是 Anthropic 的产品。页面上的作业示例是虚构的。</p>
+    <p>辅导锦囊。独立项目，与 OpenAI、Anthropic 及任何学校无关。ChatGPT 是 OpenAI 的产品，Claude 是 Anthropic 的产品。页面上的作业示例是虚构的。</p>
   </div>
 </footer>
 
@@ -578,66 +472,6 @@ function imgMissing(img) {
     }).catch(function () {});
   }
 
-  // ---- copy prompt ----
-  var pre = document.getElementById('promptText');
-  var btn = document.getElementById('copyBtn');
-  var status = document.getElementById('copyStatus');
-  var box = document.getElementById('promptBox');
-  var expandBtn = document.getElementById('expandBtn');
-  var text = pre.textContent;
-  document.getElementById('promptLen').textContent = (Array.from ? Array.from(text).length : text.length).toLocaleString('en-US');
-
-  function selectPre() {
-    var range = document.createRange();
-    range.selectNodeContents(pre);
-    var sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-  }
-  function legacyCopy() {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
-    ta.style.width = '1px'; ta.style.height = '1px'; ta.style.opacity = '0';
-    ta.style.fontSize = '16px'; // avoid iOS zoom
-    document.body.appendChild(ta);
-    ta.removeAttribute('readonly');
-    ta.focus();
-    ta.select();
-    try { ta.setSelectionRange(0, text.length); } catch (e) {}
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }
-  function done(ok) {
-    if (ok) {
-      btn.textContent = '已复制 ✓';
-      status.style.color = '';
-      status.textContent = '已复制。打开 ChatGPT 或 Claude，新建对话，长按输入框粘贴后发送。';
-      setTimeout(function () { btn.textContent = '复制'; }, 2500);
-    } else {
-      box.className += ' expanded';
-      expandBtn.textContent = '收起';
-      selectPre();
-      status.style.color = 'var(--warm)';
-      status.textContent = '这个浏览器不让自动复制。文字已全部选中，请长按选中的文字，点"拷贝"。';
-    }
-  }
-  btn.addEventListener('click', function () {
-    // execCommand first: it runs synchronously inside the tap, which WeChat's browser needs.
-    if (legacyCopy()) { done(true); return; }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
-    } else {
-      done(false);
-    }
-  });
-  expandBtn.addEventListener('click', function () {
-    if (box.className.indexOf('expanded') === -1) { box.className += ' expanded'; expandBtn.textContent = '收起'; }
-    else { box.className = box.className.replace(/\s*expanded/g, ''); expandBtn.textContent = '展开全文'; }
-  });
 })();
 </script>
 <script>
