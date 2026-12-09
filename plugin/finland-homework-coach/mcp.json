@@ -3,7 +3,7 @@
   "mcpServers": {
     "homework-sidekick": {
       "type": "streamable-http",
-      "url": "https://homework-sidekick-mcp.REPLACE-WITH-ACCOUNT-SUBDOMAIN.workers.dev/mcp",
+      "url": "https://homework-sidekick-mcp.parentrecap.workers.dev/mcp",
       "extensions": {
         "com.openai": {
           "auth": { "type": "none" }

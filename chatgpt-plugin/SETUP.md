@@ -19,11 +19,7 @@ OpenAI 正在退役 Custom GPT（标准退役日期 2026-12-11），个人账号
 ## 练习纸和复习日历工具（MCP 服务器）
 从 0.7.0 起，插件声明了我们自己的 MCP 服务器（`mcp-server/`，在 Cloudflare Workers 上），提供两个工具：`make_practice_sheet`（A4 练习纸）和 `make_review_calendar`（第 1/3/7 天复习提醒 .ics）。手机上没有代码沙盒也能拿到文件：工具返回一个 24 小时内有效的下载链接。不用登录，不存名字。服务器连不上时，Skill 退回到自带的脚本，再不行就给纯文本清单。
 
-服务器地址写在 `plugin/finland-homework-coach/mcp.json`，只有这一处。还没部署时，地址里是占位符 `REPLACE-WITH-ACCOUNT-SUBDOMAIN`；第一次部署后（见 README 的 Deploy 一节），把它换成 Cloudflare 账户的 workers.dev 子域名，再重新打包：
-
-```sh
-sed -i '' 's/REPLACE-WITH-ACCOUNT-SUBDOMAIN/<子域名>/' plugin/finland-homework-coach/mcp.json
-```
+服务器地址写在 `plugin/finland-homework-coach/mcp.json`，只有这一处：`https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`（Cloudflare 免费账户，workers.dev 子域名 `parentrecap`）。地址变了就改这一处，再重新打包。
 
 ## 包结构
 ```

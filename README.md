@@ -92,14 +92,14 @@ npm run dev              # local server at http://localhost:8787/mcp
 
 ### Deploy
 
-Not deployed yet: it needs a Cloudflare account. Once one exists:
+Deployed at `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`, on the maintainers' Cloudflare account (free plan, workers.dev subdomain `parentrecap`). The KV namespace ids in `wrangler.jsonc` belong to that account. To deploy a change, log in (step 1) and run `npm run deploy`. To set it up on a new account:
 
 1. Log in: `cd mcp-server && npx wrangler login`.
 2. Create the KV namespace for files: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
 3. Create the KV namespace for usage counts: `npx wrangler kv namespace create USAGE`. Copy its `id` into `wrangler.jsonc`, replacing `REPLACE_WITH_USAGE_NAMESPACE_ID`, and commit both ids.
 4. The rate limiter (`ratelimits` in `wrangler.jsonc`) needs nothing created. Its `namespace_id` (`1001`) only has to differ from any other rate limiter in the same Cloudflare account.
 5. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
-6. Point the plugins at it: the server address is in one place, `plugin/finland-homework-coach/mcp.json`. Replace `REPLACE-WITH-ACCOUNT-SUBDOMAIN` there with the account's workers.dev subdomain, commit, and rebuild the ChatGPT zip (see `chatgpt-plugin/SETUP.md`).
+6. Point the plugins at it: the server address is in one place, `plugin/finland-homework-coach/mcp.json`. Change the subdomain in its address, commit, and rebuild the ChatGPT zip (see `chatgpt-plugin/SETUP.md`).
 7. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone. Then `npm run usage` should show a count for each tool.
 
 KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
