@@ -24,7 +24,7 @@ npx wrangler secret put OPENAI_APPS_CHALLENGE   # 粘贴验证码
 
 ## 演示视频
 
-审核员能打开的视频链接，展示在 ChatGPT 里跑正面用例 1 和 2（练习纸链接、复习日历链接都要点开）。
+https://parentrecap.com/media/homework-sidekick-demo.mp4 ，76 秒，已写进 `plugin.json` 的 `review.demo_recording_url`。内容：在网页版 ChatGPT 里用英文提问，ChatGPT 诊断 52 − 27 算成 35 的借位错误，调用 `make_practice_sheet` 生成练习纸并打开（答案页是英文）；再调用 `make_review_calendar`，显示第 1、3、7 天的具体日期。录制时服务器以自定义 MCP 服务器的方式接入（2026-12-09）。
 
 ## 服务器地址不能改
 
