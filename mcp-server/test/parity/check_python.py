@@ -3,10 +3,14 @@
 
 Runs the skill's make_review_ics.py on every fixture in test/fixtures/*.json and
 compares the result with the committed golden file test/fixtures/<name>.ics.
-The TypeScript tool is checked against the same golden files in
-test/parity.test.ts, so both paths must produce the same calendar.
-
 UID and DTSTAMP lines are generated per run and are left out of the goldens.
+
+Runs the skill's make_worksheet.py on every fixture in test/fixtures/sheets/*.json
+and compares the result with test/fixtures/sheets/<name>.html, or, for a sheet the
+script refuses, its error message with test/fixtures/sheets/<name>.error.
+
+The TypeScript tools are checked against the same golden files in
+test/parity.test.ts, so both paths must produce the same files.
 
 Usage:
     python3 test/parity/check_python.py            # check
@@ -20,8 +24,10 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIXTURES = HERE.parent / "fixtures"
-SCRIPT = (HERE.parents[2] / "plugin" / "finland-homework-coach" / "skills"
-          / "finland-homework-coach" / "scripts" / "make_review_ics.py")
+SCRIPTS = HERE.parents[2] / "plugin" / "finland-homework-coach" / "skills" / "finland-homework-coach" / "scripts"
+SCRIPT = SCRIPTS / "make_review_ics.py"
+SHEET_SCRIPT = SCRIPTS / "make_worksheet.py"
+SHEETS = FIXTURES / "sheets"
 
 
 def strip_generated(ics: bytes) -> bytes:
@@ -40,9 +46,42 @@ def run_python(fixture: dict) -> bytes:
         return out.read_bytes()
 
 
+def run_sheet(path: pathlib.Path) -> tuple[str, bytes]:
+    """("html", file bytes) for a built sheet, ("error", message) for a refused one."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = pathlib.Path(tmp) / "out.html"
+        proc = subprocess.run([sys.executable, "-I", str(SHEET_SCRIPT), str(path), "-o", str(out)],
+                              capture_output=True)
+        if proc.returncode == 0:
+            return "html", out.read_bytes()
+        return "error", proc.stderr.rstrip(b"\n")
+
+
+def check_sheets(update: bool) -> int:
+    failed = 0
+    paths = sorted(SHEETS.glob("*.json"))
+    if not paths:
+        print("no sheet fixtures found", file=sys.stderr)
+        return 1
+    for path in paths:
+        kind, got = run_sheet(path)
+        golden = path.with_suffix("." + kind)
+        other = path.with_suffix(".error" if kind == "html" else ".html")
+        if update:
+            golden.write_bytes(got)
+            other.unlink(missing_ok=True)
+            print(f"updated sheets/{golden.name}")
+        elif other.exists() or not golden.exists() or golden.read_bytes() != got:
+            failed += 1
+            print(f"MISMATCH sheets/{path.name}: Python output ({kind}) differs from the golden file")
+        else:
+            print(f"ok sheets/{path.name}")
+    return failed
+
+
 def main() -> int:
     update = "--update" in sys.argv[1:]
-    failed = 0
+    failed = check_sheets(update)
     paths = sorted(FIXTURES.glob("*.json"))
     if not paths:
         print("no fixtures found", file=sys.stderr)

@@ -31,7 +31,7 @@ jobs:
       - run: npm test
 
   python-parity:
-    name: Python parity
+    name: Python parity (calendar and sheet)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

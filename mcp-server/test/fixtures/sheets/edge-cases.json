@@ -1,0 +1,10 @@
+{
+  "problems": [
+    {"text": "Tee uudelleen vihkoon: kirja s.68 T.1", "work_lines": 0},
+    {"level": "L1", "text": "Laske: 3/4 + 1/8", "parent_note": "分母不同先通分", "answer": "7/8", "work_lines": 4, "trap": "4/12", "trap_note": "分子分母分别相加，没有通分"},
+    {"text": "Kumpi on suurempi: 0,5 vai 0,45? Merkitse < tai > & perustele \"miksi\".", "answer": "0,5 > 0,45", "trap": "0,45", "parent_note": "<b>不是</b> HTML 标签 & 'quote'"},
+    {"level": "L2", "text": "Laske: 2 · 0,3", "answer": "0,6", "trap": "6", "work_lines": 2},
+    {"text": "Ei viivoja, vain vastaus.", "answer": "42", "work_lines": 0},
+    {"text": "Oletusrivit ilman vastausta."}
+  ]
+}

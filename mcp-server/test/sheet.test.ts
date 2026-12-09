@@ -1,0 +1,133 @@
+import { env } from "cloudflare:workers";
+import { describe, expect, it } from "vitest";
+import sample from "./fixtures/sheets/sample-sheet.json";
+import { connect, makeSheet, ORIGIN, sheetPages, workerFetch } from "./helpers";
+
+async function fetchSheet(url: string) {
+  const res = await workerFetch(url);
+  expect(res.status).toBe(200);
+  return { res, html: await res.text() };
+}
+
+describe("make_practice_sheet over MCP", () => {
+  it("is listed with a description that keeps names out", async () => {
+    const client = await connect();
+    const { tools } = await client.listTools();
+    await client.close();
+    const tool = tools.find((t) => t.name === "make_practice_sheet")!;
+    expect(tool).toBeDefined();
+    expect(tool.description).toMatch(/never put the child's name/i);
+    expect(tool.description).toMatch(/trap must differ from its answer/i);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["title", "subtitle", "date", "keywords", "problems"]);
+    expect(tool.inputSchema.required).toEqual(["problems"]);
+  });
+
+  it("builds the child's sheet and serves it from the link", async () => {
+    const result = await makeSheet(sample);
+    expect(result.isError).toBeFalsy();
+    const out = result.structuredContent!;
+    expect(out.summary).toBe("Practice sheet with 3 problems, answers on a tear-off page");
+    expect(out.problems).toBe(3);
+    expect(result.content[0].text).toContain(out.url);
+    expect(out.url).toMatch(new RegExp(`^${ORIGIN}/sheet/[A-Za-z0-9_-]{32}$`));
+
+    const { res, html } = await fetchSheet(out.url);
+    expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
+    expect(res.headers.get("content-disposition")).toBe('inline; filename="harjoitus.html"');
+    expect(res.headers.get("cache-control")).toBe("private, no-store");
+
+    const { child } = sheetPages(html);
+    expect(child).toContain(`<h1>${sample.title}</h1>`);
+    expect(child).toContain("<span>Päivä: 2026-12-03</span>");
+    expect(child).toContain("<div class='kw'>🔑 <b>jäljellä</b> – 剩下 · <b>yhteensä</b> – 一共 · <b>kertaa enemmän</b> – 多几倍</div>");
+    for (const [i, p] of sample.problems.entries()) {
+      expect(child).toContain(`<span class='lvl'>${p.level}</span>${i + 1}. ${p.text}</div>`);
+    }
+    expect(child.match(/<div class='line'><\/div>/g)!.length).toBe(3 + 3 + 5);
+    expect(child.match(/Vastaus: _+/g)!.length).toBe(3);
+  });
+
+  it("keeps answers, hints and traps on the tear-off page only", async () => {
+    const problems = [
+      ...sample.problems,
+      { level: "L1", text: "Laske: 3/4 + 1/8", parent_note: "分母不同先通分", answer: "7/8", trap: "4/12", trap_note: "没有通分" },
+      { text: "Tee uudelleen vihkoon: kirja s.68 T.1", work_lines: 0 },
+    ];
+    const result = await makeSheet({ ...sample, problems });
+    const { child, tearOff } = sheetPages((await fetchSheet(result.structuredContent!.url)).html);
+
+    expect(tearOff).toMatch(/^<div class='tear'><div class='cut'>✂ Vastaukset – 答案页（家长保留）<\/div>/);
+    expect(tearOff).toContain(`<div class='sub'>${sample.subtitle}</div>`);
+    const items = tearOff.match(/<li>.*<\/li>/g)!;
+    expect(items).toHaveLength(5);
+    expect(items[0]).toBe(`<li>${sample.problems[0].answer}<div class='note'>提示：${sample.problems[0].parent_note}</div></li>`);
+    expect(items[3]).toBe(
+      "<li>7/8<div class='note'>提示：分母不同先通分</div><div class='note'>⚠️ 如果孩子算出 4/12，就是老毛病又犯了（没有通分）</div></li>",
+    );
+    expect(items[4]).toBe("<li>对照课本答案或老师原来的批改</li>");
+
+    for (const p of problems) {
+      for (const hidden of [p.answer, p.parent_note, "trap" in p ? p.trap : undefined]) {
+        if (hidden) expect(child).not.toContain(hidden);
+      }
+    }
+    expect(child).not.toContain(sample.subtitle);
+  });
+
+  it("escapes HTML in every field", async () => {
+    const result = await makeSheet({
+      title: "<script>alert(1)</script>",
+      problems: [{ text: `a < b & "c"`, answer: "it's <b>", parent_note: "<img src=x>" }],
+    });
+    const html = (await fetchSheet(result.structuredContent!.url)).html;
+    expect(html).not.toContain("<script>");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("<h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>");
+    expect(html).toContain("1. a &lt; b &amp; &quot;c&quot;</div>");
+    expect(html).toContain("<li>it&#x27;s &lt;b&gt;<div class='note'>提示：&lt;img src=x&gt;</div></li>");
+  });
+
+  it("refuses a problem whose trap equals its answer, naming the problem and the fix", async () => {
+    const result = await makeSheet({
+      problems: [
+        { text: "Laske: 0,2 + 0,3", answer: "0,5", trap: "0,7" },
+        { text: "Laske: 1,5 · 2", answer: "3,0", trap: "3.0" },
+      ],
+    });
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent).toBeUndefined();
+    expect(result.content[0].text).toBe(
+      "problem 2: trap answer equals the correct answer (3.0); change the numbers so the old mistake gives a different result",
+    );
+  });
+
+  it("stores the file with a 24-hour expiry", async () => {
+    const before = Math.floor(Date.now() / 1000);
+    const result = await makeSheet(sample);
+    const key = result.structuredContent!.url.split("/sheet/")[1];
+    const listed = (await env.FILES.list()).keys.find((k) => k.name === key);
+    expect(listed?.expiration).toBeGreaterThanOrEqual(before + 86_400);
+    expect(listed?.expiration).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 86_400 + 1);
+    const expiresAt = Date.parse(result.structuredContent!.expiresAt) / 1000;
+    expect(Math.abs(expiresAt - listed!.expiration!)).toBeLessThanOrEqual(2);
+  });
+
+  it("gives 404 for an unknown key and for a key that has expired", async () => {
+    expect((await workerFetch(`${ORIGIN}/sheet/not-a-real-key`)).status).toBe(404);
+    expect((await workerFetch(`${ORIGIN}/sheet/`)).status).toBe(404);
+    const result = await makeSheet(sample);
+    const url = result.structuredContent!.url;
+    await env.FILES.delete(url.split("/sheet/")[1]); // what KV does when the TTL runs out
+    const res = await workerFetch(url);
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain("Practice sheet links work for 24 hours");
+  });
+
+  it("refuses bad input with an error", async () => {
+    expect((await makeSheet({ problems: [] })).isError).toBe(true);
+    const tooMany = Array.from({ length: 31 }, (_, i) => ({ text: `${i} + 1` }));
+    expect((await makeSheet({ problems: tooMany })).isError).toBe(true);
+    expect((await makeSheet({ problems: [{ text: "x", work_lines: -1 }] })).isError).toBe(true);
+    expect((await makeSheet({ problems: [{ text: "x" }], keywords: [["only one"]] })).isError).toBe(true);
+  });
+});
