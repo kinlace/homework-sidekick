@@ -7,10 +7,10 @@
   // Generated files (.ics, .html) live here for 24 hours. Create the namespace with
   // `npx wrangler kv namespace create FILES` and paste its id below.
   "kv_namespaces": [
-    { "binding": "FILES", "id": "REPLACE_WITH_KV_NAMESPACE_ID" },
+    { "binding": "FILES", "id": "05e00c377e254bca82a3d66831e87eba" },
     // Call counts per tool per day, no inputs (src/usage.ts). Create it with
     // `npx wrangler kv namespace create USAGE` and paste its id below.
-    { "binding": "USAGE", "id": "REPLACE_WITH_USAGE_NAMESPACE_ID" }
+    { "binding": "USAGE", "id": "dd1a876f79554912a51e79877cc71d76" }
   ],
   // 60 requests a minute per client IP on /mcp (src/limits.ts). Nothing to create:
   // namespace_id is any number not used by another rate limiter in the account.
