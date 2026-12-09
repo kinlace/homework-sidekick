@@ -11,7 +11,11 @@ export interface Env {
   FILES: KVNamespace;
   USAGE: KVNamespace;
   RATE_LIMITER: RateLimit;
+  /** OpenAI's domain-verification token for the plugin directory, set with `wrangler secret put`. */
+  OPENAI_APPS_CHALLENGE?: string;
 }
+
+const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 
 /** Files are deleted by KV itself 24 hours after they are written. */
 export const FILE_TTL_SECONDS = 86_400;
@@ -234,6 +238,11 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === "/mcp") return handleMcp(request, env);
     const readable = request.method === "GET" || request.method === "HEAD";
+    if (readable && pathname === OPENAI_CHALLENGE_PATH && env.OPENAI_APPS_CHALLENGE) {
+      return new Response(env.OPENAI_APPS_CHALLENGE.trim(), {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
     if (readable && pathname.startsWith(CALENDAR_PATH)) {
       return handleFile(pathname.slice(CALENDAR_PATH.length), CALENDAR, env);
     }
