@@ -56,12 +56,34 @@ Both plugins declare the server in `plugin/finland-homework-coach/mcp.json` (Age
 
 The server keeps no accounts and no names. Both tool descriptions tell the agent never to put a child's name in any field.
 
+### Limits
+
+The `/mcp` address is public, so it has limits (values in `src/limits.ts`, `src/index.ts` and `wrangler.jsonc`):
+
+- Request body: at most 64 KiB. A real sheet or calendar is a few kB. Over the cap the server answers HTTP 413 and tells the agent to send fewer problems or cards, or shorter text, in a second call.
+- Items per call: at most 30 problems per sheet and 30 cards per calendar. More is refused with "Too many problems: at most 30 per call. Make a second sheet for the rest." (or the same for cards).
+- Rate: 60 requests a minute per client IP, through Cloudflare's Workers rate-limiting binding (`RATE_LIMITER`). One tool call from a new client is about three requests. Over the limit the server answers HTTP 429 with `Retry-After: 60` and tells the agent to wait a minute. The IP is used only as the limiter's key: it is not stored, and Workers invocation logs, which would record request metadata, are turned off. The limiter counts per Cloudflare location and is approximate, as Cloudflare documents.
+
+ChatGPT and Claude.ai call remote MCP servers from their own servers, so many families can share one IP. If the console log shows `mcp request rate limited` often while use is normal, raise `limit` in `wrangler.jsonc`.
+
+### Usage counts
+
+The server counts calls per tool per day (Helsinki date) that produced a file, and nothing else: no inputs, no IPs. Each count is a key in the `USAGE` KV namespace, `calls:2026-12-09:make_practice_sheet`, with the count as its value and as its metadata. To read them:
+
+```sh
+cd mcp-server
+npm run usage                      # every day's counts, in the metadata column
+npx wrangler kv key list --binding USAGE --remote --prefix calls:2026-12   # one month
+```
+
+KV rather than Workers Analytics Engine: KV is free without a payment method, already in use for the files, readable with one wrangler command, and testable in Miniflare. Analytics Engine needs an API token and SQL queries to read. The cost is one more KV write per call (the free tier allows 1,000 writes a day, so about 500 calls a day), and KV has no atomic increment, so two calls in the same instant can count as one. That is good enough to see whether families use the tools.
+
 ### Develop and test
 
 ```sh
 cd mcp-server
 npm ci
-npm test                 # Worker tests in Miniflare: an MCP client calls the tools and fetches the links
+npm test                 # Worker tests in Miniflare: an MCP client calls the tools and fetches the links, limits and counts
 npm run parity:python    # the Python scripts against the same fixtures
 npm run dev              # local server at http://localhost:8787/mcp
 ```
@@ -73,10 +95,12 @@ npm run dev              # local server at http://localhost:8787/mcp
 Not deployed yet: it needs a Cloudflare account. Once one exists:
 
 1. Log in: `cd mcp-server && npx wrangler login`.
-2. Create the KV namespace: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`, and commit it.
-3. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
-4. Point the plugins at it: the server address is in one place, `plugin/finland-homework-coach/mcp.json`. Replace `REPLACE-WITH-ACCOUNT-SUBDOMAIN` there with the account's workers.dev subdomain, commit, and rebuild the ChatGPT zip (see `chatgpt-plugin/SETUP.md`).
-5. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone.
+2. Create the KV namespace for files: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
+3. Create the KV namespace for usage counts: `npx wrangler kv namespace create USAGE`. Copy its `id` into `wrangler.jsonc`, replacing `REPLACE_WITH_USAGE_NAMESPACE_ID`, and commit both ids.
+4. The rate limiter (`ratelimits` in `wrangler.jsonc`) needs nothing created. Its `namespace_id` (`1001`) only has to differ from any other rate limiter in the same Cloudflare account.
+5. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
+6. Point the plugins at it: the server address is in one place, `plugin/finland-homework-coach/mcp.json`. Replace `REPLACE-WITH-ACCOUNT-SUBDOMAIN` there with the account's workers.dev subdomain, commit, and rebuild the ChatGPT zip (see `chatgpt-plugin/SETUP.md`).
+7. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone. Then `npm run usage` should show a count for each tool.
 
 KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
 

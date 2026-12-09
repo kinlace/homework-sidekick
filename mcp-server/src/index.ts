@@ -3,18 +3,23 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
 import { helsinkiToday, makeReviewCalendar, summary } from "./calendar";
+import { allowed, jsonRpcError, rateLimited, readCappedBody, tooLarge } from "./limits";
 import { makePracticeSheet, SheetError, sheetSummary } from "./sheet";
+import { countCall } from "./usage";
 
 export interface Env {
   FILES: KVNamespace;
+  USAGE: KVNamespace;
+  RATE_LIMITER: RateLimit;
 }
 
 /** Files are deleted by KV itself 24 hours after they are written. */
 export const FILE_TTL_SECONDS = 86_400;
 const CALENDAR_PATH = "/calendar/";
 const SHEET_PATH = "/sheet/";
-const MAX_CARDS = 30;
-const MAX_PROBLEMS = 30;
+/** Items per call. A day's homework needs far fewer; the rest is headroom. */
+export const MAX_CARDS = 30;
+export const MAX_PROBLEMS = 30;
 const MAX_KEYWORDS = 20;
 const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
@@ -84,7 +89,8 @@ function buildServer(env: Env, origin: string): McpServer {
       title: "Make review calendar",
       description: MAKE_REVIEW_CALENDAR_DESCRIPTION,
       inputSchema: {
-        cards: z.array(cardSchema).min(1).max(MAX_CARDS).describe("Review cards, 1 to 30."),
+        cards: z.array(cardSchema).min(1, "Pass at least one card.")
+          .max(MAX_CARDS, `Too many cards: at most ${MAX_CARDS} per call. Send the rest in a second call.`).describe("Review cards, 1 to 30."),
         start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
           .describe("Day the topic was corrected, YYYY-MM-DD. Default: today in Helsinki."),
         time: z.string().regex(/^\d{1,2}:\d{2}$/).optional()
@@ -108,6 +114,7 @@ function buildServer(env: Env, origin: string): McpServer {
       }
       const key = randomKey();
       await env.FILES.put(key, cal.ics, { expirationTtl: FILE_TTL_SECONDS });
+      await countCall(env.USAGE, helsinkiToday(), "make_review_calendar");
       const url = `${origin}${CALENDAR_PATH}${key}`;
       const line = summary(cal);
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
@@ -129,7 +136,8 @@ function buildServer(env: Env, origin: string): McpServer {
         date: z.string().max(40).optional().describe("Date printed on the sheet, e.g. 2026-12-02."),
         keywords: z.array(z.array(z.string().max(MAX_FIELD)).length(2)).max(MAX_KEYWORDS).optional()
           .describe('Pairs [school word, translation], e.g. [["jäljellä", "剩下"]].'),
-        problems: z.array(problemSchema).min(1).max(MAX_PROBLEMS).describe("Practice problems, 1 to 30."),
+        problems: z.array(problemSchema).min(1, "Pass at least one problem.")
+          .max(MAX_PROBLEMS, `Too many problems: at most ${MAX_PROBLEMS} per call. Make a second sheet for the rest.`).describe("Practice problems, 1 to 30."),
       },
       outputSchema: {
         url: z.string(),
@@ -149,6 +157,7 @@ function buildServer(env: Env, origin: string): McpServer {
       }
       const key = randomKey();
       await env.FILES.put(key, html, { expirationTtl: FILE_TTL_SECONDS });
+      await countCall(env.USAGE, helsinkiToday(), "make_practice_sheet");
       const url = `${origin}${SHEET_PATH}${key}`;
       const line = sheetSummary(sheet.problems.length);
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
@@ -165,10 +174,19 @@ function buildServer(env: Env, origin: string): McpServer {
 async function handleMcp(request: Request, env: Env): Promise<Response> {
   if (request.method !== "POST") {
     // Stateless server: no sessions, no server-sent stream to resume.
-    return Response.json(
-      { jsonrpc: "2.0", error: { code: -32000, message: "Method not allowed." }, id: null },
-      { status: 405, headers: { Allow: "POST" } },
-    );
+    return jsonRpcError(405, "Method not allowed.", { Allow: "POST" });
+  }
+  if (!(await allowed(request, env.RATE_LIMITER))) {
+    console.warn("mcp request rate limited"); // no IP, no content
+    return rateLimited();
+  }
+  const text = await readCappedBody(request);
+  if (text === null) return tooLarge();
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(text);
+  } catch {
+    return Response.json({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error: the body is not JSON." }, id: null }, { status: 400 });
   }
   const server = buildServer(env, new URL(request.url).origin);
   const transport = new WebStandardStreamableHTTPServerTransport({
@@ -176,7 +194,7 @@ async function handleMcp(request: Request, env: Env): Promise<Response> {
     enableJsonResponse: true,
   });
   await server.connect(transport);
-  return transport.handleRequest(request);
+  return transport.handleRequest(request, { parsedBody });
 }
 
 interface FileKind {

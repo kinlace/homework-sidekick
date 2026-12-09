@@ -9,13 +9,23 @@ export const ORIGIN = "https://mcp.test";
 export const workerFetch = (input: string | URL | Request, init?: RequestInit) =>
   exports.default.fetch(new Request(input, init));
 
+/** A made-up client address, so each test client has its own rate-limit bucket. */
+export const randomIp = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join(".")}`;
+
+/** fetch from one client address, the way Cloudflare's edge sets CF-Connecting-IP. */
+export const fetchFrom = (ip: string) => (input: string | URL | Request, init?: RequestInit) => {
+  const request = new Request(input, init);
+  request.headers.set("CF-Connecting-IP", ip);
+  return exports.default.fetch(request);
+};
+
 /** An MCP client talking to the Worker's /mcp endpoint over Streamable HTTP. */
-export async function connect(): Promise<Client> {
+export async function connect(ip: string = randomIp()): Promise<Client> {
   const client = new Client(
     { name: "test-client", version: "0.0.0" },
     { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
   );
-  await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), { fetch: workerFetch }));
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), { fetch: fetchFrom(ip) }));
   return client;
 }
 
