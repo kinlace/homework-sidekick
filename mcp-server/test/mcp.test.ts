@@ -12,6 +12,16 @@ async function fetchCalendar(url: string) {
   return { res, ics: await res.text() };
 }
 
+describe("the server", () => {
+  it("names itself and says when to use its tools", async () => {
+    const client = await connect();
+    expect(client.getServerVersion()?.title).toBe("Homework Sidekick (Finland)");
+    expect(client.getInstructions()).toMatch(/school in Finland/);
+    expect(client.getInstructions()).toMatch(/never put the child's name/i);
+    await client.close();
+  });
+});
+
 describe("make_review_calendar over MCP", () => {
   it("is listed with a description that keeps names out", async () => {
     const client = await connect();
