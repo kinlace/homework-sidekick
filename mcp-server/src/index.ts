@@ -110,6 +110,8 @@ function buildServer(env: Env, origin: string): McpServer {
         url: z.string(),
         summary: z.string(),
         reminderDays: z.number(),
+        reminderDates: z.array(z.string()),
+        time: z.string(),
         cards: z.number(),
         expiresAt: z.string(),
       },
@@ -127,10 +129,15 @@ function buildServer(env: Env, origin: string): McpServer {
       await countCall(env.USAGE, helsinkiToday(), "make_review_calendar");
       const url = `${origin}${CALENDAR_PATH}${key}`;
       const line = summary(cal);
+      const at = time ?? "18:30";
+      const when = `Reminders on ${cal.reminderDates.join(", ")} at ${at} Helsinki time; tell the parent these exact dates.`;
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
       return {
-        content: [{ type: "text", text: `${line}. Calendar file (works for 24 hours): ${url}` }],
-        structuredContent: { url, summary: line, reminderDays: cal.reminderDays, cards: cal.cards, expiresAt },
+        content: [{ type: "text", text: `${line}. ${when} Calendar file (works for 24 hours): ${url}` }],
+        structuredContent: {
+          url, summary: line, reminderDays: cal.reminderDays, reminderDates: cal.reminderDates,
+          time: at, cards: cal.cards, expiresAt,
+        },
       };
     },
   );

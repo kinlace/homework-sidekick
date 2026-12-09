@@ -38,6 +38,9 @@ describe("make_review_calendar over MCP", () => {
     expect(result.isError).toBeFalsy();
     const out = result.structuredContent!;
     expect(out.summary).toBe("3 reminder days for 2 cards");
+    expect(out.reminderDates).toEqual(["2026-12-03", "2026-12-05", "2026-12-09"]);
+    expect(out.time).toBe("18:30");
+    expect(result.content[0].text).toContain("2026-12-03, 2026-12-05, 2026-12-09 at 18:30 Helsinki time");
     expect(result.content[0].text).toContain(out.url);
     expect(out.url).toMatch(new RegExp(`^${ORIGIN}/calendar/[A-Za-z0-9_-]{32}$`));
 
