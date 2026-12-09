@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
 import { helsinkiToday, makeReviewCalendar, summary } from "./calendar";
+import { makePracticeSheet, SheetError, sheetSummary } from "./sheet";
 
 export interface Env {
   FILES: KVNamespace;
@@ -11,8 +12,29 @@ export interface Env {
 /** Files are deleted by KV itself 24 hours after they are written. */
 export const FILE_TTL_SECONDS = 86_400;
 const CALENDAR_PATH = "/calendar/";
+const SHEET_PATH = "/sheet/";
 const MAX_CARDS = 30;
+const MAX_PROBLEMS = 30;
+const MAX_KEYWORDS = 20;
+const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
+
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Build a printable A4 practice sheet (HTML) with a separate tear-off answer page, and return a link to it.
+
+When to call: after you have written the practice problems for the child (variants of the mistakes you found, or a redo of the original task) and the parent wants a sheet to print. One call per sheet. Do not write the sheet's HTML yourself.
+
+What it does: page 1 is the child's sheet: the title, a name and date line, the keywords with their translations, and each problem with work lines and an answer line. The answers, your hints for the parent and the trap answers go only on the tear-off page, so the child cannot see them. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it and print on A4 (or save it as PDF).
+
+What to pass (the same JSON as the skill's sheet.json):
+- title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus".
+- subtitle: optional note for the parent, printed on the answer page only.
+- date: optional, e.g. "2026-12-02". Left out, the sheet has a blank date line.
+- keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "剩下"]].
+- problems: 1 to 30. text = the problem in the school's language. level = optional label like "L1". parent_note = hint for the parent. answer = the correct answer. work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"). trap = the answer the child's old mistake would give, with trap_note saying which mistake.
+
+A trap must differ from its answer (spaces, case and decimal comma vs point are ignored). If they are equal the tool refuses the whole sheet and names the problem: change that problem's numbers so the old mistake gives a different result, then call again.
+
+Privacy: never put the child's name, or any other real person's name, school or class, in any field. The sheet has a blank "Nimi" line the child fills in on paper.`;
 
 const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Build a phone calendar file (.ics) of short evening review reminders and return a download link.
 
@@ -31,6 +53,18 @@ const cardSchema = z.object({
   topic: z.string().min(1).max(MAX_FIELD).describe('The word or skill being reviewed, e.g. "jäljellä = 剩下". No names.'),
   ask: z.string().min(1).max(MAX_FIELD).describe("The question the parent asks the child. No names."),
   key: z.string().min(1).max(MAX_FIELD).describe("What a good answer says. No names."),
+});
+
+const problemSchema = z.object({
+  level: z.string().max(20).optional().describe('Optional difficulty label, e.g. "L1".'),
+  text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language. No real names."),
+  parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Answer page only."),
+  answer: z.string().max(MAX_FIELD).optional().describe("The correct answer. Answer page only."),
+  work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
+    .describe("Blank lines to work on. Default 4; 0 for a redo in the notebook."),
+  trap: z.string().max(MAX_FIELD).optional()
+    .describe("The answer the child's old mistake would give. Must differ from answer. Answer page only."),
+  trap_note: z.string().max(MAX_FIELD).optional().describe("Which mistake the trap answer shows. Answer page only."),
 });
 
 function randomKey(): string {
@@ -84,6 +118,47 @@ function buildServer(env: Env, origin: string): McpServer {
     },
   );
 
+  server.registerTool(
+    "make_practice_sheet",
+    {
+      title: "Make practice sheet",
+      description: MAKE_PRACTICE_SHEET_DESCRIPTION,
+      inputSchema: {
+        title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
+        subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
+        date: z.string().max(40).optional().describe("Date printed on the sheet, e.g. 2026-12-02."),
+        keywords: z.array(z.array(z.string().max(MAX_FIELD)).length(2)).max(MAX_KEYWORDS).optional()
+          .describe('Pairs [school word, translation], e.g. [["jäljellä", "剩下"]].'),
+        problems: z.array(problemSchema).min(1).max(MAX_PROBLEMS).describe("Practice problems, 1 to 30."),
+      },
+      outputSchema: {
+        url: z.string(),
+        summary: z.string(),
+        problems: z.number(),
+        expiresAt: z.string(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async (sheet) => {
+      let html;
+      try {
+        html = makePracticeSheet(sheet);
+      } catch (e) {
+        if (!(e instanceof SheetError)) throw e;
+        return { isError: true, content: [{ type: "text", text: e.message }] };
+      }
+      const key = randomKey();
+      await env.FILES.put(key, html, { expirationTtl: FILE_TTL_SECONDS });
+      const url = `${origin}${SHEET_PATH}${key}`;
+      const line = sheetSummary(sheet.problems.length);
+      const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
+      return {
+        content: [{ type: "text", text: `${line}. Printable sheet (works for 24 hours): ${url}` }],
+        structuredContent: { url, summary: line, problems: sheet.problems.length, expiresAt },
+      };
+    },
+  );
+
   return server;
 }
 
@@ -104,13 +179,32 @@ async function handleMcp(request: Request, env: Env): Promise<Response> {
   return transport.handleRequest(request);
 }
 
-async function handleCalendar(key: string, env: Env): Promise<Response> {
-  const ics = key ? await env.FILES.get(key) : null;
-  if (ics === null) return new Response("Not found. Calendar links work for 24 hours.\n", { status: 404 });
-  return new Response(ics, {
+interface FileKind {
+  what: string;
+  contentType: string;
+  disposition: string;
+}
+
+const CALENDAR: FileKind = {
+  what: "Calendar",
+  contentType: "text/calendar; charset=utf-8",
+  disposition: 'attachment; filename="kertaus.ics"',
+};
+
+// Inline so the sheet opens in the phone's browser, ready to print; saving it keeps the filename.
+const SHEET: FileKind = {
+  what: "Practice sheet",
+  contentType: "text/html; charset=utf-8",
+  disposition: 'inline; filename="harjoitus.html"',
+};
+
+async function handleFile(key: string, kind: FileKind, env: Env): Promise<Response> {
+  const body = key ? await env.FILES.get(key) : null;
+  if (body === null) return new Response(`Not found. ${kind.what} links work for 24 hours.\n`, { status: 404 });
+  return new Response(body, {
     headers: {
-      "Content-Type": "text/calendar; charset=utf-8",
-      "Content-Disposition": 'attachment; filename="kertaus.ics"',
+      "Content-Type": kind.contentType,
+      "Content-Disposition": kind.disposition,
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex",
     },
@@ -121,8 +215,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/mcp") return handleMcp(request, env);
-    if (pathname.startsWith(CALENDAR_PATH) && (request.method === "GET" || request.method === "HEAD")) {
-      return handleCalendar(pathname.slice(CALENDAR_PATH.length), env);
+    const readable = request.method === "GET" || request.method === "HEAD";
+    if (readable && pathname.startsWith(CALENDAR_PATH)) {
+      return handleFile(pathname.slice(CALENDAR_PATH.length), CALENDAR, env);
+    }
+    if (readable && pathname.startsWith(SHEET_PATH)) {
+      return handleFile(pathname.slice(SHEET_PATH.length), SHEET, env);
     }
     return new Response("Not found\n", { status: 404 });
   },

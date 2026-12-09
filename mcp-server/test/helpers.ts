@@ -64,3 +64,26 @@ export function events(ics: string): Event[] {
       };
     });
 }
+
+export interface SheetOutput {
+  url: string;
+  summary: string;
+  problems: number;
+  expiresAt: string;
+}
+
+export async function makeSheet(args: Record<string, unknown>) {
+  const client = await connect();
+  try {
+    const result = await client.callTool({ name: "make_practice_sheet", arguments: args });
+    return result as { isError?: boolean; content: Array<{ type: string; text: string }>; structuredContent?: SheetOutput };
+  } finally {
+    await client.close();
+  }
+}
+
+/** The child's page and the tear-off answer page of a sheet. */
+export function sheetPages(html: string): { child: string; tearOff: string } {
+  const at = html.indexOf("<div class='tear'>");
+  return { child: html.slice(0, at), tearOff: html.slice(at) };
+}

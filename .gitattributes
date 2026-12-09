@@ -1,2 +1,5 @@
 # Calendar fixtures must keep their CRLF line endings.
 mcp-server/test/fixtures/*.ics -text
+# Practice sheet goldens are compared byte for byte.
+mcp-server/test/fixtures/sheets/*.html -text
+mcp-server/test/fixtures/sheets/*.error -text

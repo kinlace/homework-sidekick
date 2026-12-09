@@ -31,7 +31,7 @@ skill/finland-homework-coach/
   scripts/make_worksheet.py              Printable A4 practice sheet (hints and answers on a tear-off page)
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
 plugin/                                  ChatGPT plugin source (plugin.json + a synced copy of skills/)
-mcp-server/                              Remote MCP server on Cloudflare Workers (review calendar tool)
+mcp-server/                              Remote MCP server on Cloudflare Workers (practice sheet and review calendar tools)
 site/                                    Landing page and the zero-install prompt
 promo/src/                               Source for the promo video and images
 demo/, examples/                         Fictional sample homework, cards and sheets
@@ -42,25 +42,28 @@ All homework shown in `demo/`, `examples/`, the landing page and the promo video
 
 ## MCP server
 
-`mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (phones, prompt-only chats) can still get the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
+`mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (phones, prompt-only chats) can still get the practice sheet and the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
 
-Tool:
+Tools:
 
-- `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, and returns a link plus a line like "3 reminder days for 2 cards". The .ics is stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
+- `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, and returns a link plus a line like "3 reminder days for 2 cards".
 
-The server keeps no accounts and no names. The tool description tells the agent never to put a child's name in any field.
+Both files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+
+The server keeps no accounts and no names. Both tool descriptions tell the agent never to put a child's name in any field.
 
 ### Develop and test
 
 ```sh
 cd mcp-server
 npm ci
-npm test                 # Worker tests in Miniflare: an MCP client calls the tool and fetches the link
-npm run parity:python    # the Python script against the same fixtures
+npm test                 # Worker tests in Miniflare: an MCP client calls the tools and fetches the links
+npm run parity:python    # the Python scripts against the same fixtures
 npm run dev              # local server at http://localhost:8787/mcp
 ```
 
-`test/fixtures/*.json` are shared inputs. `test/fixtures/*.ics` are the expected calendars (UID and DTSTAMP lines removed). Both the Python script and the tool must match them; CI runs both. After a deliberate change to `make_review_ics.py`, port it to `src/calendar.ts` and run `npm run parity:update`.
+`test/fixtures/*.json` are shared calendar inputs and `test/fixtures/*.ics` the expected calendars (UID and DTSTAMP lines removed). `test/fixtures/sheets/*.json` are shared sheet inputs and `test/fixtures/sheets/*.html` the expected sheets, or `*.error` the expected refusal. Both the Python scripts and the tools must match them; CI runs both. After a deliberate change to `make_review_ics.py` or `make_worksheet.py`, port it to `src/calendar.ts` or `src/sheet.ts` and run `npm run parity:update`.
 
 ### Deploy
 
@@ -69,7 +72,7 @@ Not deployed yet: it needs a Cloudflare account. Once one exists:
 1. Log in: `cd mcp-server && npx wrangler login`.
 2. Create the KV namespace: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`, and commit it.
 3. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
-4. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_review_calendar`, open the link on a phone.
+4. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone.
 
 KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
 
