@@ -1,7 +1,7 @@
 {
   "name": "finland-homework-coach",
-  "version": "0.7.1",
-  "description": "帮在芬兰的移民家长每天 5–10 分钟辅导孩子：看懂芬兰语/瑞典语作业和 Wilma，诊断错题真实错因，给一张一级一级提问的今日辅导卡，安排 1/3/7 天口头复习。",
+  "version": "0.7.2",
+  "description": "Helps immigrant parents in Finland coach their child through Finnish or Swedish homework in 5 to 10 minutes a day: explains the task, finds the real cause of each mistake, gives a step-by-step coaching card and plans day 1, 3 and 7 reviews.",
   "author": {
     "name": "Zhao Hanbo"
   },
