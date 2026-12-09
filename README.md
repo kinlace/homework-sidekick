@@ -16,7 +16,7 @@ The same skill folder ships in three forms. None of them needs a new app.
 | Claude plugin | `plugin/finland-homework-coach/` (same folder, with `.claude-plugin/plugin.json`) | Claude Code: `claude --plugin-dir plugin/finland-homework-coach` |
 | Claude Skill | `skill/finland-homework-coach/` | Zip the folder, then Claude.ai → Settings → Capabilities → Skills → upload (code execution must be on) |
 
-Ready-made zips are on the [landing page](https://claude.ai/artifact/1m8Adq2t7QzwyFmWL2wtMd).
+Ready-made zips are on the [landing page](https://parentrecap.com/homework-sidekick/).
 
 ## Layout
 

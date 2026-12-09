@@ -1,0 +1,77 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//finland-homework-coach//EN
+CALSCALE:GREGORIAN
+X-WR-TIMEZONE:Europe/Helsinki
+BEGIN:VTIMEZONE
+TZID:Europe/Helsinki
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:EEST
+DTSTART:19700329T030000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:EET
+DTSTART:19701025T040000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:67caf1a1-3c82-4660-947c-3e07e7487d09@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261204T183000
+DTEND;TZID=Europe/Helsinki:20261204T184000
+SUMMARY:🍚 Dinner review: 3 questions (30 s each)
+DESCRIPTION:[Day 1] jäljellä = left over\nAsk: You have €30 and spend 
+ €12. How much is jäljellä?\nKey point: Subtract: €18\n\n[Day 1] viiko
+ ssa = in a week\nAsk: You read 12 pages a day. How many pages viikossa?\nKe
+ y point: 12 · 7 = 84 pages\n\n[Day 1] Common denominator\nAsk: What is 2/3
+  + 1/6? What do you do first?\nKey point: Make the denominators equal: 4/6 
+ + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Ask your child a few quick questions tonight
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:cfd981a6-11d6-4041-ad9a-15712102b8b3@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261206T183000
+DTEND;TZID=Europe/Helsinki:20261206T184000
+SUMMARY:🍚 Dinner review: 3 questions (30 s each)
+DESCRIPTION:[Day 3] jäljellä = left over\nAsk: You have €30 and spend 
+ €12. How much is jäljellä?\nKey point: Subtract: €18\n\n[Day 3] viiko
+ ssa = in a week\nAsk: You read 12 pages a day. How many pages viikossa?\nKe
+ y point: 12 · 7 = 84 pages\n\n[Day 3] Common denominator\nAsk: What is 2/3
+  + 1/6? What do you do first?\nKey point: Make the denominators equal: 4/6 
+ + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Ask your child a few quick questions tonight
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:01acdd82-2dad-42f8-9e80-342cadcca842@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261210T183000
+DTEND;TZID=Europe/Helsinki:20261210T184000
+SUMMARY:🍚 Dinner review: 3 questions (30 s each)
+DESCRIPTION:[Day 7] jäljellä = left over\nAsk: You have €30 and spend 
+ €12. How much is jäljellä?\nKey point: Subtract: €18\n\n[Day 7] viiko
+ ssa = in a week\nAsk: You read 12 pages a day. How many pages viikossa?\nKe
+ y point: 12 · 7 = 84 pages\n\n[Day 7] Common denominator\nAsk: What is 2/3
+  + 1/6? What do you do first?\nKey point: Make the denominators equal: 4/6 
+ + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Ask your child a few quick questions tonight
+END:VALARM
+END:VEVENT
+END:VCALENDAR

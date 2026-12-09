@@ -28,7 +28,7 @@
         ],
         "developerName": "Zhao Hanbo",
         "logo": "./assets/logo.png",
-        "websiteURL": "https://claude.ai/artifact/1m8Adq2t7QzwyFmWL2wtMd",
+        "websiteURL": "https://parentrecap.com/homework-sidekick/",
         "supportURL": "https://parentrecap.com/contact/",
         "privacyPolicyURL": "https://parentrecap.com/privacy/homework-coach/",
         "termsOfServiceURL": "https://parentrecap.com/terms/homework-coach/"
@@ -107,6 +107,6 @@
   "author": {
     "name": "Zhao Hanbo"
   },
-  "homepage": "https://claude.ai/artifact/1m8Adq2t7QzwyFmWL2wtMd",
+  "homepage": "https://parentrecap.com/homework-sidekick/",
   "repository": "https://github.com/kinlace/homework-sidekick"
 }
