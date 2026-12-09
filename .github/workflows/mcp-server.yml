@@ -1,0 +1,41 @@
+name: MCP server
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "mcp-server/**"
+      - "plugin/finland-homework-coach/skills/finland-homework-coach/scripts/**"
+      - ".github/workflows/mcp-server.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    name: Worker tests (Miniflare)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  python-parity:
+    name: Python parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 mcp-server/test/parity/check_python.py

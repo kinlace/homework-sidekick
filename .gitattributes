@@ -1,0 +1,2 @@
+# Calendar fixtures must keep their CRLF line endings.
+mcp-server/test/fixtures/*.ics -text

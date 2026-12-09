@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "homework-sidekick-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  // Generated files (.ics) live here for 24 hours. Create the namespace with
+  // `npx wrangler kv namespace create FILES` and paste its id below.
+  "kv_namespaces": [
+    { "binding": "FILES", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }
+  ],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
