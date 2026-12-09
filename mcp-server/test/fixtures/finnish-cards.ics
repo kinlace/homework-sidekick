@@ -1,0 +1,59 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//finland-homework-coach//EN
+CALSCALE:GREGORIAN
+X-WR-TIMEZONE:Europe/Helsinki
+BEGIN:VTIMEZONE
+TZID:Europe/Helsinki
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:EEST
+DTSTART:19700329T030000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:EET
+DTSTART:19701025T040000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Helsinki:20270113T190000
+DTEND;TZID=Europe/Helsinki:20270113T191000
+SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
+DESCRIPTION:[Päivä 1] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Helsinki:20270115T190000
+DTEND;TZID=Europe/Helsinki:20270115T191000
+SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
+DESCRIPTION:[Päivä 3] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=Europe/Helsinki:20270119T190000
+DTEND;TZID=Europe/Helsinki:20270119T191000
+SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
+DESCRIPTION:[Päivä 7] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -18,8 +18,8 @@ describe("make_practice_sheet over MCP", () => {
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/never put the child's name/i);
     expect(tool.description).toMatch(/trap must differ from its answer/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["title", "subtitle", "date", "keywords", "problems"]);
-    expect(tool.inputSchema.required).toEqual(["problems"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "title", "subtitle", "date", "keywords", "problems"]);
+    expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });
 
   it("builds the child's sheet and serves it from the link", async () => {
@@ -56,7 +56,7 @@ describe("make_practice_sheet over MCP", () => {
     const result = await makeSheet({ ...sample, problems });
     const { child, tearOff } = sheetPages((await fetchSheet(result.structuredContent!.url)).html);
 
-    expect(tearOff).toMatch(/^<div class='tear'><div class='cut'>✂ Vastaukset – 答案页（家长保留）<\/div>/);
+    expect(tearOff).toMatch(/^<div class='tear'><div class='cut'>✂ 答案页（家长保留）<\/div>/);
     expect(tearOff).toContain(`<div class='sub'>${sample.subtitle}</div>`);
     const items = tearOff.match(/<li>.*<\/li>/g)!;
     expect(items).toHaveLength(5);

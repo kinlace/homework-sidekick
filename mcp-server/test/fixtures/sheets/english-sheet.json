@@ -1,0 +1,26 @@
+{
+  "language": "en",
+  "title": "Harjoitus – jäljellä",
+  "date": "2027-01-12",
+  "keywords": [
+    [
+      "jäljellä",
+      "left over"
+    ]
+  ],
+  "problems": [
+    {
+      "text": "Tee uudelleen vihkoon: kirja s.68 T.1",
+      "work_lines": 0
+    },
+    {
+      "level": "L1",
+      "text": "Ainolla on 52 euroa. Hän ostaa kirjan, joka maksaa 27 euroa. Paljonko rahaa on jäljellä?",
+      "parent_note": "Subtract: left over means what remains",
+      "answer": "25",
+      "work_lines": 3,
+      "trap": "35",
+      "trap_note": "Added instead of subtracting"
+    }
+  ]
+}

@@ -11,7 +11,7 @@ const cards = (n: number) =>
   Array.from({ length: n }, (_, i) => ({ topic: `topic ${i + 1}`, ask: `question ${i + 1}`, key: `answer ${i + 1}` }));
 
 const toolCall = (args: Record<string, unknown>) =>
-  JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "make_review_calendar", arguments: args } });
+  JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "make_review_calendar", arguments: { language: "zh", ...args } } });
 
 const post = (ip: string, body: BodyInit, headers: Record<string, string> = {}) =>
   fetchFrom(ip)(`${ORIGIN}/mcp`, {
@@ -52,7 +52,7 @@ describe("request size cap", () => {
     try {
       const call = client.callTool({
         name: "make_review_calendar",
-        arguments: { cards: [{ topic: "ä".repeat(MAX_BODY_BYTES / 2), ask: "a", key: "k" }] },
+        arguments: { language: "zh", cards: [{ topic: "ä".repeat(MAX_BODY_BYTES / 2), ask: "a", key: "k" }] },
       });
       await expect(call).rejects.toThrow(/HTTP 413|Request too large/);
     } finally {

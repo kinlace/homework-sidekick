@@ -30,7 +30,7 @@ describe("make_review_calendar over MCP", () => {
     const tool = tools.find((t) => t.name === "make_review_calendar")!;
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/never put the child's name/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["cards", "start", "time"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["cards", "language", "start", "time"]);
   });
 
   it("schedules day 1, 3 and 7 and serves the file from the link", async () => {

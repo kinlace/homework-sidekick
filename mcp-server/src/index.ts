@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
-import { helsinkiToday, makeReviewCalendar, summary } from "./calendar";
+import { helsinkiToday, LANGUAGES, makeReviewCalendar, summary } from "./calendar";
 import { allowed, jsonRpcError, rateLimited, readCappedBody, tooLarge } from "./limits";
 import { makePracticeSheet, SheetError, sheetSummary } from "./sheet";
 import { countCall } from "./usage";
@@ -42,7 +42,8 @@ What to pass (the same JSON as the skill's sheet.json):
 - title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus".
 - subtitle: optional note for the parent, printed on the answer page only.
 - date: optional, e.g. "2026-12-02". Left out, the sheet has a blank date line.
-- keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "剩下"]].
+- language: the parent's language for the answer page: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en".
+- keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "left over"]].
 - problems: 1 to 30. text = the problem in the school's language. level = optional label like "L1". parent_note = hint for the parent. answer = the correct answer. work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"). trap = the answer the child's old mistake would give, with trap_note saying which mistake.
 
 A trap must differ from its answer (spaces, case and decimal comma vs point are ignored). If they are equal the tool refuses the whole sheet and names the problem: change that problem's numbers so the old mistake gives a different result, then call again.
@@ -58,14 +59,18 @@ When to call: after you have given the parent the review cards for topics the ch
 What it does: each card is scheduled on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as a 10-minute event at the given Helsinki time, correct across daylight-saving changes. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it on their phone to add the reminders to their calendar.
 
 What to pass:
-- cards: the same review cards you showed the parent. topic = the word or skill (e.g. "jäljellä = 剩下"), ask = the question the parent asks at dinner, key = what a good answer says. Write them in the parent's language, short.
+- cards: the same review cards you showed the parent. topic = the word or skill (e.g. "jäljellä = left over"), ask = the question the parent asks at dinner, key = what a good answer says. Write them in the parent's language, short.
+- language: the parent's language for the reminders: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en". Write the cards in the same language.
 - start: the day the topic was corrected, YYYY-MM-DD. Leave it out for today in Helsinki.
 - time: reminder time HH:MM, 24-hour, Helsinki. Leave it out for 18:30.
 
 Privacy: never put the child's name, or any other person's name, school or class, in any field. Write "the child" or leave it out.`;
 
+const languageSchema = z.enum(LANGUAGES)
+  .describe('The parent\'s language: "zh" Chinese, "en" English, "fi" Finnish. The file\'s own words use it.');
+
 const cardSchema = z.object({
-  topic: z.string().min(1).max(MAX_FIELD).describe('The word or skill being reviewed, e.g. "jäljellä = 剩下". No names.'),
+  topic: z.string().min(1).max(MAX_FIELD).describe('The word or skill being reviewed, e.g. "jäljellä = left over". No names.'),
   ask: z.string().min(1).max(MAX_FIELD).describe("The question the parent asks the child. No names."),
   key: z.string().min(1).max(MAX_FIELD).describe("What a good answer says. No names."),
 });
@@ -101,6 +106,7 @@ function buildServer(env: Env, origin: string): McpServer {
       inputSchema: {
         cards: z.array(cardSchema).min(1, "Pass at least one card.")
           .max(MAX_CARDS, `Too many cards: at most ${MAX_CARDS} per call. Send the rest in a second call.`).describe("Review cards, 1 to 30."),
+        language: languageSchema,
         start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
           .describe("Day the topic was corrected, YYYY-MM-DD. Default: today in Helsinki."),
         time: z.string().regex(/^\d{1,2}:\d{2}$/).optional()
@@ -117,10 +123,10 @@ function buildServer(env: Env, origin: string): McpServer {
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ cards, start, time }) => {
+    async ({ cards, language, start, time }) => {
       let cal;
       try {
-        cal = makeReviewCalendar(cards, start ?? helsinkiToday(), time ?? "18:30");
+        cal = makeReviewCalendar(cards, start ?? helsinkiToday(), time ?? "18:30", language);
       } catch (e) {
         return { isError: true, content: [{ type: "text", text: (e as Error).message }] };
       }
@@ -148,11 +154,12 @@ function buildServer(env: Env, origin: string): McpServer {
       title: "Printable practice sheet (Finnish school homework)",
       description: MAKE_PRACTICE_SHEET_DESCRIPTION,
       inputSchema: {
+        language: languageSchema,
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
         subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
         date: z.string().max(40).optional().describe("Date printed on the sheet, e.g. 2026-12-02."),
         keywords: z.array(z.array(z.string().max(MAX_FIELD)).length(2)).max(MAX_KEYWORDS).optional()
-          .describe('Pairs [school word, translation], e.g. [["jäljellä", "剩下"]].'),
+          .describe('Pairs [school word, translation], e.g. [["jäljellä", "left over"]].'),
         problems: z.array(problemSchema).min(1, "Pass at least one problem.")
           .max(MAX_PROBLEMS, `Too many problems: at most ${MAX_PROBLEMS} per call. Make a second sheet for the rest.`).describe("Practice problems, 1 to 30."),
       },

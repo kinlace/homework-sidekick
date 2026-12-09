@@ -1,0 +1,17 @@
+{
+  "language": "en",
+  "start": "2027-01-12",
+  "time": "19:00",
+  "cards": [
+    {
+      "topic": "enemmän = more",
+      "ask": "You have 5 apples and I have 8. Who has enemmän?",
+      "key": "Says 'you do, 3 more'"
+    },
+    {
+      "topic": "vähemmän = less",
+      "ask": "Which is vähemmän, 12 or 21?",
+      "key": "12"
+    }
+  ]
+}

@@ -1,11 +1,43 @@
 {
+  "language": "zh",
   "title": "Harjoitus – sanalliset tehtävät",
   "subtitle": "应用题练习（家长：这三题都在练 jäljellä / kertaa，算法不难，关键是读懂题）",
   "date": "2026-12-03",
-  "keywords": [["jäljellä", "剩下"], ["yhteensä", "一共"], ["kertaa enemmän", "多几倍"]],
+  "keywords": [
+    [
+      "jäljellä",
+      "剩下"
+    ],
+    [
+      "yhteensä",
+      "一共"
+    ],
+    [
+      "kertaa enemmän",
+      "多几倍"
+    ]
+  ],
   "problems": [
-    {"level": "L1", "text": "Ainolla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on jäljellä?", "parent_note": "jäljellä=剩下，用减法", "answer": "24 − 9 = 15. Vastaus: 15 euroa.", "work_lines": 3},
-    {"level": "L2", "text": "Koulun retkelle lähtee 3 bussia. Jokaisessa bussissa on 42 oppilasta. Kuinka monta oppilasta lähtee retkelle yhteensä?", "parent_note": "jokaisessa=每辆，yhteensä=一共，用乘法", "answer": "3 · 42 = 126. Vastaus: 126 oppilasta.", "work_lines": 3},
-    {"level": "L3", "text": "Eetu lukee 15 sivua päivässä. Sanni lukee kolme kertaa niin paljon. Kuinka monta sivua Sanni lukee viikossa?", "parent_note": "两步：先 ×3 再 ×7（viikko=一周）", "answer": "15 · 3 = 45, 45 · 7 = 315. Vastaus: 315 sivua.", "work_lines": 5}
+    {
+      "level": "L1",
+      "text": "Ainolla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on jäljellä?",
+      "parent_note": "jäljellä=剩下，用减法",
+      "answer": "24 − 9 = 15. Vastaus: 15 euroa.",
+      "work_lines": 3
+    },
+    {
+      "level": "L2",
+      "text": "Koulun retkelle lähtee 3 bussia. Jokaisessa bussissa on 42 oppilasta. Kuinka monta oppilasta lähtee retkelle yhteensä?",
+      "parent_note": "jokaisessa=每辆，yhteensä=一共，用乘法",
+      "answer": "3 · 42 = 126. Vastaus: 126 oppilasta.",
+      "work_lines": 3
+    },
+    {
+      "level": "L3",
+      "text": "Eetu lukee 15 sivua päivässä. Sanni lukee kolme kertaa niin paljon. Kuinka monta sivua Sanni lukee viikossa?",
+      "parent_note": "两步：先 ×3 再 ×7（viikko=一周）",
+      "answer": "15 · 3 = 45, 45 · 7 = 315. Vastaus: 315 sivua.",
+      "work_lines": 5
+    }
   ]
 }

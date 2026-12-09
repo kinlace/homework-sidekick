@@ -9,6 +9,7 @@ Usage:
 
 sheet.json:
 {
+  "language": "zh",                              # optional, the parent's language for the answer page: zh, en or fi
   "title": "Harjoitus – murtoluvut",          # shown to the child (school language)
   "subtitle": "给家长：第 2 题考的是 jäljellä",  # optional, printed on the answer page only
   "date": "2026-12-02",                          # optional
@@ -93,19 +94,34 @@ def build(data):
             out.append("<div class='answer-line'>Vastaus: ______________________________</div>")
         out.append("</div>")
     # Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
-    out.append("<div class='tear'><div class='cut'>✂ Vastaukset – 答案页（家长保留）</div>")
+    t = ANSWER_TEXT[data.get("language") or "zh"]
+    out.append(f"<div class='tear'><div class='cut'>{t['cut']}</div>")
     if data.get("subtitle"):
         out.append(f"<div class='sub'>{esc(data['subtitle'])}</div>")
     out.append("<ol class='ans'>")
     for p in problems:
-        note = f"<div class='note'>提示：{esc(p['parent_note'])}</div>" if p.get("parent_note") else ""
+        note = f"<div class='note'>{t['hint']}{esc(p['parent_note'])}</div>" if p.get("parent_note") else ""
         if p.get("trap"):
-            why = f"（{esc(p['trap_note'])}）" if p.get("trap_note") else ""
-            note += f"<div class='note'>⚠️ 如果孩子算出 {esc(p['trap'])}，就是老毛病又犯了{why}</div>"
-        default = "对照课本答案或老师原来的批改" if int(p.get("work_lines", 4)) == 0 else "—"
+            why = t["why"](esc(p["trap_note"])) if p.get("trap_note") else ""
+            note += f"<div class='note'>{t['trap'](esc(p['trap']), why)}</div>"
+        default = t["redo"] if int(p.get("work_lines", 4)) == 0 else "—"
         out.append(f"<li>{esc(p.get('answer') or default)}{note}</li>")
     out.append("</ol></div></body></html>")
     return "\n".join(out)
+
+
+# The answer page's own words, in the parent's language. Keep in step with mcp-server/src/sheet.ts.
+ANSWER_TEXT = {
+    "zh": {"cut": "✂ 答案页（家长保留）", "hint": "提示：",
+           "trap": lambda t, why: f"⚠️ 如果孩子算出 {t}，就是老毛病又犯了{why}",
+           "why": lambda n: f"（{n}）", "redo": "对照课本答案或老师原来的批改"},
+    "en": {"cut": "✂ Answers (for the parent)", "hint": "Hint: ",
+           "trap": lambda t, why: f"⚠️ If your child gets {t}, it's the old mistake again{why}",
+           "why": lambda n: f" ({n})", "redo": "Check against the textbook answers or the teacher's marking"},
+    "fi": {"cut": "✂ Vastaukset (vanhemmalle)", "hint": "Vinkki: ",
+           "trap": lambda t, why: f"⚠️ Jos lapsi saa vastaukseksi {t}, vanha virhe toistuu{why}",
+           "why": lambda n: f" ({n})", "redo": "Vertaa oppikirjan vastauksiin tai opettajan korjauksiin"},
+}
 
 
 def main():
