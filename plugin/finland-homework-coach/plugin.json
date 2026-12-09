@@ -82,6 +82,7 @@
             }
           ]
         },
+        "demo_recording_url": "https://parentrecap.com/media/homework-sidekick-demo.mp4",
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments. It is free."
       },
