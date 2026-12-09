@@ -28,7 +28,11 @@ const MAX_KEYWORDS = 20;
 const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
 
-const MAKE_PRACTICE_SHEET_DESCRIPTION = `Build a printable A4 practice sheet (HTML) with a separate tear-off answer page, and return a link to it.
+const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language). Use make_practice_sheet when the parent wants printable practice problems, and make_review_calendar when the parent wants reminders to review a topic over the next week. Both return a link that works for 24 hours. Never put the child's name or any other person's name in a tool call.`;
+
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Make a printable A4 practice sheet for a child's homework in a Finnish or Swedish school (for example after a mistake in a Finnish math word problem), with the answers on a separate tear-off page, and return a link to it.
+
+Unlike a sheet you write yourself, the layout is fixed for printing: the child's page has no answers, keywords are glossed in the parent's language, and the answer page shows the answer the child's old mistake would give, so the parent can spot it.
 
 When to call: after you have written the practice problems for the child (variants of the mistakes you found, or a redo of the original task) and the parent wants a sheet to print. One call per sheet. Do not write the sheet's HTML yourself.
 
@@ -45,7 +49,9 @@ A trap must differ from its answer (spaces, case and decimal comma vs point are 
 
 Privacy: never put the child's name, or any other real person's name, school or class, in any field. The sheet has a blank "Nimi" line the child fills in on paper.`;
 
-const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Build a phone calendar file (.ics) of short evening review reminders and return a download link.
+const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Make phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned (a Finnish word, a math step), and return a download link.
+
+The file works in any phone calendar, needs no account, and fires at a set Helsinki time, a few minutes per evening.
 
 When to call: after you have given the parent the review cards for topics the child got wrong or just learned, and the parent wants reminders. One call covers all of today's cards.
 
@@ -83,14 +89,14 @@ function randomKey(): string {
 
 function buildServer(env: Env, origin: string): McpServer {
   const server = new McpServer(
-    { name: "homework-sidekick", version: "0.1.0" },
-    { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
+    { name: "homework-sidekick", title: "Homework Sidekick (Finland)", version: "0.2.0" },
+    { jsonSchemaValidator: new CfWorkerJsonSchemaValidator(), instructions: SERVER_INSTRUCTIONS },
   );
 
   server.registerTool(
     "make_review_calendar",
     {
-      title: "Make review calendar",
+      title: "Review reminders for the phone calendar",
       description: MAKE_REVIEW_CALENDAR_DESCRIPTION,
       inputSchema: {
         cards: z.array(cardSchema).min(1, "Pass at least one card.")
@@ -132,7 +138,7 @@ function buildServer(env: Env, origin: string): McpServer {
   server.registerTool(
     "make_practice_sheet",
     {
-      title: "Make practice sheet",
+      title: "Printable practice sheet (Finnish school homework)",
       description: MAKE_PRACTICE_SHEET_DESCRIPTION,
       inputSchema: {
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
