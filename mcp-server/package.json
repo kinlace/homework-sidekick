@@ -8,6 +8,7 @@
     "deploy": "wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "usage": "wrangler kv key list --binding USAGE --remote --prefix calls:",
     "parity:python": "python3 test/parity/check_python.py",
     "parity:update": "python3 test/parity/check_python.py --update"
   },
