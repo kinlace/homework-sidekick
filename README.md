@@ -13,6 +13,7 @@ The same skill folder ships in three forms. None of them needs a new app.
 | Form | Where | How to install |
 |---|---|---|
 | ChatGPT plugin | `plugin/finland-homework-coach/` | See `chatgpt-plugin/SETUP.md` |
+| Claude plugin | `plugin/finland-homework-coach/` (same folder, with `.claude-plugin/plugin.json`) | Claude Code: `claude --plugin-dir plugin/finland-homework-coach` |
 | Claude Skill | `skill/finland-homework-coach/` | Zip the folder, then Claude.ai → Settings → Capabilities → Skills → upload (code execution must be on) |
 | Zero-install prompt | `site/prompt.txt` | Paste it as the first message of a new chat |
 
@@ -30,7 +31,7 @@ skill/finland-homework-coach/
   references/glossary-math-fi-zh.md      Finnish–Chinese math glossary
   scripts/make_worksheet.py              Printable A4 practice sheet (hints and answers on a tear-off page)
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
-plugin/                                  ChatGPT plugin source (plugin.json + a synced copy of skills/)
+plugin/                                  ChatGPT and Claude plugin source (plugin.json, .claude-plugin/plugin.json, mcp.json + a synced copy of skills/)
 mcp-server/                              Remote MCP server on Cloudflare Workers (practice sheet and review calendar tools)
 site/                                    Landing page and the zero-install prompt
 promo/src/                               Source for the promo video and images
@@ -50,6 +51,8 @@ Tools:
 - `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, and returns a link plus a line like "3 reminder days for 2 cards".
 
 Both files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+
+Both plugins declare the server in `plugin/finland-homework-coach/mcp.json` (Agent Plugins format, which ChatGPT reads directly; `.claude-plugin/plugin.json` points Claude at the same file). SKILL.md tells the coach to prefer the two tools and to fall back to the Python scripts, or a plain list, when the tools aren't available. The Claude Skill zip has no server declaration and keeps using the scripts.
 
 The server keeps no accounts and no names. Both tool descriptions tell the agent never to put a child's name in any field.
 
@@ -72,7 +75,8 @@ Not deployed yet: it needs a Cloudflare account. Once one exists:
 1. Log in: `cd mcp-server && npx wrangler login`.
 2. Create the KV namespace: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`, and commit it.
 3. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
-4. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone.
+4. Point the plugins at it: the server address is in one place, `plugin/finland-homework-coach/mcp.json`. Replace `REPLACE-WITH-ACCOUNT-SUBDOMAIN` there with the account's workers.dev subdomain, commit, and rebuild the ChatGPT zip (see `chatgpt-plugin/SETUP.md`).
+5. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone.
 
 KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
 
