@@ -1,0 +1,77 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//finland-homework-coach//EN
+CALSCALE:GREGORIAN
+X-WR-TIMEZONE:Europe/Helsinki
+BEGIN:VTIMEZONE
+TZID:Europe/Helsinki
+BEGIN:DAYLIGHT
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0300
+TZNAME:EEST
+DTSTART:19700329T030000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:+0300
+TZOFFSETTO:+0200
+TZNAME:EET
+DTSTART:19701025T040000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:1fa2756c-ab61-4504-b94e-153562b933cc@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261204T183000
+DTEND;TZID=Europe/Helsinki:20261204T184000
+SUMMARY:🍚 Ruokapöytäkertaus: 3 kysymystä (30 s / kysymys)
+DESCRIPTION:[Päivä 1] jäljellä\nKysy: Sinulla on 30 euroa ja ostat jota
+ in 12 eurolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 18 eur
+ oa\n\n[Päivä 1] viikossa\nKysy: Luet 12 sivua päivässä. Montako sivua 
+ luet viikossa?\nTärkeintä: 12 · 7 = 84 sivua\n\n[Päivä 1] Samannimisek
+ si laventaminen\nKysy: Paljonko on 2/3 + 1/6? Mitä teet ensin?\nTärkeint
+ ä: Lavennetaan: 4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:eba2ec77-06d3-4168-ab10-9c6059b08141@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261206T183000
+DTEND;TZID=Europe/Helsinki:20261206T184000
+SUMMARY:🍚 Ruokapöytäkertaus: 3 kysymystä (30 s / kysymys)
+DESCRIPTION:[Päivä 3] jäljellä\nKysy: Sinulla on 30 euroa ja ostat jota
+ in 12 eurolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 18 eur
+ oa\n\n[Päivä 3] viikossa\nKysy: Luet 12 sivua päivässä. Montako sivua 
+ luet viikossa?\nTärkeintä: 12 · 7 = 84 sivua\n\n[Päivä 3] Samannimisek
+ si laventaminen\nKysy: Paljonko on 2/3 + 1/6? Mitä teet ensin?\nTärkeint
+ ä: Lavennetaan: 4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:c3073319-da48-467f-9307-7f7801193076@finland-homework-coach
+DTSTAMP:20261209T215341Z
+DTSTART;TZID=Europe/Helsinki:20261210T183000
+DTEND;TZID=Europe/Helsinki:20261210T184000
+SUMMARY:🍚 Ruokapöytäkertaus: 3 kysymystä (30 s / kysymys)
+DESCRIPTION:[Päivä 7] jäljellä\nKysy: Sinulla on 30 euroa ja ostat jota
+ in 12 eurolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 18 eur
+ oa\n\n[Päivä 7] viikossa\nKysy: Luet 12 sivua päivässä. Montako sivua 
+ luet viikossa?\nTärkeintä: 12 · 7 = 84 sivua\n\n[Päivä 7] Samannimisek
+ si laventaminen\nKysy: Paljonko on 2/3 + 1/6? Mitä teet ensin?\nTärkeint
+ ä: Lavennetaan: 4/6 + 1/6 = 5/6
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Kysy lapselta tänään muutama nopea kysymys
+END:VALARM
+END:VEVENT
+END:VCALENDAR
