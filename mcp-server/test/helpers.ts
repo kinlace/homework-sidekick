@@ -42,7 +42,7 @@ export interface ToolOutput {
 export async function makeCalendar(args: Record<string, unknown>) {
   const client = await connect();
   try {
-    const result = await client.callTool({ name: "make_review_calendar", arguments: args });
+    const result = await client.callTool({ name: "make_review_calendar", arguments: { language: "zh", ...args } });
     return result as { isError?: boolean; content: Array<{ type: string; text: string }>; structuredContent?: ToolOutput };
   } finally {
     await client.close();
@@ -87,7 +87,7 @@ export interface SheetOutput {
 export async function makeSheet(args: Record<string, unknown>) {
   const client = await connect();
   try {
-    const result = await client.callTool({ name: "make_practice_sheet", arguments: args });
+    const result = await client.callTool({ name: "make_practice_sheet", arguments: { language: "zh", ...args } });
     return result as { isError?: boolean; content: Array<{ type: string; text: string }>; structuredContent?: SheetOutput };
   } finally {
     await client.close();

@@ -41,7 +41,8 @@ def run_python(fixture: dict) -> bytes:
         out = pathlib.Path(tmp) / "out.ics"
         cards.write_text(json.dumps(fixture["cards"], ensure_ascii=False), encoding="utf-8")
         subprocess.run([sys.executable, "-I", str(SCRIPT), str(cards), "-o", str(out),
-                        "--start", fixture["start"], "--time", fixture["time"]],
+                        "--start", fixture["start"], "--time", fixture["time"],
+                        "--language", fixture["language"]],
                        check=True, capture_output=True)
         return out.read_bytes()
 

@@ -16,6 +16,28 @@ export interface ReviewCalendar {
 }
 
 const OFFSETS = [1, 3, 7] as const;
+
+export type Language = "zh" | "en" | "fi";
+export const LANGUAGES = ["zh", "en", "fi"] as const;
+
+// The calendar's own words, one language each. Keep in step with make_review_ics.py.
+const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string }> = {
+  zh: {
+    card: (off, c) => `[第${off}天] ${c.topic ?? ""}\n问：${c.ask ?? ""}\n关键点：${c.key ?? ""}`,
+    title: (n) => `🍚 饭桌复习 ${n} 题（30 秒/题）`,
+    alarm: "今晚随口问孩子几个问题",
+  },
+  en: {
+    card: (off, c) => `[Day ${off}] ${c.topic ?? ""}\nAsk: ${c.ask ?? ""}\nKey point: ${c.key ?? ""}`,
+    title: (n) => `🍚 Dinner review: ${n} question${n === 1 ? "" : "s"} (30 s each)`,
+    alarm: "Ask your child a few quick questions tonight",
+  },
+  fi: {
+    card: (off, c) => `[Päivä ${off}] ${c.topic ?? ""}\nKysy: ${c.ask ?? ""}\nTärkeintä: ${c.key ?? ""}`,
+    title: (n) => `🍚 Ruokapöytäkertaus: ${n} ${n === 1 ? "kysymys" : "kysymystä"} (30 s / kysymys)`,
+    alarm: "Kysy lapselta tänään muutama nopea kysymys",
+  },
+};
 const MAX_PER_DAY = 3;
 
 /** RFC 5545 line folding at 75 octets, never splitting a UTF-8 character. */
@@ -81,8 +103,10 @@ export function makeReviewCalendar(
   cards: ReviewCard[],
   start: string,
   time = "18:30",
+  language: Language = "zh",
   now: Date = new Date(),
 ): ReviewCalendar {
+  const t = CAL_TEXT[language];
   const startDay = parseDate(start);
   const [hh, mm] = parseTime(time);
 
@@ -115,16 +139,16 @@ export function makeReviewCalendar(
     const startDt = new Date(parseDate(day).getTime() + (hh * 60 + mm) * 60_000);
     const endDt = new Date(startDt.getTime() + 10 * 60_000);
     const desc = items
-      .map(([off, c]) => `[第${off}天] ${c.topic ?? ""}\n问：${c.ask ?? ""}\n关键点：${c.key ?? ""}`)
+      .map(([off, c]) => t.card(off, c))
       .join("\n\n");
     lines.push(
       "BEGIN:VEVENT", `UID:${crypto.randomUUID()}@finland-homework-coach`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=Europe/Helsinki:${icsLocal(startDt)}`,
       `DTEND;TZID=Europe/Helsinki:${icsLocal(endDt)}`,
-      fold("SUMMARY:" + text(`🍚 饭桌复习 ${items.length} 题（30 秒/题）`)),
+      fold("SUMMARY:" + text(t.title(items.length))),
       fold("DESCRIPTION:" + text(desc)),
       "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",
-      fold("DESCRIPTION:" + text("今晚随口问孩子几个问题")), "END:VALARM",
+      fold("DESCRIPTION:" + text(t.alarm)), "END:VALARM",
       "END:VEVENT",
     );
   }

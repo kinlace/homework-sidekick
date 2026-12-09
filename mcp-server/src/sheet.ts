@@ -11,7 +11,36 @@ export interface Problem {
   trap_note?: string;
 }
 
+export type Language = "zh" | "en" | "fi";
+
+// The answer page's own words, in the parent's language. Keep in step with make_worksheet.py.
+const ANSWER_TEXT: Record<Language, { cut: string; hint: string; trap: (t: string, why: string) => string; why: (n: string) => string; redo: string }> = {
+  zh: {
+    cut: "✂ 答案页（家长保留）",
+    hint: "提示：",
+    trap: (t, why) => `⚠️ 如果孩子算出 ${t}，就是老毛病又犯了${why}`,
+    why: (n) => `（${n}）`,
+    redo: "对照课本答案或老师原来的批改",
+  },
+  en: {
+    cut: "✂ Answers (for the parent)",
+    hint: "Hint: ",
+    trap: (t, why) => `⚠️ If your child gets ${t}, it's the old mistake again${why}`,
+    why: (n) => ` (${n})`,
+    redo: "Check against the textbook answers or the teacher's marking",
+  },
+  fi: {
+    cut: "✂ Vastaukset (vanhemmalle)",
+    hint: "Vinkki: ",
+    trap: (t, why) => `⚠️ Jos lapsi saa vastaukseksi ${t}, vanha virhe toistuu${why}`,
+    why: (n) => ` (${n})`,
+    redo: "Vertaa oppikirjan vastauksiin tai opettajan korjauksiin",
+  },
+};
+
 export interface Sheet {
+  /** The parent's language, for the answer page. Default zh. */
+  language?: Language;
   title?: string;
   subtitle?: string;
   date?: string;
@@ -101,16 +130,17 @@ export function makePracticeSheet(data: Sheet): string {
     out.push("</div>");
   });
   // Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
-  out.push("<div class='tear'><div class='cut'>✂ Vastaukset – 答案页（家长保留）</div>");
+  const t = ANSWER_TEXT[data.language ?? "zh"];
+  out.push(`<div class='tear'><div class='cut'>${t.cut}</div>`);
   if (data.subtitle) out.push(`<div class='sub'>${esc(data.subtitle)}</div>`);
   out.push("<ol class='ans'>");
   for (const p of problems) {
-    let note = p.parent_note ? `<div class='note'>提示：${esc(p.parent_note)}</div>` : "";
+    let note = p.parent_note ? `<div class='note'>${t.hint}${esc(p.parent_note)}</div>` : "";
     if (p.trap) {
-      const why = p.trap_note ? `（${esc(p.trap_note)}）` : "";
-      note += `<div class='note'>⚠️ 如果孩子算出 ${esc(p.trap)}，就是老毛病又犯了${why}</div>`;
+      const why = p.trap_note ? t.why(esc(p.trap_note)) : "";
+      note += `<div class='note'>${t.trap(esc(p.trap), why)}</div>`;
     }
-    const fallback = workLines(p) === 0 ? "对照课本答案或老师原来的批改" : "—";
+    const fallback = workLines(p) === 0 ? t.redo : "—";
     out.push(`<li>${esc(p.answer || fallback)}${note}</li>`);
   }
   out.push("</ol></div></body></html>");

@@ -1,0 +1,26 @@
+{
+  "language": "fi",
+  "title": "Harjoitus – jäljellä",
+  "date": "2027-01-12",
+  "keywords": [
+    [
+      "jäljellä",
+      "jää jäljelle"
+    ]
+  ],
+  "problems": [
+    {
+      "text": "Tee uudelleen vihkoon: kirja s.68 T.1",
+      "work_lines": 0
+    },
+    {
+      "level": "L1",
+      "text": "Ainolla on 52 euroa. Hän ostaa kirjan, joka maksaa 27 euroa. Paljonko rahaa on jäljellä?",
+      "parent_note": "Vähennä: jäljellä tarkoittaa sitä, mitä jää",
+      "answer": "25",
+      "work_lines": 3,
+      "trap": "35",
+      "trap_note": "Laski yhteen eikä vähentänyt"
+    }
+  ]
+}

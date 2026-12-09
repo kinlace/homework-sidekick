@@ -39,13 +39,36 @@ def text(s):
     return str(s).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 
 
+# The calendar's own words, one language each. Keep in step with mcp-server/src/calendar.ts.
+CAL_TEXT = {
+    "zh": {
+        "card": lambda off, c: f"[第{off}天] {c.get('topic', '')}\n问：{c.get('ask', '')}\n关键点：{c.get('key', '')}",
+        "title": lambda n: f"🍚 饭桌复习 {n} 题（30 秒/题）",
+        "alarm": "今晚随口问孩子几个问题",
+    },
+    "en": {
+        "card": lambda off, c: f"[Day {off}] {c.get('topic', '')}\nAsk: {c.get('ask', '')}\nKey point: {c.get('key', '')}",
+        "title": lambda n: f"🍚 Dinner review: {n} question{'' if n == 1 else 's'} (30 s each)",
+        "alarm": "Ask your child a few quick questions tonight",
+    },
+    "fi": {
+        "card": lambda off, c: f"[Päivä {off}] {c.get('topic', '')}\nKysy: {c.get('ask', '')}\nTärkeintä: {c.get('key', '')}",
+        "title": lambda n: f"🍚 Ruokapöytäkertaus: {n} {'kysymys' if n == 1 else 'kysymystä'} (30 s / kysymys)",
+        "alarm": "Kysy lapselta tänään muutama nopea kysymys",
+    },
+}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("json_path")
     ap.add_argument("-o", "--out", default="kertaus.ics")
     ap.add_argument("--start", default=dt.date.today().isoformat(), help="day the topic was corrected")
     ap.add_argument("--time", default="18:30", help="local Helsinki time for the reminder")
+    ap.add_argument("--language", default="zh", choices=sorted(CAL_TEXT),
+                    help="the parent's language for the calendar's own words")
     a = ap.parse_args()
+    t = CAL_TEXT[a.language]
     with open(a.json_path, encoding="utf-8") as f:
         cards = json.load(f)
     start = dt.date.fromisoformat(a.start)
@@ -74,16 +97,14 @@ def main():
         items = per_day[day]
         start_dt = dt.datetime(day.year, day.month, day.day, hh, mm)
         end_dt = start_dt + dt.timedelta(minutes=10)
-        desc = "\n\n".join(
-            f"[第{off}天] {c.get('topic', '')}\n问：{c.get('ask', '')}\n关键点：{c.get('key', '')}"
-            for off, c in items)
+        desc = "\n\n".join(t["card"](off, c) for off, c in items)
         lines += ["BEGIN:VEVENT", f"UID:{uuid.uuid4()}@finland-homework-coach", f"DTSTAMP:{now}",
                   f"DTSTART;TZID=Europe/Helsinki:{start_dt:%Y%m%dT%H%M%S}",
                   f"DTEND;TZID=Europe/Helsinki:{end_dt:%Y%m%dT%H%M%S}",
-                  fold("SUMMARY:" + text(f"🍚 饭桌复习 {len(items)} 题（30 秒/题）")),
+                  fold("SUMMARY:" + text(t["title"](len(items)))),
                   fold("DESCRIPTION:" + text(desc)),
                   "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",
-                  fold("DESCRIPTION:" + text("今晚随口问孩子几个问题")), "END:VALARM",
+                  fold("DESCRIPTION:" + text(t["alarm"])), "END:VALARM",
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
     with open(a.out, "w", encoding="utf-8", newline="") as f:

@@ -1,7 +1,19 @@
 {
+  "language": "zh",
   "title": "Harjoitus – desimaaliluvut",
   "problems": [
-    {"level": "L1", "text": "Laske: 0,2 + 0,3", "answer": "0.5", "trap": "0,7"},
-    {"level": "L2", "text": "Laske: 1,5 · 2", "answer": "3,0 ", "trap": " 3.0", "trap_note": "sama tulos, ei näytä virhettä"}
+    {
+      "level": "L1",
+      "text": "Laske: 0,2 + 0,3",
+      "answer": "0.5",
+      "trap": "0,7"
+    },
+    {
+      "level": "L2",
+      "text": "Laske: 1,5 · 2",
+      "answer": "3,0 ",
+      "trap": " 3.0",
+      "trap_note": "sama tulos, ei näytä virhettä"
+    }
   ]
 }

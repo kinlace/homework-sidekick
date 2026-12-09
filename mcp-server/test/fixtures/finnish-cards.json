@@ -1,0 +1,12 @@
+{
+  "language": "fi",
+  "start": "2027-01-12",
+  "time": "19:00",
+  "cards": [
+    {
+      "topic": "jäljellä",
+      "ask": "Sinulla on 20 euroa ja ostat 7 eurolla. Paljonko on jäljellä?",
+      "key": "Vähennyslasku: 20 − 7 = 13"
+    }
+  ]
+}
