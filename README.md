@@ -31,6 +31,7 @@ skill/finland-homework-coach/
   scripts/make_worksheet.py              Printable A4 practice sheet (hints and answers on a tear-off page)
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
 plugin/                                  ChatGPT plugin source (plugin.json + a synced copy of skills/)
+mcp-server/                              Remote MCP server on Cloudflare Workers (review calendar tool)
 site/                                    Landing page and the zero-install prompt
 promo/src/                               Source for the promo video and images
 demo/, examples/                         Fictional sample homework, cards and sheets
@@ -38,6 +39,39 @@ docs/                                    Pedagogy research notes
 ```
 
 All homework shown in `demo/`, `examples/`, the landing page and the promo video is made up. It is not from any real child or textbook.
+
+## MCP server
+
+`mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (phones, prompt-only chats) can still get the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
+
+Tool:
+
+- `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, and returns a link plus a line like "3 reminder days for 2 cards". The .ics is stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+
+The server keeps no accounts and no names. The tool description tells the agent never to put a child's name in any field.
+
+### Develop and test
+
+```sh
+cd mcp-server
+npm ci
+npm test                 # Worker tests in Miniflare: an MCP client calls the tool and fetches the link
+npm run parity:python    # the Python script against the same fixtures
+npm run dev              # local server at http://localhost:8787/mcp
+```
+
+`test/fixtures/*.json` are shared inputs. `test/fixtures/*.ics` are the expected calendars (UID and DTSTAMP lines removed). Both the Python script and the tool must match them; CI runs both. After a deliberate change to `make_review_ics.py`, port it to `src/calendar.ts` and run `npm run parity:update`.
+
+### Deploy
+
+Not deployed yet: it needs a Cloudflare account. Once one exists:
+
+1. Log in: `cd mcp-server && npx wrangler login`.
+2. Create the KV namespace: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`, and commit it.
+3. Deploy: `npm run deploy`. Wrangler prints the address, `https://homework-sidekick-mcp.<account-subdomain>.workers.dev`. The first deploy asks you to pick the account's workers.dev subdomain if it has none.
+4. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_review_calendar`, open the link on a phone.
+
+KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
 
 ## Acknowledgements
 

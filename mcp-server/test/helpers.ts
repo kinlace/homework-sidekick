@@ -1,0 +1,66 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
+import { exports } from "cloudflare:workers";
+
+export const ORIGIN = "https://mcp.test";
+
+/** fetch that sends requests straight into the Worker under test. */
+export const workerFetch = (input: string | URL | Request, init?: RequestInit) =>
+  exports.default.fetch(new Request(input, init));
+
+/** An MCP client talking to the Worker's /mcp endpoint over Streamable HTTP. */
+export async function connect(): Promise<Client> {
+  const client = new Client(
+    { name: "test-client", version: "0.0.0" },
+    { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
+  );
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), { fetch: workerFetch }));
+  return client;
+}
+
+export interface ToolOutput {
+  url: string;
+  summary: string;
+  reminderDays: number;
+  cards: number;
+  expiresAt: string;
+}
+
+export async function makeCalendar(args: Record<string, unknown>) {
+  const client = await connect();
+  try {
+    const result = await client.callTool({ name: "make_review_calendar", arguments: args });
+    return result as { isError?: boolean; content: Array<{ type: string; text: string }>; structuredContent?: ToolOutput };
+  } finally {
+    await client.close();
+  }
+}
+
+/** Undo RFC 5545 line folding. */
+export const unfold = (ics: string) => ics.replaceAll("\r\n ", "");
+
+export const stripGenerated = (ics: string) =>
+  ics.split("\r\n").filter((l) => !l.startsWith("UID:") && !l.startsWith("DTSTAMP:")).join("\r\n");
+
+export interface Event {
+  start: string;
+  end: string;
+  summary: string;
+  description: string;
+}
+
+export function events(ics: string): Event[] {
+  return unfold(ics)
+    .split("BEGIN:VEVENT\r\n")
+    .slice(1)
+    .map((block) => {
+      const get = (prefix: string) => block.split("\r\n").find((l) => l.startsWith(prefix))!.slice(prefix.length);
+      return {
+        start: get("DTSTART;TZID=Europe/Helsinki:"),
+        end: get("DTEND;TZID=Europe/Helsinki:"),
+        summary: get("SUMMARY:"),
+        description: get("DESCRIPTION:"),
+      };
+    });
+}

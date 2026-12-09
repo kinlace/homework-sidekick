@@ -1,0 +1,136 @@
+// Port of plugin/finland-homework-coach/skills/finland-homework-coach/scripts/make_review_ics.py.
+// Keep the two in step: test/parity checks both against the same fixtures.
+
+export interface ReviewCard {
+  topic: string;
+  ask: string;
+  key: string;
+}
+
+export interface ReviewCalendar {
+  ics: string;
+  reminderDays: number;
+  cards: number;
+}
+
+const OFFSETS = [1, 3, 7] as const;
+const MAX_PER_DAY = 3;
+
+/** RFC 5545 line folding at 75 octets, never splitting a UTF-8 character. */
+export function fold(line: string): string {
+  let b = new TextEncoder().encode(line);
+  const decoder = new TextDecoder();
+  const parts: string[] = [];
+  while (b.length > 75) {
+    let cut = 75;
+    while ((b[cut] & 0xc0) === 0x80) cut -= 1;
+    parts.push(decoder.decode(b.subarray(0, cut)));
+    b = b.subarray(cut);
+  }
+  parts.push(decoder.decode(b));
+  return parts.join("\r\n ");
+}
+
+export function text(s: string): string {
+  return String(s)
+    .replaceAll("\\", "\\\\")
+    .replaceAll(";", "\\;")
+    .replaceAll(",", "\\,")
+    .replaceAll("\n", "\\n");
+}
+
+/** Today's date in Helsinki as YYYY-MM-DD. */
+export function helsinkiToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Helsinki",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+const pad = (n: number, w = 2) => String(n).padStart(w, "0");
+
+// Wall-clock dates are handled as UTC Date values so no host time zone leaks in.
+function parseDate(iso: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) throw new Error(`start must be a date like 2026-12-02, got "${iso}"`);
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) {
+    throw new Error(`start is not a real date: "${iso}"`);
+  }
+  return d;
+}
+
+function parseTime(hhmm: string): [number, number] {
+  const m = /^(\d{1,2}):(\d{1,2})$/.exec(hhmm);
+  if (!m || +m[1] > 23 || +m[2] > 59) throw new Error(`time must be HH:MM in 24-hour time, got "${hhmm}"`);
+  return [+m[1], +m[2]];
+}
+
+const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+const isoDay = (d: Date) => `${pad(d.getUTCFullYear(), 4)}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+const icsLocal = (d: Date) =>
+  `${pad(d.getUTCFullYear(), 4)}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T` +
+  `${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+const icsUtcStamp = (d: Date) => `${icsLocal(d)}Z`;
+
+export function makeReviewCalendar(
+  cards: ReviewCard[],
+  start: string,
+  time = "18:30",
+  now: Date = new Date(),
+): ReviewCalendar {
+  const startDay = parseDate(start);
+  const [hh, mm] = parseTime(time);
+
+  // Group cards per day; spill extra cards to following days so no day exceeds MAX_PER_DAY.
+  const perDay = new Map<string, Array<[number, ReviewCard]>>();
+  for (const off of OFFSETS) {
+    for (const c of cards) {
+      let day = addDays(startDay, off);
+      while ((perDay.get(isoDay(day))?.length ?? 0) >= MAX_PER_DAY) day = addDays(day, 1);
+      const k = isoDay(day);
+      if (!perDay.has(k)) perDay.set(k, []);
+      perDay.get(k)!.push([off, c]);
+    }
+  }
+
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//finland-homework-coach//EN",
+    "CALSCALE:GREGORIAN", "X-WR-TIMEZONE:Europe/Helsinki",
+    // Explicit EET/EEST rules so every calendar app reads the time correctly.
+    "BEGIN:VTIMEZONE", "TZID:Europe/Helsinki",
+    "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0300", "TZNAME:EEST",
+    "DTSTART:19700329T030000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
+    "BEGIN:STANDARD", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0200", "TZNAME:EET",
+    "DTSTART:19701025T040000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
+    "END:VTIMEZONE",
+  ];
+  const stamp = icsUtcStamp(new Date(Math.floor(now.getTime() / 1000) * 1000));
+  for (const day of [...perDay.keys()].sort()) {
+    const items = perDay.get(day)!;
+    const startDt = new Date(parseDate(day).getTime() + (hh * 60 + mm) * 60_000);
+    const endDt = new Date(startDt.getTime() + 10 * 60_000);
+    const desc = items
+      .map(([off, c]) => `[第${off}天] ${c.topic ?? ""}\n问：${c.ask ?? ""}\n关键点：${c.key ?? ""}`)
+      .join("\n\n");
+    lines.push(
+      "BEGIN:VEVENT", `UID:${crypto.randomUUID()}@finland-homework-coach`, `DTSTAMP:${stamp}`,
+      `DTSTART;TZID=Europe/Helsinki:${icsLocal(startDt)}`,
+      `DTEND;TZID=Europe/Helsinki:${icsLocal(endDt)}`,
+      fold("SUMMARY:" + text(`🍚 饭桌复习 ${items.length} 题（30 秒/题）`)),
+      fold("DESCRIPTION:" + text(desc)),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",
+      fold("DESCRIPTION:" + text("今晚随口问孩子几个问题")), "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return { ics: lines.join("\r\n") + "\r\n", reminderDays: perDay.size, cards: cards.length };
+}
+
+export function summary(cal: Pick<ReviewCalendar, "reminderDays" | "cards">): string {
+  const days = `${cal.reminderDays} reminder day${cal.reminderDays === 1 ? "" : "s"}`;
+  return `${days} for ${cal.cards} card${cal.cards === 1 ? "" : "s"}`;
+}
