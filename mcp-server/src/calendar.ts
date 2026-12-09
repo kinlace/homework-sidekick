@@ -10,6 +10,8 @@ export interface ReviewCard {
 export interface ReviewCalendar {
   ics: string;
   reminderDays: number;
+  /** The evenings that get a reminder, YYYY-MM-DD, in order. */
+  reminderDates: string[];
   cards: number;
 }
 
@@ -127,7 +129,8 @@ export function makeReviewCalendar(
     );
   }
   lines.push("END:VCALENDAR");
-  return { ics: lines.join("\r\n") + "\r\n", reminderDays: perDay.size, cards: cards.length };
+  const reminderDates = [...perDay.keys()].sort();
+  return { ics: lines.join("\r\n") + "\r\n", reminderDays: perDay.size, reminderDates, cards: cards.length };
 }
 
 export function summary(cal: Pick<ReviewCalendar, "reminderDays" | "cards">): string {

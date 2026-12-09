@@ -33,6 +33,8 @@ export interface ToolOutput {
   url: string;
   summary: string;
   reminderDays: number;
+  reminderDates: string[];
+  time: string;
   cards: number;
   expiresAt: string;
 }
