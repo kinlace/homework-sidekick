@@ -4,7 +4,7 @@ import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validatio
 import { z } from "zod";
 import { helsinkiToday, LANGUAGES, makeReviewCalendar, summary } from "./calendar";
 import { allowed, jsonRpcError, rateLimited, readCappedBody, tooLarge } from "./limits";
-import { makePracticeSheet, SheetError, sheetSummary } from "./sheet";
+import { MAX_POINTS, makePracticeSheet, SheetError, sheetSummary } from "./sheet";
 import { countCall } from "./usage";
 
 export interface Env {
@@ -28,7 +28,7 @@ const MAX_KEYWORDS = 20;
 const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
 
-const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language). Use make_practice_sheet when the parent wants printable practice problems, and make_review_calendar when the parent wants reminders to review a topic over the next week. Both return a link that works for 24 hours. Never put the child's name or any other person's name in a tool call.`;
+const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language). Use make_practice_sheet when the parent wants printable practice problems or a printable mock exam (mode "koe") before a test, and make_review_calendar when the parent wants reminders to review a topic over the next week. Both return a link that works for 24 hours. Never put the child's name or any other person's name in a tool call.`;
 
 const MAKE_PRACTICE_SHEET_DESCRIPTION = `Make a printable A4 practice sheet for a child's homework in a Finnish or Swedish school (for example after a mistake in a Finnish math word problem), with the answers on a separate tear-off page, and return a link to it.
 
@@ -45,6 +45,12 @@ What to pass (the same JSON as the skill's sheet.json):
 - language: the parent's language for the answer page: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en".
 - keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "left over"]].
 - problems: 1 to 30. text = the problem in the school's language. level = optional label like "L1". parent_note = hint for the parent. answer = the correct answer. work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"). trap = the answer the child's old mistake would give, with trap_note saying which mistake.
+
+Mock exam (mode "koe"): when the parent sends the teacher's handout (moniste) or textbook pages before a test and wants a practice test the child does on paper. Write 8 to 12 questions only from that material, in the school's language with the handout's own words, mixing short answers, fill-ins, lists and one or two "Selitä omin sanoin" questions, no two with the same answer. Then pass:
+- mode: "koe".
+- instructions: optional line for the child, e.g. "Vastaa kysymyksiin katsomatta monistetta."
+- for each problem: points (whole number 1–20, default 1; a list of three items is 3), answer, and accept = other answers that also count. bonus: true for an extra question that is not counted in the maximum.
+The child's page shows each question's points, the maximum and a blank for the score, without keywords or levels; work_lines defaults to 2. The answer key and a marking note (mark by meaning, no points off for spelling) go on the tear-off page in the parent's language.
 
 A trap must differ from its answer (spaces, case and decimal comma vs point are ignored). If they are equal the tool refuses the whole sheet and names the problem: change that problem's numbers so the old mistake gives a different result, then call again.
 
@@ -85,6 +91,10 @@ const problemSchema = z.object({
   trap: z.string().max(MAX_FIELD).optional()
     .describe("The answer the child's old mistake would give. Must differ from answer. Answer page only."),
   trap_note: z.string().max(MAX_FIELD).optional().describe("Which mistake the trap answer shows. Answer page only."),
+  points: z.number().int().min(1).max(MAX_POINTS).optional()
+    .describe('Mock exam only: points for this question, default 1 (a list of three items is 3).'),
+  accept: z.string().max(MAX_FIELD).optional().describe("Mock exam only: other answers that also count. Answer page only."),
+  bonus: z.boolean().optional().describe("Mock exam only: an extra question, not counted in the maximum."),
 });
 
 function randomKey(): string {
@@ -155,6 +165,9 @@ function buildServer(env: Env, origin: string): McpServer {
       description: MAKE_PRACTICE_SHEET_DESCRIPTION,
       inputSchema: {
         language: languageSchema,
+        mode: z.enum(["harjoitus", "koe"]).optional()
+          .describe('"harjoitus" (default): practice sheet. "koe": mock exam with points, from the teacher\'s handout.'),
+        instructions: z.string().max(MAX_FIELD).optional().describe("Mock exam only: a line for the child above the questions."),
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
         subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
         date: z.string().max(40).optional().describe("Date printed on the sheet, e.g. 2026-12-02."),
@@ -183,10 +196,10 @@ function buildServer(env: Env, origin: string): McpServer {
       await env.FILES.put(key, html, { expirationTtl: FILE_TTL_SECONDS });
       await countCall(env.USAGE, helsinkiToday(), "make_practice_sheet");
       const url = `${origin}${SHEET_PATH}${key}`;
-      const line = sheetSummary(sheet.problems.length);
+      const line = sheetSummary(sheet.problems.length, sheet.mode === "koe");
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
       return {
-        content: [{ type: "text", text: `${line}. Printable sheet (works for 24 hours): ${url}` }],
+        content: [{ type: "text", text: `${line}. Printable ${sheet.mode === "koe" ? "exam" : "sheet"} (works for 24 hours): ${url}` }],
         structuredContent: { url, summary: line, problems: sheet.problems.length, expiresAt },
       };
     },

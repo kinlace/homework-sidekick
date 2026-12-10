@@ -9,6 +9,12 @@ export interface Problem {
   work_lines?: number;
   trap?: string;
   trap_note?: string;
+  /** Mock exam only: points for this problem, a whole number 1–20. Default 1. */
+  points?: number;
+  /** Mock exam only: other answers that also count. Answer page only. */
+  accept?: string;
+  /** Mock exam only: a bonus problem, not counted in the maximum. */
+  bonus?: boolean;
 }
 
 export type Language = "zh" | "en" | "fi";
@@ -38,7 +44,41 @@ const ANSWER_TEXT: Record<Language, { cut: string; hint: string; trap: (t: strin
   },
 };
 
+// Mock exam ("koe") only. Keep in step with make_worksheet.py.
+export const MAX_POINTS = 20;
+const KOE_CSS = ".pts { font-weight: 400; color: #444; font-size: 11pt; }\n";
+const KOE_TEXT: Record<Language, { cut: string; accept: string; bonus: string; rule: string }> = {
+  zh: {
+    cut: "✂ 答案钥匙和评分（家长保留）",
+    accept: "也算对：",
+    bonus: "，附加",
+    rule: "按意思给分：意思对就给分。拼写和复合词分写不扣分（语言课考试除外），单独提醒孩子。列举题答对几项给几分。",
+  },
+  en: {
+    cut: "✂ Answer key and marking (for the parent)",
+    accept: "Also correct: ",
+    bonus: ", bonus",
+    rule:
+      "Mark by meaning: give the point when the meaning is right. Don't take points off for " +
+      "spelling or a compound word written apart (except in a language test); point them out " +
+      "to your child separately. For lists, give a point for each correct item.",
+  },
+  fi: {
+    cut: "✂ Vastaukset ja pisteytys (vanhemmalle)",
+    accept: "Myös oikein: ",
+    bonus: ", lisäpiste",
+    rule:
+      "Pisteytä sisällön mukaan: piste, kun ajatus on oikein. Kirjoitusvirheistä tai erikseen " +
+      "kirjoitetuista yhdyssanoista ei vähennetä pisteitä (paitsi kielikokeessa); kerro niistä " +
+      "lapselle erikseen. Luettelotehtävissä piste jokaisesta oikeasta kohdasta.",
+  },
+};
+
 export interface Sheet {
+  /** "harjoitus" (default): a practice sheet. "koe": a mock exam with points. */
+  mode?: "harjoitus" | "koe";
+  /** Mock exam only: instructions shown to the child above the problems. */
+  instructions?: string;
   /** The parent's language, for the answer page. Default zh. */
   language?: Language;
   title?: string;
@@ -90,23 +130,36 @@ function norm(v: unknown): string {
   return String(v || "").replaceAll(" ", "").replaceAll(",", ".").toLowerCase();
 }
 
-const workLines = (p: Problem) => Math.trunc(p.work_lines ?? 4);
+const workLines = (p: Problem, koe = false) => Math.trunc(p.work_lines ?? (koe ? 2 : 4));
 
 /** Thrown for input the script also refuses; the message is meant for the agent. */
 export class SheetError extends Error {}
 
+function points(p: Problem, i: number): number {
+  const v = p.points ?? 1;
+  if (!Number.isInteger(v) || v < 1 || v > MAX_POINTS) {
+    throw new SheetError(`problem ${i}: points must be a whole number from 1 to ${MAX_POINTS}`);
+  }
+  return v;
+}
+
 export function makePracticeSheet(data: Sheet): string {
   const title = esc(data.title ?? "Harjoitus");
+  const mode = data.mode || "harjoitus";
+  if (mode !== "harjoitus" && mode !== "koe") {
+    throw new SheetError(`mode must be "harjoitus" or "koe", not '${mode}'`);
+  }
+  const koe = mode === "koe";
   const out = [
     `<!doctype html><html><head><meta charset='utf-8'><title>${title}</title>`,
-    `<style>${CSS}</style></head><body>`,
+    `<style>${koe ? CSS + KOE_CSS : CSS}</style></head><body>`,
     `<h1>${title}</h1>`,
   ];
   out.push(
     "<div class='meta'><span>Nimi: ____________________</span>" +
       `<span>Päivä: ${esc(data.date ?? "__________")}</span></div>`,
   );
-  const kws = data.keywords ?? [];
+  const kws = koe ? [] : (data.keywords ?? []);
   if (kws.length) {
     const items = kws.map(([fi, tr]) => `<b>${esc(fi)}</b> – ${esc(tr)}`).join(" · ");
     out.push(`<div class='kw'>🔑 ${items}</div>`);
@@ -121,32 +174,50 @@ export function makePracticeSheet(data: Sheet): string {
       );
     }
   });
+  let pts: number[] = [];
+  if (koe) {
+    pts = problems.map((p, idx) => points(p, idx + 1));
+    const top = pts.reduce((sum, v, idx) => (problems[idx].bonus ? sum : sum + v), 0);
+    if (!top) throw new SheetError("a koe needs at least one problem that is not a bonus problem");
+    const ins = data.instructions ? `${esc(data.instructions)} · ` : "";
+    out.push(`<div class='kw'>${ins}Maksimipisteet: ${top} p. · Pisteesi: ______ / ${top}</div>`);
+  }
   problems.forEach((p, idx) => {
-    const lvl = p.level ? `<span class='lvl'>${esc(p.level)}</span>` : "";
-    out.push(`<div class='p'><div class='q'>${lvl}${idx + 1}. ${esc(p.text)}</div>`);
-    const lines = workLines(p);
+    if (koe) {
+      const num = p.bonus ? "+" : `${idx + 1}.`;
+      out.push(`<div class='p'><div class='q'>${num} ${esc(p.text)} <span class='pts'>(${pts[idx]} p.)</span></div>`);
+    } else {
+      const lvl = p.level ? `<span class='lvl'>${esc(p.level)}</span>` : "";
+      out.push(`<div class='p'><div class='q'>${lvl}${idx + 1}. ${esc(p.text)}</div>`);
+    }
+    const lines = workLines(p, koe);
     out.push("<div class='line'></div>".repeat(Math.max(lines, 0)));
-    if (lines || p.answer) out.push("<div class='answer-line'>Vastaus: ______________________________</div>");
+    if (lines || (p.answer && !koe)) out.push("<div class='answer-line'>Vastaus: ______________________________</div>");
     out.push("</div>");
   });
   // Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
   const t = ANSWER_TEXT[data.language ?? "zh"];
-  out.push(`<div class='tear'><div class='cut'>${t.cut}</div>`);
+  const k = KOE_TEXT[data.language ?? "zh"];
+  out.push(`<div class='tear'><div class='cut'>${koe ? k.cut : t.cut}</div>`);
+  if (koe) out.push(`<div class='sub'>${k.rule}</div>`);
   if (data.subtitle) out.push(`<div class='sub'>${esc(data.subtitle)}</div>`);
   out.push("<ol class='ans'>");
-  for (const p of problems) {
+  problems.forEach((p, idx) => {
     let note = p.parent_note ? `<div class='note'>${t.hint}${esc(p.parent_note)}</div>` : "";
+    if (koe && p.accept) note = `<div class='note'>${k.accept}${esc(p.accept)}</div>` + note;
     if (p.trap) {
       const why = p.trap_note ? t.why(esc(p.trap_note)) : "";
       note += `<div class='note'>${t.trap(esc(p.trap), why)}</div>`;
     }
     const fallback = workLines(p) === 0 ? t.redo : "—";
-    out.push(`<li>${esc(p.answer || fallback)}${note}</li>`);
-  }
+    const ptsTxt = koe ? ` <span class='pts'>(${pts[idx]} p.${p.bonus ? k.bonus : ""})</span>` : "";
+    out.push(`<li>${esc(p.answer || fallback)}${ptsTxt}${note}</li>`);
+  });
   out.push("</ol></div></body></html>");
   return out.join("\n");
 }
 
-export function sheetSummary(problems: number): string {
+export function sheetSummary(problems: number, koe = false): string {
+  if (koe) return `Mock exam with ${problems} question${problems === 1 ? "" : "s"}, answer key on a tear-off page`;
   return `Practice sheet with ${problems} problem${problems === 1 ? "" : "s"}, answers on a tear-off page`;
 }

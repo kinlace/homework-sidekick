@@ -22,6 +22,24 @@ sheet.json:
   ]
 }
 
+Mock exam ("mode": "koe"), for a self-test before a test at school:
+{
+  "mode": "koe",
+  "language": "zh",
+  "title": "Ympäristöopin koe – veden kiertokulku",
+  "instructions": "Vastaa kysymyksiin katsomatta monistetta.",      # optional, shown to the child
+  "problems": [
+    {"text": "Mitä tarkoittaa tiivistyminen?", "points": 1, "answer": "vesihöyry muuttuu vedeksi",
+     "accept": "höyry muuttuu pisaroiksi", "work_lines": 1},          # accept: other answers that count
+    {"text": "Luettele kolme sateen olomuotoa.", "points": 3, "answer": "vesisade, lumi, rae",
+     "parent_note": "每答对一个给 1 分"},
+    {"text": "Lisätehtävä: Mikä on pohjavesi?", "points": 1, "bonus": true, "answer": "maan alla oleva vesi"}
+  ]
+}
+In koe mode each problem shows its points (a whole number, default 1), the header shows the
+maximum (bonus problems not counted) and a blank for the score, work_lines defaults to 2, and
+keywords and levels are left out, because a real test has neither.
+
 "trap" is the answer the child's old mistake would give. It must differ from "answer";
 the script refuses to build a sheet where they are equal, because such a problem cannot
 show whether the mistake is fixed.
@@ -68,13 +86,25 @@ def norm(v):
     return str(v or "").replace(" ", "").replace(",", ".").lower()
 
 
+def points(p, i):
+    v = p.get("points", 1)
+    if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= MAX_POINTS:
+        sys.exit(f"problem {i}: points must be a whole number from 1 to {MAX_POINTS}")
+    return v
+
+
 def build(data):
     title = esc(data.get("title", "Harjoitus"))
+    mode = data.get("mode") or "harjoitus"
+    if mode not in ("harjoitus", "koe"):
+        sys.exit(f"mode must be \"harjoitus\" or \"koe\", not {mode!r}")
+    koe = mode == "koe"
+    css = CSS + KOE_CSS if koe else CSS
     out = [f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title>",
-           f"<style>{CSS}</style></head><body>", f"<h1>{title}</h1>"]
+           f"<style>{css}</style></head><body>", f"<h1>{title}</h1>"]
     out.append("<div class='meta'><span>Nimi: ____________________</span>"
                f"<span>Päivä: {esc(data.get('date', '__________'))}</span></div>")
-    kws = data.get("keywords") or []
+    kws = [] if koe else (data.get("keywords") or [])
     if kws:
         items = " · ".join(f"<b>{esc(fi)}</b> – {esc(tr)}" for fi, tr in kws)
         out.append(f"<div class='kw'>🔑 {items}</div>")
@@ -85,27 +115,47 @@ def build(data):
         if p.get("trap") and norm(p["trap"]) == norm(p.get("answer")):
             sys.exit(f"problem {i}: trap answer equals the correct answer ({p['trap']}); "
                      "change the numbers so the old mistake gives a different result")
+    if koe:
+        pts = [points(p, i) for i, p in enumerate(problems, 1)]
+        top = sum(v for v, p in zip(pts, problems) if not p.get("bonus"))
+        if not top:
+            sys.exit("a koe needs at least one problem that is not a bonus problem")
+        ins = f"{esc(data['instructions'])} · " if data.get("instructions") else ""
+        out.append(f"<div class='kw'>{ins}Maksimipisteet: {top} p. · Pisteesi: ______ / {top}</div>")
     for i, p in enumerate(problems, 1):
-        lvl = f"<span class='lvl'>{esc(p['level'])}</span>" if p.get("level") else ""
-        out.append(f"<div class='p'><div class='q'>{lvl}{i}. {esc(p['text'])}</div>")
-        lines = int(p.get("work_lines", 4))
+        if koe:
+            num = "+" if p.get("bonus") else f"{i}."
+            out.append(f"<div class='p'><div class='q'>{num} {esc(p['text'])} "
+                       f"<span class='pts'>({pts[i - 1]} p.)</span></div>")
+        else:
+            lvl = f"<span class='lvl'>{esc(p['level'])}</span>" if p.get("level") else ""
+            out.append(f"<div class='p'><div class='q'>{lvl}{i}. {esc(p['text'])}</div>")
+        lines = int(p.get("work_lines", 2 if koe else 4))
         out.append("<div class='line'></div>" * lines)
-        if lines or p.get("answer"):
+        if lines or (p.get("answer") and not koe):
             out.append("<div class='answer-line'>Vastaus: ______________________________</div>")
         out.append("</div>")
     # Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
     t = ANSWER_TEXT[data.get("language") or "zh"]
-    out.append(f"<div class='tear'><div class='cut'>{t['cut']}</div>")
+    k = KOE_TEXT[data.get("language") or "zh"] if koe else None
+    out.append(f"<div class='tear'><div class='cut'>{k['cut'] if koe else t['cut']}</div>")
+    if koe:
+        out.append(f"<div class='sub'>{k['rule']}</div>")
     if data.get("subtitle"):
         out.append(f"<div class='sub'>{esc(data['subtitle'])}</div>")
     out.append("<ol class='ans'>")
-    for p in problems:
+    for i, p in enumerate(problems, 1):
         note = f"<div class='note'>{t['hint']}{esc(p['parent_note'])}</div>" if p.get("parent_note") else ""
+        if koe and p.get("accept"):
+            note = f"<div class='note'>{k['accept']}{esc(p['accept'])}</div>" + note
         if p.get("trap"):
             why = t["why"](esc(p["trap_note"])) if p.get("trap_note") else ""
             note += f"<div class='note'>{t['trap'](esc(p['trap']), why)}</div>"
         default = t["redo"] if int(p.get("work_lines", 4)) == 0 else "—"
-        out.append(f"<li>{esc(p.get('answer') or default)}{note}</li>")
+        pts_txt = ""
+        if koe:
+            pts_txt = f" <span class='pts'>({pts[i - 1]} p.{k['bonus'] if p.get('bonus') else ''})</span>"
+        out.append(f"<li>{esc(p.get('answer') or default)}{pts_txt}{note}</li>")
     out.append("</ol></div></body></html>")
     return "\n".join(out)
 
@@ -121,6 +171,23 @@ ANSWER_TEXT = {
     "fi": {"cut": "✂ Vastaukset (vanhemmalle)", "hint": "Vinkki: ",
            "trap": lambda t, why: f"⚠️ Jos lapsi saa vastaukseksi {t}, vanha virhe toistuu{why}",
            "why": lambda n: f" ({n})", "redo": "Vertaa oppikirjan vastauksiin tai opettajan korjauksiin"},
+}
+
+# Mock exam ("koe") only. Keep in step with mcp-server/src/sheet.ts.
+MAX_POINTS = 20
+KOE_CSS = ".pts { font-weight: 400; color: #444; font-size: 11pt; }\n"
+KOE_TEXT = {
+    "zh": {"cut": "✂ 答案钥匙和评分（家长保留）", "accept": "也算对：", "bonus": "，附加",
+           "rule": "按意思给分：意思对就给分。拼写和复合词分写不扣分（语言课考试除外），单独提醒孩子。"
+                   "列举题答对几项给几分。"},
+    "en": {"cut": "✂ Answer key and marking (for the parent)", "accept": "Also correct: ", "bonus": ", bonus",
+           "rule": "Mark by meaning: give the point when the meaning is right. Don't take points off for "
+                   "spelling or a compound word written apart (except in a language test); point them out "
+                   "to your child separately. For lists, give a point for each correct item."},
+    "fi": {"cut": "✂ Vastaukset ja pisteytys (vanhemmalle)", "accept": "Myös oikein: ", "bonus": ", lisäpiste",
+           "rule": "Pisteytä sisällön mukaan: piste, kun ajatus on oikein. Kirjoitusvirheistä tai erikseen "
+                   "kirjoitetuista yhdyssanoista ei vähennetä pisteitä (paitsi kielikokeessa); kerro niistä "
+                   "lapselle erikseen. Luettelotehtävissä piste jokaisesta oikeasta kohdasta."},
 }
 
 

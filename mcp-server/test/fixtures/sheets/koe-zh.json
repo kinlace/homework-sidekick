@@ -1,0 +1,55 @@
+{
+  "mode": "koe",
+  "title": "Ympäristöopin koe – veden kiertokulku",
+  "instructions": "Vastaa kysymyksiin katsomatta monistetta.",
+  "problems": [
+    {
+      "text": "Mitä tapahtuu vedelle, kun aurinko lämmittää järveä?",
+      "points": 1,
+      "answer": "vesi haihtuu (muuttuu vesihöyryksi)",
+      "accept": "höyrystyy",
+      "work_lines": 1
+    },
+    {
+      "text": "Mitä tarkoittaa sana tiivistyminen?",
+      "points": 1,
+      "answer": "vesihöyry muuttuu takaisin vesipisaroiksi",
+      "work_lines": 1
+    },
+    {
+      "text": "Luettele kolme sateen olomuotoa.",
+      "points": 3,
+      "answer": "vesisade, lumi, rae",
+      "accept": "räntä",
+      "parent_note": "每答对一个给 1 分",
+      "work_lines": 1
+    },
+    {
+      "text": "Täydennä: Pilvet syntyvät, kun vesihöyry ________ ylhäällä kylmässä ilmassa.",
+      "points": 1,
+      "answer": "tiivistyy",
+      "work_lines": 0
+    },
+    {
+      "text": "Mihin sadevesi päätyy maassa? Kerro kaksi paikkaa.",
+      "points": 2,
+      "answer": "pohjaveteen; jokiin, järviin tai mereen",
+      "work_lines": 1
+    },
+    {
+      "text": "Selitä omin sanoin, miksi veden kiertokulku ei lopu koskaan.",
+      "points": 2,
+      "answer": "aurinko lämmittää vettä jatkuvasti; sama vesi haihtuu, sataa ja palaa mereen yhä uudelleen",
+      "parent_note": "说到太阳一直在加热给 1 分，说到同样的水一圈一圈循环再给 1 分",
+      "work_lines": 3
+    },
+    {
+      "text": "Lisätehtävä: Mikä on pohjavesi?",
+      "points": 1,
+      "bonus": true,
+      "answer": "maan alla oleva vesi",
+      "work_lines": 1
+    }
+  ],
+  "language": "zh"
+}

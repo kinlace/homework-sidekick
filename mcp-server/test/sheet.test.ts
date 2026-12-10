@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import sample from "./fixtures/sheets/sample-sheet.json";
+import koeZh from "./fixtures/sheets/koe-zh.json";
 import { connect, makeSheet, ORIGIN, sheetPages, workerFetch } from "./helpers";
 
 async function fetchSheet(url: string) {
@@ -18,7 +19,7 @@ describe("make_practice_sheet over MCP", () => {
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/never put the child's name/i);
     expect(tool.description).toMatch(/trap must differ from its answer/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "title", "subtitle", "date", "keywords", "problems"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "mode", "instructions", "title", "subtitle", "date", "keywords", "problems"]);
     expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });
 
@@ -129,5 +130,38 @@ describe("make_practice_sheet over MCP", () => {
     expect((await makeSheet({ problems: tooMany })).isError).toBe(true);
     expect((await makeSheet({ problems: [{ text: "x", work_lines: -1 }] })).isError).toBe(true);
     expect((await makeSheet({ problems: [{ text: "x" }], keywords: [["only one"]] })).isError).toBe(true);
+    expect((await makeSheet({ mode: "test", problems: [{ text: "x" }] })).isError).toBe(true);
+    expect((await makeSheet({ mode: "koe", problems: [{ text: "x", points: 0 }] })).isError).toBe(true);
+    expect((await makeSheet({ mode: "koe", problems: [{ text: "x", points: 1.5 }] })).isError).toBe(true);
+    expect((await makeSheet({ mode: "koe", problems: [{ text: "x", points: 21 }] })).isError).toBe(true);
+  });
+});
+
+describe("make_practice_sheet in mock exam mode (koe)", () => {
+  it("shows points and the maximum to the child, and keeps the key on the tear-off page", async () => {
+    const result = await makeSheet(koeZh);
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent!.summary).toBe("Mock exam with 7 questions, answer key on a tear-off page");
+    expect(result.content[0].text).toContain("Printable exam");
+    const { html } = await fetchSheet(result.structuredContent!.url);
+    const { child, tearOff } = sheetPages(html);
+    // 1+1+3+1+2+2 = 10; the bonus question is not counted.
+    expect(child).toContain("Maksimipisteet: 10 p. · Pisteesi: ______ / 10");
+    expect(child).toContain("<span class='pts'>(3 p.)</span>");
+    expect(child).toContain("<div class='q'>+ Lisätehtävä");
+    for (const p of koeZh.problems) {
+      if (p.answer) expect(child).not.toContain(p.answer);
+      if ("accept" in p) expect(child).not.toContain(p.accept as string);
+    }
+    expect(tearOff).toContain("答案钥匙和评分");
+    expect(tearOff).toContain("也算对：höyrystyy");
+    expect(tearOff).toContain("(1 p.，附加)");
+  });
+
+  it("leaves keywords and levels off the exam", async () => {
+    const result = await makeSheet({ mode: "koe", keywords: [["virveli", "snare"]], problems: [{ level: "L1", text: "Kysymys", answer: "x" }] });
+    const { html } = await fetchSheet(result.structuredContent!.url);
+    expect(html).not.toContain("virveli");
+    expect(html).not.toContain("class='lvl'");
   });
 });

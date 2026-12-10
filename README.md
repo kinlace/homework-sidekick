@@ -1,6 +1,6 @@
 # Homework Sidekick
 
-A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the math? It ends with a short coaching card of guiding questions, so the parent helps the child think instead of giving the answer. It takes 5–10 minutes a night, and the child works on paper, not on a screen.
+A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the math? It ends with a short coaching card of guiding questions, so the parent helps the child think instead of giving the answer. Before a test, it can also turn the teacher's handout into a mock exam that the child does on paper, then mark it by meaning and plan reviews for the missed questions only. It takes 5–10 minutes a night, and the child works on paper, not on a screen.
 
 The tool is for parents, not children.
 
@@ -27,7 +27,7 @@ skill/finland-homework-coach/
   references/parent-scripts.md           What to say: praise → ask → fall back
   references/finland-school.md           Finnish school system, grading, language classes, Wilma
   references/glossary-math-fi-zh.md      Finnish–Chinese math glossary
-  scripts/make_worksheet.py              Printable A4 practice sheet (hints and answers on a tear-off page)
+  scripts/make_worksheet.py              Printable A4 practice sheet or mock exam (hints and answers on a tear-off page)
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
 plugin/                                  ChatGPT and Claude plugin source (plugin.json, .claude-plugin/plugin.json, mcp.json + a synced copy of skills/)
 mcp-server/                              Remote MCP server on Cloudflare Workers (practice sheet and review calendar tools)
@@ -47,7 +47,7 @@ Tool reference for directory reviewers: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 Tools:
 
-- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
+- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`; with `mode: "koe"` also `instructions`, and `points`, `accept` and `bonus` per problem for a mock exam) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
 - `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, and returns a link plus a line like "3 reminder days for 2 cards".
 
 Both files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.

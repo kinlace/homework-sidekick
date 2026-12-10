@@ -1,0 +1,15 @@
+{
+  "mode": "koe",
+  "language": "en",
+  "title": "Musiikin koe – <soittimet> & \"rummut\"",
+  "instructions": "Vastaa kysymyksiin katsomatta monistetta.",
+  "date": "2026-12-11",
+  "keywords": [["virveli", "snare"]],
+  "problems": [
+    {"level": "L1", "text": "Mikä on virvelin toinen nimi?", "answer": "pikkurumpu", "accept": "pikku rumpu", "work_lines": 1},
+    {"text": "Luettele kolme tom-tomia.", "points": 3, "answer": "pikku-, keski- ja lattiatom", "parent_note": "One point per drum"},
+    {"text": "Täydennä: Rumpusettiä soitetaan jaloilla ________ avulla.", "answer": "pedaalien", "work_lines": 0},
+    {"text": "Selitä omin sanoin, mitä rumpumoduuli tekee.", "points": 2, "answer": "se muuttaa lyönnit ääneksi", "work_lines": 3, "trap": "rumpu", "trap_note": "named a drum instead"},
+    {"text": "Lisätehtävä: Mihin kahteen laitteeseen pitää laittaa virrat?", "points": 1, "bonus": true, "answer": "moduuli ja vahvistin"}
+  ]
+}

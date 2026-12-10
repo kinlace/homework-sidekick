@@ -22,22 +22,24 @@ Both tools have the same classification:
 
 ### `make_practice_sheet`
 
-Makes a printable A4 practice sheet. The child's page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
+Makes a printable A4 practice sheet, or a mock exam (`mode: "koe"`) from the teacher's handout. The child's page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
 
 Input:
 
 | Field | Type | Notes |
 |---|---|---|
+| `mode` | `harjoitus` \| `koe`, optional | Default `harjoitus` (practice sheet). `koe` makes a mock exam: each question shows its points, the header shows the maximum and a blank for the score, keywords and levels are left out, `work_lines` defaults to 2, and the tear-off page carries the answer key and a marking note in the parent's language. |
+| `instructions` | string, optional | Mock exam only: a line for the child above the questions. |
 | `title` | string, optional | Shown to the child, in the school's language. Default "Harjoitus". |
 | `subtitle` | string, optional | Note for the parent, answer page only. |
 | `date` | string, optional | e.g. `2026-12-02`; left out, the sheet has a blank date line. |
 | `language` | `zh` \| `en` \| `fi` | The parent's language for the answer page. |
 | `keywords` | array of [school word, translation], optional | Glossed on the child's page. |
-| `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`. |
+| `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`; mock exam only: `points` (whole number 1 to 20, default 1), `accept` (other answers that count), `bonus` (not counted in the maximum). |
 
 Text fields are at most 500 characters.
 
-Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" and a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
+Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" (or "Mock exam with 10 questions, answer key on a tear-off page") and a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
 
 ### `make_review_calendar`
 

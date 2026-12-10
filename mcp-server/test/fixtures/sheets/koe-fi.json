@@ -1,0 +1,9 @@
+{
+  "mode": "koe",
+  "language": "fi",
+  "title": "Historian koe",
+  "problems": [
+    {"text": "Milloin Suomi itsenäistyi?", "answer": "1917"},
+    {"text": "Lisätehtävä: Kuka oli ensimmäinen presidentti?", "bonus": true, "answer": "K. J. Ståhlberg"}
+  ]
+}
