@@ -1,0 +1,71 @@
+# Homework Sidekick MCP server: tool documentation
+
+For directory reviewers and developers. Homework Sidekick helps parents in Finland coach their child through Finnish or Swedish schoolwork. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files a parent uses offline.
+
+## Setup
+
+- **Endpoint**: `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`
+- **Transport**: Streamable HTTP, stateless (POST with JSON responses, no sessions).
+- **Authentication**: none. The tools read no account and store no personal data, so there is nothing to sign in to. No test account is needed: every tool can be called directly.
+- **Availability**: free, no plan or regional limits. Output files are in Chinese, English or Finnish (the parent's language); problem text is in the school's language.
+
+## Tools
+
+Both tools have the same classification:
+
+| | |
+|---|---|
+| Muse classification | **Write, not sensitive** |
+| MCP annotations | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false` |
+| Side effect | Creates one new file under a new random key in our own storage (Cloudflare Workers KV). The file is reachable only through the returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
+| Personal data | None. The tool descriptions tell the model never to put the child's or anyone's name, school or class in any field. |
+
+### `make_practice_sheet`
+
+Makes a printable A4 practice sheet. The child's page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
+
+Input:
+
+| Field | Type | Notes |
+|---|---|---|
+| `title` | string, optional | Shown to the child, in the school's language. Default "Harjoitus". |
+| `subtitle` | string, optional | Note for the parent, answer page only. |
+| `date` | string, optional | e.g. `2026-12-02`; left out, the sheet has a blank date line. |
+| `language` | `zh` \| `en` \| `fi` | The parent's language for the answer page. |
+| `keywords` | array of [school word, translation], optional | Glossed on the child's page. |
+| `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`. |
+
+Text fields are at most 500 characters.
+
+Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" and a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
+
+### `make_review_calendar`
+
+Makes an .ics calendar file with spaced review reminders: each card on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as 10-minute events at a Helsinki time, correct across daylight-saving changes.
+
+Input:
+
+| Field | Type | Notes |
+|---|---|---|
+| `cards` | array, 1 to 30 | Each: `topic` (the word or skill), `ask` (the question the parent asks), `key` (what a good answer says). |
+| `language` | `zh` \| `en` \| `fi` | The parent's language for the reminders. |
+| `start` | string, optional | `YYYY-MM-DD`; default today in Helsinki. |
+| `time` | string, optional | `HH:MM`, 24-hour, Helsinki; default 18:30. |
+
+Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ics` file, valid for 24 hours. It opens in any phone calendar without an account.
+
+## Errors and status
+
+- Invalid input (wrong type, too many items, field too long): a JSON-RPC error naming the field.
+- A practice-sheet problem whose `trap` equals its `answer` (spaces, case and decimal comma vs point ignored): the tool returns `isError: true` and names the problem to fix; nothing is stored. Change that problem's numbers and call again.
+- Request body over 64 KiB: HTTP 413 with a message to split the content into a second call.
+- Each call either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
+- After 24 hours a link returns HTTP 404.
+
+## Rate limits
+
+60 requests a minute per client IP (one tool call from a new client is about three requests). Over the limit: HTTP 429 with `Retry-After: 60`. The IP is used only as the limiter's key and is not stored or logged.
+
+## Data
+
+The server stores only the generated file (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: VigorMinds Oy (business ID 3375193-5), Espoo, Finland. Contact: https://parentrecap.com/contact/.

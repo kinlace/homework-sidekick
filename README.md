@@ -1,10 +1,9 @@
-# Homework Sidekick · 辅导锦囊
+# Homework Sidekick
 
 A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the math? It ends with a short coaching card of guiding questions, so the parent helps the child think instead of giving the answer. It takes 5–10 minutes a night, and the child works on paper, not on a screen.
 
 The tool is for parents, not children.
 
-> 给在芬兰的移民家长用：拍下孩子的作业，用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算，最后给一张今日辅导卡，教你一步步引导孩子自己想出来。家长每天 5–10 分钟，孩子在作业本上做，不用看屏幕。
 
 ## Ways to use it
 
@@ -41,6 +40,8 @@ docs/                                    Pedagogy research notes
 All homework shown in `demo/`, `examples/`, the landing page and the promo video is made up. It is not from any real child or textbook.
 
 ## MCP server
+
+Tool reference for directory reviewers: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 `mcp-server/` is a small public MCP server on Cloudflare Workers, so apps without a code sandbox (such as phones) can still get the practice sheet and the review calendar. It is a TypeScript Worker in the shape of Cloudflare's remote MCP server template: the official MCP TypeScript SDK with its stateless Streamable HTTP transport at `/mcp`, no sessions and no Durable Objects.
 
