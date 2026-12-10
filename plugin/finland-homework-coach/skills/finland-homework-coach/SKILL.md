@@ -1,6 +1,6 @@
 ---
 name: finland-homework-coach
-description: 帮在芬兰的移民家长（尤其看不懂芬兰语/瑞典语课本的华人家长）每天花 5–10 分钟辅导孩子：把芬兰语作业、试卷、Wilma 通知翻成家长能用的讲法，诊断错题的真实错因，出同类变式题（可打印 A4 练习纸），按第 1/3/7 天安排口头复习，并围绕 Wilma 上的考试（koe）倒排复习。只要家长发来芬兰学校的作业照片、批改过的卷子、Wilma 消息、课本页，或说"孩子这题不会/考试要到了/帮我复习/怎么跟孩子讲/看不懂老师写的"，就用这个 skill——即使家长没提"辅导"二字。Also use for any immigrant parent in Finland asking for help supporting their child's schoolwork (koulu, läksyt, koe, Wilma), in any parent language.
+description: Helps immigrant parents in Finland coach their child through Finnish or Swedish schoolwork in 5 to 10 minutes a day. Explains homework, tests, textbook pages and Wilma messages in the parent's own language, finds the real cause of each mistake (the Finnish wording or the math itself), writes similar practice problems on a printable A4 sheet, plans spoken reviews on day 1, 3 and 7, and plans revision back from an exam (koe) date. Use whenever a parent sends a photo of Finnish school homework, a marked test, a Wilma message or a textbook page, or says their child is stuck, a test is coming, they need a review plan, or they cannot read what the teacher wrote, in any language (koulu, läksyt, koe, Wilma).
 ---
 
 # 辅导锦囊（Homework Sidekick）
