@@ -7,7 +7,8 @@
 //
 // Accepted risk: because the page shows whatever exam is in the fragment, anyone can craft a
 // /koe#d=... link that shows their own text under our domain. It cannot run script, load anything
-// or link anywhere: the page inserts exam text only as text, and the policy below blocks the rest.
+// or link anywhere but to a prefilled Google Calendar event: the page inserts exam text only as
+// text or as encoded values in that one link, and the policy below blocks the rest.
 // Keep it that way: never turn exam text into links, images or markup.
 import template from "../../plugin/finland-homework-coach/skills/finland-homework-coach/assets/koe-page.html";
 import type { Sheet } from "./sheet";

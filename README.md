@@ -61,7 +61,9 @@ The files are stored in Workers KV under a random key with a 24-hour expiry; aft
 
 - The page makes no network calls. What the child types and the points stay in that browser's local storage.
 - The review link and the calendar reminder hold the whole exam with its answers and the numbers of the missed questions. A calendar that syncs copies them to its calendar service.
-- Anyone can craft a `/koe#d=…` link that shows their own text under this domain. The page inserts it as text only and its policy blocks scripts, loads and links, so it stays text. Never turn exam text into links.
+- The reminder is an `.ics` file made in the browser, or a prefilled Google Calendar link. Many Android phones have no app that opens `.ics` files, and on an iPhone only Safari passes one to the calendar, so on Android and in other iPhone browsers the Google link comes first. Tapping it sends the event, with the review link, to Google. Google refuses very long links, so a long exam's event leaves the review link out and the page says so.
+- WeChat's own browser can do neither, so the page asks to be opened in the phone's browser first.
+- Anyone can craft a `/koe#d=…` link that shows their own text under this domain. The page inserts it as text only and its policy blocks scripts and loads, so it stays text. The only outside link goes to Google Calendar, with exam text only as encoded values. Never turn exam text into links.
 - The answers in the link are packed, not protected: anyone with the link can unpack them.
 - The packed exam may be at most 7,800 characters. A longer one gets no `answer_page_url`; the text result says why, and the printable link still works.
 - Without the server, `make_worksheet.py koe.json -o koe.html --page vastaussivu.html` writes the same page as one file to forward. The Claude Skill zip works this way. File previews in chat apps and on iPhone may not run its script; the file then has to be opened in a browser, or the printable exam used instead. This is not tested on real phones yet.

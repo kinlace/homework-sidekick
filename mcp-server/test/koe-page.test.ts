@@ -177,7 +177,8 @@ describe("GET /koe", () => {
 
   it("makes no network calls and never writes markup", () => {
     expect(PAGE_HTML).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\b|new Function|\bimport\s*\(/);
-    expect(PAGE_HTML).not.toMatch(/https?:\/\//);
+    // The one address in the page: the Google Calendar link, opened only when tapped.
+    expect(PAGE_HTML.match(/https?:\/\/[^"'\s]*/g)).toEqual(["https://calendar.google.com/calendar/render?action=TEMPLATE&text="]);
   });
 });
 

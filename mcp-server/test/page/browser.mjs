@@ -46,7 +46,7 @@ export const pack = (exam, options) => "z" + deflateRawSync(Buffer.from(JSON.str
 export const inline = (exam) => "j" + Buffer.from(JSON.stringify(exam)).toString("base64url");
 
 /** Opens the page. `hash` is the fragment, `inlined` the data-exam value, `now` the clock. */
-export function openPage({ hash = "", inlined = "", now, protocol = "https:", storage = new Map() } = {}) {
+export function openPage({ hash = "", inlined = "", now, protocol = "https:", storage = new Map(), userAgent = "", maxTouchPoints = 0 } = {}) {
   const app = new Node("main");
   app.attrs["data-exam"] = inlined;
   const body = new Node("body");
@@ -54,6 +54,7 @@ export function openPage({ hash = "", inlined = "", now, protocol = "https:", st
   const windowEvents = {};
   const blobs = [];
   const copied = [];
+  const downloads = []; // the download name of every link the script itself clicked on
   const location = { hash, protocol, origin: "https://mcp.test", pathname: "/koe" };
   class FixedDate extends Date {
     constructor(...a) { super(...(a.length || !now ? a : [now])); }
@@ -62,7 +63,11 @@ export function openPage({ hash = "", inlined = "", now, protocol = "https:", st
   const context = {
     document: {
       body, title: "", documentElement: {}, getElementById: (id) => (id === "app" ? app : find(id)),
-      createElement: (tag) => new Node(tag), createTextNode: (t) => new Node("#text", t),
+      createElement: (tag) => {
+        const n = new Node(tag);
+        if (tag === "a") n.click = () => { if (n.parent === body) downloads.push(n.attrs.download ?? null); n.fire("click"); };
+        return n;
+      }, createTextNode: (t) => new Node("#text", t),
     },
     window: { addEventListener: (type, fn) => { windowEvents[type] = fn; }, scrollTo() {} },
     location,
@@ -70,14 +75,14 @@ export function openPage({ hash = "", inlined = "", now, protocol = "https:", st
       getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k),
       key: (i) => [...storage.keys()][i] ?? null, get length() { return storage.size; },
     },
-    navigator: { clipboard: { writeText: async (t) => { copied.push(t); } } },
+    navigator: { userAgent, maxTouchPoints, clipboard: { writeText: async (t) => { copied.push(t); } } },
     URL: { createObjectURL: () => "blob:x", revokeObjectURL() {} },
     Blob: class { constructor(parts) { blobs.push(parts.join("")); } },
     setTimeout() {}, atob, TextDecoder, TextEncoder, Uint8Array, Intl, Date: FixedDate,
   };
   vm.runInNewContext(script, context);
   return {
-    app, storage, blobs, copied, location, document: context.document,
+    app, storage, blobs, copied, downloads, location, document: context.document,
     get text() { return app.textContent; },
     tags: () => new Set([...app.all()].map((n) => n.tag)),
     byText: (t) => [...app.all()].filter((n) => ["button", "a", "summary"].includes(n.tag) && n.textContent === t),

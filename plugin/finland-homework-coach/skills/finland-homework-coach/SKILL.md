@@ -221,7 +221,7 @@ description: Before a test (koe), an immigrant parent in Finland sends 1-2 photo
 请在 24 小时内打开；打开过的页面以后还能用。要纸质版，回复"打印版"。
 ```
 
-按钮名用学校语言（瑞典语是 *Kontrollera svaren*）。考试不到 3 天时，把"三天后"改成"今天或明天"，并写明在结果下面点 *Avaa kertaus nyt*（瑞典语 *Öppna repetitionen nu*），页面上也有同样的提示。不要请家长念题、批改或回来报告：那一页自己会给 3 天后重做的链接和日历提醒。家长问隐私时照实说：孩子填的答案和分数只留在那个浏览器里；重做链接和日历提醒里有题目、答案和没做对的题号，日历如果会同步，这些也会到日历服务那边。
+按钮名用学校语言（瑞典语是 *Kontrollera svaren*）。考试不到 3 天时，把"三天后"改成"今天或明天"，并写明在结果下面点 *Avaa kertaus nyt*（瑞典语 *Öppna repetitionen nu*），页面上也有同样的提示。不要请家长念题、批改或回来报告：那一页自己会给 3 天后重做的链接和日历提醒。家长问隐私时照实说：孩子填的答案和分数只留在那个浏览器里；重做链接和日历提醒里有题目、答案和没做对的题号，日历如果会同步，或者选了 Google 日历，这些也会到日历服务那边。
 
 **拿不到链接时**：结果里没有 `answer_page_url`，多半是卷子太长，减少题数或缩短答案再调用一次；还是没有就给打印链接 `url`，并说明。没有工具时，用同一种 JSON 运行 `scripts/make_worksheet.py koe.json -o koe.html --page vastaussivu.html`，把 vastaussivu.html 这个文件给家长转发，并说明：在微信、WhatsApp 或 iPhone 的文件预览里可能打不开题目，要选"用浏览器打开"（Safari 或 Chrome）；还是不行就用同时生成的 koe.html 打印。脚本也用不了时，在聊天里发卷面，答案单独放一条消息，提醒先别给孩子看。
 

@@ -6,7 +6,7 @@
   Keep the skill/ and plugin/ copies identical (check_python.py checks it).
 
   Everything runs in this browser: no network calls, no analytics, no outside fonts,
-  scripts or images. Typed answers and points are kept in localStorage on this device only.
+  scripts or images. The only way out is the Google Calendar link, and only when tapped. Typed answers and points are kept in localStorage on this device only.
   The review link and the calendar reminder hold the exam and the numbers of the missed
   questions, so they go wherever the family sends them, a synced calendar included.
 
@@ -185,9 +185,13 @@
       soon: "Jos koe on jo ennen sitä, tee kertaus nyt tai huomenna.",
       remind: "Muistutus kalenteriin", retryNow: "Avaa kertaus nyt", copy: "Kopioi kertauslinkki",
       copied: "Linkki kopioitu.", copyThis: "Kopioi tämä linkki:",
-      icsNote: "Kalenterimuistutus tehdään tällä laitteella.",
+      google: "Google-kalenteri", remindGoogle: "Muistutus Google-kalenteriin", otherCal: "Muu kalenteri (tiedosto)",
+      googleNote: "Google-kalenteri avautuu uuteen ikkunaan. Paina siellä Tallenna. Muistutuksen tiedot lähetetään Googlelle. Jos muistutusta ei näy siellä, kirjaudu ensin Googleen ja paina nappia uudelleen.",
+      googleNoLink: " Kertauslinkki on liian pitkä Google-kalenteriin: kopioi se talteen.",
+      wechat: "Olet WeChatissa. Avaa sivu ensin selaimessa: paina ⋯ ja valitse 在浏览器打开 (Open in Browser). Muuten kalenterimuistutus ei toimi, eivätkä vastauksesi siirry mukana.",
+      icsNote: "Kalenteritiedosto tehdään tällä laitteella.",
       icsLink: " Siinä on linkki kertaukseen.",
-      icsNoLink: " Muistutuksessa ei ole linkkiä: avaa silloin sama tiedosto uudelleen.",
+      icsNoLink: " Siinä ei ole linkkiä: avaa silloin sama tiedosto uudelleen.",
       allRight: "Kaikki oikein, ei kerrattavaa!",
       icsOpen: "Avaa kertaus: ", icsReopen: "Avaa sama sivu uudelleen ja valitse Avaa kertaus nyt.", icsAlarm: "Kertauksen aika: ",
       and: " ja ",
@@ -236,9 +240,13 @@
       soon: "Om provet är före det, repetera nu eller i morgon.",
       remind: "Påminnelse i kalendern", retryNow: "Öppna repetitionen nu", copy: "Kopiera repetitionslänken",
       copied: "Länken är kopierad.", copyThis: "Kopiera den här länken:",
-      icsNote: "Påminnelsen i kalendern skapas på den här enheten.",
+      google: "Google Kalender", remindGoogle: "Påminnelse i Google Kalender", otherCal: "Annan kalender (fil)",
+      googleNote: "Google Kalender öppnas i ett nytt fönster. Tryck på Spara där. Uppgifterna i påminnelsen skickas till Google. Om du inte ser påminnelsen där, logga först in på Google och tryck på knappen igen.",
+      googleNoLink: " Repetitionslänken är för lång för Google Kalender: kopiera och spara den.",
+      wechat: "Du är i WeChat. Öppna sidan i webbläsaren först: tryck på ⋯ och välj 在浏览器打开 (Open in Browser). Annars fungerar inte påminnelsen i kalendern, och dina svar följer inte med.",
+      icsNote: "Kalenderfilen skapas på den här enheten.",
       icsLink: " Den har en länk till repetitionen.",
-      icsNoLink: " Påminnelsen har ingen länk: öppna då samma fil på nytt.",
+      icsNoLink: " Den har ingen länk: öppna då samma fil på nytt.",
       allRight: "Allt rätt, inget att repetera!",
       icsOpen: "Öppna repetitionen: ", icsReopen: "Öppna samma sida på nytt och välj Öppna repetitionen nu.", icsAlarm: "Dags att repetera: ",
       and: " och ",
@@ -622,6 +630,9 @@
     document.title = EXAM.title;
     var bmax = total(true);
 
+    /* WeChat's own browser drops the calendar file, and Google does not sign in there. Said
+       first, because typed answers stay in the browser they were typed in. */
+    if (WECHAT) app.appendChild(el("p", { class: "hint", text: T.wechat }));
     if (retry) {
       app.appendChild(el("section", { class: "card retry-banner" }, [
         el("h2", { text: T.retry }),
@@ -811,18 +822,27 @@
     var url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname + hashFor(ids, due, round + 1) : null;
     add(el("p", { text: T.again(shortDate(due)) }));
     add(el("p", { text: T.soon }));
+    /* Many Android phones have no app that opens an .ics file, and only Safari hands one to the
+       calendar on an iPhone. Google Calendar comes first where the file is likely to get stuck. */
+    var google = googleLink(url, ids.length, due);
+    function fileButton(cls, text) {
+      return el("button", { type: "button", class: cls, text: text, onclick: function () { downloadIcs(url, ids.length, due); } });
+    }
+    function googleButton(cls, text) {
+      return el("a", { class: "btn " + cls, href: google.href, target: "_blank", rel: "noopener noreferrer", text: text });
+    }
     add(el("div", { class: "actions" }, [
-      el("button", { type: "button", class: "primary grow", text: T.remind, onclick: function () { downloadIcs(url, ids.length, due); } }),
+      GOOGLE_FIRST ? googleButton("primary grow", T.remindGoogle) : fileButton("primary grow", T.remind),
       el("a", { class: "btn grow", href: hashFor(ids, today, round + 1), text: T.retryNow })
     ]));
-    if (url) {
-      var copyState = el("div", { class: "copy", "aria-live": "polite" });
-      add(el("div", { class: "actions" }, [
-        el("button", { type: "button", class: "link-btn", text: T.copy, onclick: function () { copyLink(url, copyState); } })
-      ]));
-      add(copyState);
-    }
-    add(el("p", { class: "note", text: T.icsNote + (url ? T.icsLink : T.icsNoLink) }));
+    var copyState = el("div", { class: "copy", "aria-live": "polite" });
+    add(el("div", { class: "actions" }, [
+      GOOGLE_FIRST ? fileButton("link-btn", T.otherCal) : googleButton("link-btn", T.google),
+      url ? el("button", { type: "button", class: "link-btn", text: T.copy, onclick: function () { copyLink(url, copyState); } }) : null
+    ]));
+    add(copyState);
+    var notes = [T.icsNote + (url ? T.icsLink : T.icsNoLink), T.googleNote + (url && !google.linked ? T.googleNoLink : "")];
+    (GOOGLE_FIRST ? notes.reverse() : notes).forEach(function (n) { add(el("p", { class: "note", text: n })); });
   }
 
   function copyLink(url, where) {
@@ -838,7 +858,29 @@
     try { navigator.clipboard.writeText(url).then(done, showIt); } catch (e) { showIt(); }
   }
 
-  /* ---------- .ics (made in this browser) ---------- */
+  /* ---------- the reminder: a Google Calendar link or an .ics file ---------- */
+  var AGENT = String(navigator.userAgent || "");
+  var WECHAT = /MicroMessenger/i.test(AGENT);
+  /* an iPad says it is a Mac, but a Mac has no touch screen */
+  var IOS = /iPhone|iPad|iPod/.test(AGENT) || (/Macintosh/.test(AGENT) && navigator.maxTouchPoints > 1);
+  /* other browsers and in-app browsers on an iPhone name themselves or leave out Version/ */
+  var IOS_SAFARI = IOS && /Version\/[\d.]+.* Safari\//.test(AGENT) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo|GSA\/|MicroMessenger/.test(AGENT);
+  var GOOGLE_FIRST = /Android/i.test(AGENT) || (IOS && !IOS_SAFARI);
+  /* Google answers 400 to links of about 8,000 characters. One of 5,933 filled in the whole event
+     on a signed-in computer (tested 2026-12-23). A longer exam gets an event without the link. */
+  var MAX_GOOGLE = 6000;
+  function googleLink(url, count, day) {
+    /* encodeURIComponent throws on half of a surrogate pair, which a crafted exam may hold */
+    function enc(s) { return encodeURIComponent(s.replace(/[\ud800-\udfff]/gu, "\ufffd")); }
+    function href(details) {
+      return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + enc(reminderTitle(count)) +
+        "&dates=" + day + "T183000/" + day + "T184500&ctz=Europe/Helsinki&details=" + enc(details);
+    }
+    var full = url ? href(T.icsOpen + url) : "";
+    return full && full.length <= MAX_GOOGLE ? { href: full, linked: true } : { href: href(T.icsReopen), linked: false };
+  }
+  function reminderTitle(count) { return T.retry + ": " + EXAM.title + " (" + T.tasks(count) + ")"; }
+
   function icsText(s) {
     return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
       .replace(/\r\n|\r|\n|\u2028|\u2029/g, "\\n").replace(/[\u0000-\u001f\u007f]/g, " ");
@@ -864,7 +906,7 @@
       "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
       "DTSTART;TZID=Europe/Helsinki:" + day + "T183000",
       "DTEND;TZID=Europe/Helsinki:" + day + "T184500",
-      "SUMMARY:" + icsText(T.retry + ": " + EXAM.title + " (" + T.tasks(count) + ")"),
+      "SUMMARY:" + icsText(reminderTitle(count)),
       "DESCRIPTION:" + icsText(url ? T.icsOpen + url : T.icsReopen),
       url ? "URL:" + url : null,
       "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:" + icsText(T.icsAlarm + EXAM.title), "END:VALARM",
@@ -874,9 +916,11 @@
   }
   function downloadIcs(url, count, day) {
     var blob = new Blob([makeIcs(url, count, day)], { type: "text/calendar;charset=utf-8" });
-    var a = el("a", { href: URL.createObjectURL(blob), download: "kertaus.ics" });
+    /* With a download name, Safari on an iPhone saves the file to Files, where no app opens it.
+       Without one it shows the event with an "add to calendar" button. */
+    var a = el("a", { href: URL.createObjectURL(blob), download: IOS_SAFARI ? null : "kertaus.ics" });
     document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
   }
 
   /* ---------- actions ---------- */

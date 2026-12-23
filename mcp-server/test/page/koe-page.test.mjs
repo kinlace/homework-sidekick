@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { constants } from "node:zlib";
 import { describe, expect, it } from "vitest";
@@ -304,6 +305,99 @@ describe("result and review", () => {
     page.press("Avaa kertaus nyt");
     expect(page.location.hash).toMatch(/^#kertaus=1-2-3-4&t=\d{8}&r=1$/);
     expect(page.text).toContain("Yksi?");
+  });
+});
+
+describe("the Google Calendar reminder", () => {
+  const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36";
+  const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 Version/26.1 Mobile/15E148 Safari/604.1";
+  const one = exam([q({ q: "Yksi?" })]);
+  const missed = (e, options) => {
+    const page = checked(e, e.p.map(() => "x"), { now: "2026-12-23T22:30:00Z", ...options });
+    for (const b of page.byText("✗ Ei vielä")) b.click();
+    return page;
+  };
+  const linkOf = (page, label) => {
+    const [a] = page.byText(label);
+    expect(a.tag).toBe("a");
+    expect(a.attrs).toMatchObject({ target: "_blank", rel: "noopener noreferrer" });
+    return new URL(a.attrs.href);
+  };
+
+  it("comes first on Android, with the file second", () => {
+    const page = missed(one, { userAgent: ANDROID });
+    const url = linkOf(page, "Muistutus Google-kalenteriin");
+    expect(page.byText("Muistutus Google-kalenteriin")[0].attrs.class).toContain("primary");
+    expect(url.origin + url.pathname).toBe("https://calendar.google.com/calendar/render");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      action: "TEMPLATE", text: "Kertaus: Koe (1 tehtävä)", dates: "20261227T183000/20261227T184500", ctz: "Europe/Helsinki",
+      details: `Avaa kertaus: https://mcp.test/koe#d=${pack(one)}&kertaus=1&t=20261227&r=1`,
+    });
+    expect(page.text).toContain("Paina siellä Tallenna. Muistutuksen tiedot lähetetään Googlelle.");
+    page.press("Muu kalenteri (tiedosto)");
+    expect(page.blobs[0]).toContain("BEGIN:VEVENT");
+  });
+
+  it("opens the file without a download name in Safari on an iPhone or iPad, and nowhere else", () => {
+    const press = (userAgent, label, maxTouchPoints = 0) => {
+      const page = missed(one, { userAgent, maxTouchPoints });
+      page.press(label);
+      return page.downloads;
+    };
+    const mac = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+    expect(press(IPHONE, "Muistutus kalenteriin")).toEqual([null]);
+    expect(press(mac, "Muistutus kalenteriin", 5)).toEqual([null]);
+    expect(press(mac, "Muistutus kalenteriin")).toEqual(["kertaus.ics"]);
+    expect(press(ANDROID, "Muu kalenteri (tiedosto)")).toEqual(["kertaus.ics"]);
+    // Chrome, and a chat app's own browser: the file may get stuck, so Google comes first.
+    const inApp = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+    for (const agent of [`${inApp} CriOS/143.0 Safari/604.1`, inApp, `${inApp} MicroMessenger/8.0.60`]) {
+      expect(press(agent, "Muu kalenteri (tiedosto)")).toEqual(["kertaus.ics"]);
+    }
+  });
+
+  it("comes second in Safari on an iPhone, after the file", () => {
+    const page = missed(one, { userAgent: IPHONE });
+    expect(page.byText("Muistutus kalenteriin")[0].attrs.class).toContain("primary");
+    expect(linkOf(page, "Google-kalenteri").searchParams.get("details")).toContain("&kertaus=1&");
+    expect(page.byText("Muistutus Google-kalenteriin")).toHaveLength(0);
+  });
+
+  it("leaves the review link out when Google would refuse the length, and says so", () => {
+    const noise = (n, seed) => Array.from({ length: Math.ceil(n / 44) }, (_, i) => createHash("sha256").update(`${seed}${i}`).digest("base64")).join("").slice(0, n);
+    const seen = new Set();
+    for (let n = 200; n <= 3800; n += 100) {
+      const e = exam([q({ q: noise(n, "q"), a: noise(n, "a") })]);
+      const page = missed(e, { userAgent: ANDROID });
+      const url = linkOf(page, "Muistutus Google-kalenteriin");
+      expect(url.href.length).toBeLessThanOrEqual(6000);
+      const linked = url.searchParams.get("details").includes("https://");
+      expect(page.text.includes("liian pitkä Google-kalenteriin")).toBe(!linked);
+      seen.add(linked);
+    }
+    expect(seen).toEqual(new Set([true, false]));
+  });
+
+  it("keeps a hostile title inside the event's name", () => {
+    const page = missed(exam([q()], { t: "A&details=evil&add=x@evil.test#\ud800\r\n" }), { userAgent: ANDROID });
+    const url = linkOf(page, "Muistutus Google-kalenteriin");
+    expect([...url.searchParams.keys()]).toEqual(["action", "text", "dates", "ctz", "details"]);
+    expect(url.hash).toBe("");
+    expect(url.searchParams.get("text")).toContain("&details=evil&add=x@evil.test#\ufffd");
+  });
+
+  it("puts no folder path in the event made from a file on disk", () => {
+    const page = openPage({ inlined: inline(one), protocol: "file:", userAgent: ANDROID });
+    page.press("Tarkista vastaukset");
+    page.press("Tarkista silti");
+    expect(linkOf(page, "Muistutus Google-kalenteriin").searchParams.get("details")).toBe("Avaa sama sivu uudelleen ja valitse Avaa kertaus nyt.");
+    expect(page.text).not.toContain("liian pitkä");
+  });
+
+  it("asks to leave WeChat before any answer is typed, and only there", () => {
+    expect(openPage({ hash: link(FI), userAgent: `${ANDROID} MicroMessenger/8.0.60` }).text).toMatch(/^Olet WeChatissa/);
+    expect(openPage({ hash: link(SV), userAgent: `${IPHONE} MicroMessenger/8.0.60` }).text).toMatch(/^Du är i WeChat/);
+    expect(openPage({ hash: link(FI), userAgent: ANDROID }).text).not.toContain("WeChat");
   });
 });
 
