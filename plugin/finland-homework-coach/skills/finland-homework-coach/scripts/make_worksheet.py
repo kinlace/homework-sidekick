@@ -14,6 +14,7 @@ sheet.json:
   "subtitle": "给家长：第 2 题考的是 jäljellä",  # optional, printed on the answer page only
   "date": "2026-12-02",                          # optional
   "keywords": [["jäljellä", "剩下"], ["yhteensä", "一共"]],   # optional, shown on the child's side as "jäljellä – 剩下"
+  "carry_over": ["Lue koko tehtävä ennen kuin lasket"],        # optional, up to 3 short reminders (80 characters each)
   "problems": [
     {"text": "Tee uudelleen vihkoon: kirja s.68 T.1", "work_lines": 0},   # redo the original in the vihko
     {"level": "L1", "text": "Laske: 3/4 + 1/8", "parent_note": "分母不同先通分",  # answer page only
@@ -39,6 +40,10 @@ Mock exam ("mode": "koe"), for a self-test before a test at school:
 In koe mode each problem shows its points (a whole number, default 1), the header shows the
 maximum (bonus problems not counted) and a blank for the score, work_lines defaults to 2, and
 keywords and levels are left out, because a real test has neither.
+
+"carry_over" (both modes) is what to watch out for from last time: up to 3 short strings, each
+80 characters or fewer, printed in a small box at the end of the child's page, titled in the
+parent's language. The script refuses more than 3 or a longer string.
 
 "trap" is the answer the child's old mistake would give. It must differ from "answer";
 the script refuses to build a sheet where they are equal, because such a problem cannot
@@ -93,13 +98,32 @@ def points(p, i):
     return v
 
 
+def carry_over(data):
+    items = data.get("carry_over") or []
+    if not isinstance(items, list) or not all(isinstance(c, str) for c in items):
+        sys.exit("carry_over must be a list of short strings")
+    if len(items) > MAX_CARRY:
+        sys.exit(f"carry_over has {len(items)} items, at most {MAX_CARRY} are allowed; "
+                 "keep the ones that matter most")
+    for i, c in enumerate(items, 1):
+        if not c.strip():
+            sys.exit(f"carry_over item {i} is empty")
+        if len(c) > MAX_CARRY_CHARS:
+            sys.exit(f"carry_over item {i} is {len(c)} characters, at most {MAX_CARRY_CHARS} "
+                     "are allowed; shorten it")
+    return items
+
+
 def build(data):
     title = esc(data.get("title", "Harjoitus"))
     mode = data.get("mode") or "harjoitus"
     if mode not in ("harjoitus", "koe"):
         sys.exit(f"mode must be \"harjoitus\" or \"koe\", not {mode!r}")
     koe = mode == "koe"
+    carry = carry_over(data)
     css = CSS + KOE_CSS if koe else CSS
+    if carry:
+        css += CARRY_CSS
     out = [f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title>",
            f"<style>{css}</style></head><body>", f"<h1>{title}</h1>"]
     out.append("<div class='meta'><span>Nimi: ____________________</span>"
@@ -135,6 +159,9 @@ def build(data):
         if lines or (p.get("answer") and not koe):
             out.append("<div class='answer-line'>Vastaus: ______________________________</div>")
         out.append("</div>")
+    if carry:
+        items = "".join(f"<li>{esc(c)}</li>" for c in carry)
+        out.append(f"<div class='carry'><b>{CARRY_TITLE[data.get('language') or 'zh']}</b><ul>{items}</ul></div>")
     # Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
     t = ANSWER_TEXT[data.get("language") or "zh"]
     k = KOE_TEXT[data.get("language") or "zh"] if koe else None
@@ -189,6 +216,15 @@ KOE_TEXT = {
                    "kirjoitetuista yhdyssanoista ei vähennetä pisteitä (paitsi kielikokeessa); kerro niistä "
                    "lapselle erikseen. Luettelotehtävissä piste jokaisesta oikeasta kohdasta."},
 }
+
+
+# Carry-over box on the child's page, both modes. Keep in step with mcp-server/src/sheet.ts.
+MAX_CARRY = 3
+MAX_CARRY_CHARS = 80
+CARRY_CSS = (".carry { break-inside: avoid; border: 1px solid #888; border-radius: 2mm; "
+             "padding: 1.5mm 3mm; margin-top: 4mm; font-size: 10pt; }\n"
+             ".carry ul { margin: 1mm 0 0; padding-left: 5mm; }\n")
+CARRY_TITLE = {"zh": "上次要注意的", "en": "Watch out from last time", "fi": "Muista viime kerrasta"}
 
 
 def main():

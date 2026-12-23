@@ -25,7 +25,9 @@ DTSTART;TZID=Europe/Helsinki:20270113T190000
 DTEND;TZID=Europe/Helsinki:20270113T191000
 SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
 DESCRIPTION:[Päivä 1] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
- rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13\
+ n\n✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenn
+ a uudelleen toisin sanoin
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -37,7 +39,9 @@ DTSTART;TZID=Europe/Helsinki:20270115T190000
 DTEND;TZID=Europe/Helsinki:20270115T191000
 SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
 DESCRIPTION:[Päivä 3] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
- rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13\
+ n\n✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenn
+ a uudelleen toisin sanoin
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -49,7 +53,9 @@ DTSTART;TZID=Europe/Helsinki:20270119T190000
 DTEND;TZID=Europe/Helsinki:20270119T191000
 SUMMARY:🍚 Ruokapöytäkertaus: 1 kysymys (30 s / kysymys)
 DESCRIPTION:[Päivä 7] jäljellä\nKysy: Sinulla on 20 euroa ja ostat 7 eu
- rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13
+ rolla. Paljonko on jäljellä?\nTärkeintä: Vähennyslasku: 20 − 7 = 13\
+ n\n✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenn
+ a uudelleen toisin sanoin
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M

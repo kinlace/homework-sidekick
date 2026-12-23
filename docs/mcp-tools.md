@@ -35,6 +35,7 @@ Input:
 | `date` | string, optional | e.g. `2026-12-02`; left out, the sheet has a blank date line. |
 | `language` | `zh` \| `en` \| `fi` | The parent's language for the answer page. |
 | `keywords` | array of [school word, translation], optional | Glossed on the child's page. |
+| `carry_over` | array of strings, optional | What to watch out for from last time, in the school's language: at most 3 strings of at most 80 characters. Printed in a small box at the end of the child's page, in both modes, titled in the parent's language. Left out, the sheet is unchanged. |
 | `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`; mock exam only: `points` (whole number 1 to 20, default 1), `accept` (other answers that count), `bonus` (not counted in the maximum). |
 
 Text fields are at most 500 characters.
@@ -43,7 +44,7 @@ Output: a text line such as "Practice sheet with 3 problems, answers on a tear-o
 
 ### `make_review_calendar`
 
-Makes an .ics calendar file with spaced review reminders: each card on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as 10-minute events at a Helsinki time, correct across daylight-saving changes.
+Makes an .ics calendar file with spaced review reminders: each card on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as 10-minute events at a Helsinki time, correct across daylight-saving changes. Each reminder ends with what to do next: if the child answers right, ask once more on day 14 (no reminder is made for it); if wrong, ask again tomorrow in a different way.
 
 Input:
 
@@ -60,6 +61,7 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 
 - Invalid input (wrong type, too many items, field too long): a JSON-RPC error naming the field.
 - A practice-sheet problem whose `trap` equals its `answer` (spaces, case and decimal comma vs point ignored): the tool returns `isError: true` and names the problem to fix; nothing is stored. Change that problem's numbers and call again.
+- A practice sheet with more than 3 `carry_over` items, or an item over 80 characters: `isError: true` with a message saying which limit was passed; nothing is stored.
 - Request body over 64 KiB: HTTP 413 with a message to split the content into a second call.
 - Each call either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
 - After 24 hours a link returns HTTP 404.

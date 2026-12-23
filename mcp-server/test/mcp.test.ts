@@ -56,6 +56,8 @@ describe("make_review_calendar over MCP", () => {
     expect(ev[0].description).toContain("[第1天] topic 1");
     expect(ev[1].description).toContain("[第3天] topic 2");
     expect(ev[2].description).toContain("[第7天] topic 1");
+    // Every reminder ends with what to do next; day 14 is named there but gets no event of its own.
+    for (const e of ev) expect(e.description.endsWith("\\n\\n✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问")).toBe(true);
   });
 
   it("puts at most three cards on an evening and spills the rest to the next day", async () => {

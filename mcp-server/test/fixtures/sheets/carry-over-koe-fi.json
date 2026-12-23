@@ -1,0 +1,14 @@
+{
+  "mode": "koe",
+  "language": "fi",
+  "title": "Koe – murtoluvut",
+  "carry_over": [
+    "Lavenna ensin samaan nimittäjään."
+  ],
+  "problems": [
+    {
+      "text": "Laske 1/2 + 1/4.",
+      "answer": "3/4"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ describe("make_practice_sheet over MCP", () => {
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/never put the child's name/i);
     expect(tool.description).toMatch(/trap must differ from its answer/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "mode", "instructions", "title", "subtitle", "date", "keywords", "problems"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "problems"]);
     expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });
 
@@ -163,5 +163,43 @@ describe("make_practice_sheet in mock exam mode (koe)", () => {
     const { html } = await fetchSheet(result.structuredContent!.url);
     expect(html).not.toContain("virveli");
     expect(html).not.toContain("class='lvl'");
+  });
+});
+
+describe("make_practice_sheet carry_over box", () => {
+  const carry = ["Lue koko tehtävä ennen kuin lasket.", "jäljellä = vähennyslasku"];
+  const box = (title: string) =>
+    `<div class='carry'><b>${title}</b><ul><li>${carry[0]}</li><li>${carry[1]}</li></ul></div>`;
+
+  it("prints the box at the end of the child's page, titled in the parent's language, in both modes", async () => {
+    for (const [language, mode, title] of [
+      ["zh", "harjoitus", "上次要注意的"],
+      ["en", "koe", "Watch out from last time"],
+      ["fi", "koe", "Muista viime kerrasta"],
+    ] as const) {
+      const result = await makeSheet({ language, mode, carry_over: carry, problems: [{ text: "Kysymys", answer: "x" }] });
+      expect(result.isError).toBeFalsy();
+      const { child, tearOff } = sheetPages((await fetchSheet(result.structuredContent!.url)).html);
+      expect(child.endsWith(box(title) + "\n")).toBe(true);
+      expect(tearOff).not.toContain("carry");
+    }
+  });
+
+  it("leaves the sheet as before when carry_over is left out or empty", async () => {
+    for (const extra of [{}, { carry_over: [] }]) {
+      const { html } = await fetchSheet((await makeSheet({ ...sample, ...extra })).structuredContent!.url);
+      expect(html).not.toContain("carry");
+    }
+  });
+
+  it("refuses more than three items or an item over 80 characters", async () => {
+    const tooMany = await makeSheet({ carry_over: ["a", "b", "c", "d"], problems: [{ text: "x" }] });
+    expect(tooMany.isError).toBe(true);
+    expect(tooMany.content[0].text).toBe("carry_over has 4 items, at most 3 are allowed; keep the ones that matter most");
+    const tooLong = await makeSheet({ carry_over: ["x".repeat(81)], problems: [{ text: "x" }] });
+    expect(tooLong.isError).toBe(true);
+    expect(tooLong.content[0].text).toBe("carry_over item 1 is 81 characters, at most 80 are allowed; shorten it");
+    const empty = await makeSheet({ carry_over: ["  "], problems: [{ text: "x" }] });
+    expect(empty.content[0].text).toBe("carry_over item 1 is empty");
   });
 });

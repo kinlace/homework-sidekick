@@ -1,0 +1,15 @@
+{
+  "mode": "koe",
+  "language": "en",
+  "title": "Ympäristöopin koe – vesi",
+  "carry_over": [
+    "Selitä omin sanoin, älä kopioi monistetta. 😊"
+  ],
+  "problems": [
+    {
+      "text": "Mitä tarkoittaa haihtuminen?",
+      "points": 2,
+      "answer": "vesi muuttuu vesihöyryksi"
+    }
+  ]
+}

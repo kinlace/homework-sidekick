@@ -28,7 +28,8 @@ DESCRIPTION:[第1天] jäljellä = 剩下\n问：你有 20 欧，花了 7
  欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
  下要用减法”，20 − 7 = 13\n\n[第1天] kertaa niin paljon = 几倍
  那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
- 几页？\n关键点：说出“乘以 2”，20 页
+ 几页？\n关键点：说出“乘以 2”，20 页\n\n✓ 答对：第 14
+  天再问一次  ✗ 答错：明天换一种问法再问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -43,7 +44,8 @@ DESCRIPTION:[第3天] jäljellä = 剩下\n问：你有 20 欧，花了 7
  欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
  下要用减法”，20 − 7 = 13\n\n[第3天] kertaa niin paljon = 几倍
  那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
- 几页？\n关键点：说出“乘以 2”，20 页
+ 几页？\n关键点：说出“乘以 2”，20 页\n\n✓ 答对：第 14
+  天再问一次  ✗ 答错：明天换一种问法再问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -58,7 +60,8 @@ DESCRIPTION:[第7天] jäljellä = 剩下\n问：你有 20 欧，花了 7
  欧，jäljellä 是多少？用什么方法？\n关键点：说出“剩
  下要用减法”，20 − 7 = 13\n\n[第7天] kertaa niin paljon = 几倍
  那么多\n问：我读 10 页，你读 kaksi kertaa niin paljon，你读
- 几页？\n关键点：说出“乘以 2”，20 页
+ 几页？\n关键点：说出“乘以 2”，20 页\n\n✓ 答对：第 14
+  天再问一次  ✗ 答错：明天换一种问法再问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M

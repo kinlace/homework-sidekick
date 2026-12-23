@@ -26,7 +26,8 @@ DTEND;TZID=Europe/Helsinki:20270113T191000
 SUMMARY:🍚 Dinner review: 2 questions (30 s each)
 DESCRIPTION:[Day 1] enemmän = more\nAsk: You have 5 apples and I have 8. W
  ho has enemmän?\nKey point: Says 'you do\, 3 more'\n\n[Day 1] vähemmän =
-  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12
+  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12\n\n✓ Right: as
+ k once more on day 14  ✗ Wrong: ask again tomorrow\, in a different way
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -39,7 +40,8 @@ DTEND;TZID=Europe/Helsinki:20270115T191000
 SUMMARY:🍚 Dinner review: 2 questions (30 s each)
 DESCRIPTION:[Day 3] enemmän = more\nAsk: You have 5 apples and I have 8. W
  ho has enemmän?\nKey point: Says 'you do\, 3 more'\n\n[Day 3] vähemmän =
-  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12
+  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12\n\n✓ Right: as
+ k once more on day 14  ✗ Wrong: ask again tomorrow\, in a different way
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -52,7 +54,8 @@ DTEND;TZID=Europe/Helsinki:20270119T191000
 SUMMARY:🍚 Dinner review: 2 questions (30 s each)
 DESCRIPTION:[Day 7] enemmän = more\nAsk: You have 5 apples and I have 8. W
  ho has enemmän?\nKey point: Says 'you do\, 3 more'\n\n[Day 7] vähemmän =
-  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12
+  less\nAsk: Which is vähemmän\, 12 or 21?\nKey point: 12\n\n✓ Right: as
+ k once more on day 14  ✗ Wrong: ask again tomorrow\, in a different way
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M

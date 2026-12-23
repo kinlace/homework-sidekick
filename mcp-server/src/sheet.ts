@@ -74,6 +74,19 @@ const KOE_TEXT: Record<Language, { cut: string; accept: string; bonus: string; r
   },
 };
 
+// Carry-over box on the child's page, both modes. Keep in step with make_worksheet.py.
+export const MAX_CARRY = 3;
+export const MAX_CARRY_CHARS = 80;
+const CARRY_CSS =
+  ".carry { break-inside: avoid; border: 1px solid #888; border-radius: 2mm; " +
+  "padding: 1.5mm 3mm; margin-top: 4mm; font-size: 10pt; }\n" +
+  ".carry ul { margin: 1mm 0 0; padding-left: 5mm; }\n";
+const CARRY_TITLE: Record<Language, string> = {
+  zh: "上次要注意的",
+  en: "Watch out from last time",
+  fi: "Muista viime kerrasta",
+};
+
 export interface Sheet {
   /** "harjoitus" (default): a practice sheet. "koe": a mock exam with points. */
   mode?: "harjoitus" | "koe";
@@ -85,6 +98,8 @@ export interface Sheet {
   subtitle?: string;
   date?: string;
   keywords?: Array<[string, string]> | string[][];
+  /** What to watch out for from last time: up to 3 strings of at most 80 characters, on the child's page. */
+  carry_over?: string[];
   problems: Problem[];
 }
 
@@ -143,6 +158,29 @@ function points(p: Problem, i: number): number {
   return v;
 }
 
+function carryOver(data: Sheet): string[] {
+  const items = data.carry_over ?? [];
+  if (!Array.isArray(items) || !items.every((c) => typeof c === "string")) {
+    throw new SheetError("carry_over must be a list of short strings");
+  }
+  if (items.length > MAX_CARRY) {
+    throw new SheetError(
+      `carry_over has ${items.length} items, at most ${MAX_CARRY} are allowed; keep the ones that matter most`,
+    );
+  }
+  items.forEach((c, idx) => {
+    if (!c.trim()) throw new SheetError(`carry_over item ${idx + 1} is empty`);
+    // Count code points, as Python's len() does, not UTF-16 units.
+    const n = [...c].length;
+    if (n > MAX_CARRY_CHARS) {
+      throw new SheetError(
+        `carry_over item ${idx + 1} is ${n} characters, at most ${MAX_CARRY_CHARS} are allowed; shorten it`,
+      );
+    }
+  });
+  return items;
+}
+
 export function makePracticeSheet(data: Sheet): string {
   const title = esc(data.title ?? "Harjoitus");
   const mode = data.mode || "harjoitus";
@@ -150,9 +188,11 @@ export function makePracticeSheet(data: Sheet): string {
     throw new SheetError(`mode must be "harjoitus" or "koe", not '${mode}'`);
   }
   const koe = mode === "koe";
+  const carry = carryOver(data);
+  const css = (koe ? CSS + KOE_CSS : CSS) + (carry.length ? CARRY_CSS : "");
   const out = [
     `<!doctype html><html><head><meta charset='utf-8'><title>${title}</title>`,
-    `<style>${koe ? CSS + KOE_CSS : CSS}</style></head><body>`,
+    `<style>${css}</style></head><body>`,
     `<h1>${title}</h1>`,
   ];
   out.push(
@@ -195,6 +235,10 @@ export function makePracticeSheet(data: Sheet): string {
     if (lines || (p.answer && !koe)) out.push("<div class='answer-line'>Vastaus: ______________________________</div>");
     out.push("</div>");
   });
+  if (carry.length) {
+    const items = carry.map((c) => `<li>${esc(c)}</li>`).join("");
+    out.push(`<div class='carry'><b>${CARRY_TITLE[data.language ?? "zh"]}</b><ul>${items}</ul></div>`);
+  }
   // Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
   const t = ANSWER_TEXT[data.language ?? "zh"];
   const k = KOE_TEXT[data.language ?? "zh"];

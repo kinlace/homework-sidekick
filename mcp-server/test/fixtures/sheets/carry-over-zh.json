@@ -1,0 +1,18 @@
+{
+  "language": "zh",
+  "title": "Harjoitus – jäljellä",
+  "date": "2026-12-10",
+  "carry_over": [
+    "Lue koko tehtävä ennen kuin lasket.",
+    "jäljellä = vähennyslasku",
+    "Kirjoita yksikkö: euroa, sivua <3 & \"ok\""
+  ],
+  "problems": [
+    {
+      "text": "Sinulla on 30 euroa. Ostat pelin 12 eurolla. Paljonko on jäljellä?",
+      "answer": "18 euroa",
+      "trap": "42",
+      "trap_note": "用了加法"
+    }
+  ]
+}

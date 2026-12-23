@@ -21,21 +21,24 @@ export type Language = "zh" | "en" | "fi";
 export const LANGUAGES = ["zh", "en", "fi"] as const;
 
 // The calendar's own words, one language each. Keep in step with make_review_ics.py.
-const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string }> = {
+const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string; next: string }> = {
   zh: {
     card: (off, c) => `[第${off}天] ${c.topic ?? ""}\n问：${c.ask ?? ""}\n关键点：${c.key ?? ""}`,
     title: (n) => `🍚 饭桌复习 ${n} 题（30 秒/题）`,
     alarm: "今晚随口问孩子几个问题",
+    next: "✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问",
   },
   en: {
     card: (off, c) => `[Day ${off}] ${c.topic ?? ""}\nAsk: ${c.ask ?? ""}\nKey point: ${c.key ?? ""}`,
     title: (n) => `🍚 Dinner review: ${n} question${n === 1 ? "" : "s"} (30 s each)`,
     alarm: "Ask your child a few quick questions tonight",
+    next: "✓ Right: ask once more on day 14  ✗ Wrong: ask again tomorrow, in a different way",
   },
   fi: {
     card: (off, c) => `[Päivä ${off}] ${c.topic ?? ""}\nKysy: ${c.ask ?? ""}\nTärkeintä: ${c.key ?? ""}`,
     title: (n) => `🍚 Ruokapöytäkertaus: ${n} ${n === 1 ? "kysymys" : "kysymystä"} (30 s / kysymys)`,
     alarm: "Kysy lapselta tänään muutama nopea kysymys",
+    next: "✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
   },
 };
 const MAX_PER_DAY = 3;
@@ -138,9 +141,8 @@ export function makeReviewCalendar(
     const items = perDay.get(day)!;
     const startDt = new Date(parseDate(day).getTime() + (hh * 60 + mm) * 60_000);
     const endDt = new Date(startDt.getTime() + 10 * 60_000);
-    const desc = items
-      .map(([off, c]) => t.card(off, c))
-      .join("\n\n");
+    // Every reminder ends with what to do next. Day 14 is only named here; it gets no event.
+    const desc = [...items.map(([off, c]) => t.card(off, c)), t.next].join("\n\n");
     lines.push(
       "BEGIN:VEVENT", `UID:${crypto.randomUUID()}@finland-homework-coach`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=Europe/Helsinki:${icsLocal(startDt)}`,

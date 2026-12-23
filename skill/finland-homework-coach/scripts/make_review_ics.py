@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Make an .ics calendar file with day-1/3/7 oral review reminders.
 
+Each reminder ends with what to do next, so the parent needs nothing else: right, ask once
+more on day 14 (no reminder is made for it); wrong, ask again tomorrow in a different way.
+
 Standard library only. Import the file into the phone's calendar (iPhone, Google, Outlook).
 
 Usage:
@@ -45,16 +48,19 @@ CAL_TEXT = {
         "card": lambda off, c: f"[第{off}天] {c.get('topic', '')}\n问：{c.get('ask', '')}\n关键点：{c.get('key', '')}",
         "title": lambda n: f"🍚 饭桌复习 {n} 题（30 秒/题）",
         "alarm": "今晚随口问孩子几个问题",
+        "next": "✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问",
     },
     "en": {
         "card": lambda off, c: f"[Day {off}] {c.get('topic', '')}\nAsk: {c.get('ask', '')}\nKey point: {c.get('key', '')}",
         "title": lambda n: f"🍚 Dinner review: {n} question{'' if n == 1 else 's'} (30 s each)",
         "alarm": "Ask your child a few quick questions tonight",
+        "next": "✓ Right: ask once more on day 14  ✗ Wrong: ask again tomorrow, in a different way",
     },
     "fi": {
         "card": lambda off, c: f"[Päivä {off}] {c.get('topic', '')}\nKysy: {c.get('ask', '')}\nTärkeintä: {c.get('key', '')}",
         "title": lambda n: f"🍚 Ruokapöytäkertaus: {n} {'kysymys' if n == 1 else 'kysymystä'} (30 s / kysymys)",
         "alarm": "Kysy lapselta tänään muutama nopea kysymys",
+        "next": "✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
     },
 }
 
@@ -97,7 +103,7 @@ def main():
         items = per_day[day]
         start_dt = dt.datetime(day.year, day.month, day.day, hh, mm)
         end_dt = start_dt + dt.timedelta(minutes=10)
-        desc = "\n\n".join(t["card"](off, c) for off, c in items)
+        desc = "\n\n".join([*(t["card"](off, c) for off, c in items), t["next"]])
         lines += ["BEGIN:VEVENT", f"UID:{uuid.uuid4()}@finland-homework-coach", f"DTSTAMP:{now}",
                   f"DTSTART;TZID=Europe/Helsinki:{start_dt:%Y%m%dT%H%M%S}",
                   f"DTEND;TZID=Europe/Helsinki:{end_dt:%Y%m%dT%H%M%S}",
