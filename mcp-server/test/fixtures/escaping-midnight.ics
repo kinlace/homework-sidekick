@@ -28,7 +28,7 @@ DESCRIPTION:[第1天] tekstitehtävä\; pilkku\, kenoviiva \\ ja rivinvaiht
  o\n问：第一行\n第二行：a\, b\; c \\ d\n关键点：关键点很长
  很长很长很长很长很长很长很长很长很长很长很长很长很
  长很长很长很长很长很长很长很长很长很长很长\n\n✓ 答
- 对：第 14 天再问一次  ✗ 答错：明天换一种问法再问
+ 对：保留下一次提醒  ✗ 答错：明天换一种问法再问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -43,7 +43,7 @@ DESCRIPTION:[第3天] tekstitehtävä\; pilkku\, kenoviiva \\ ja rivinvaiht
  o\n问：第一行\n第二行：a\, b\; c \\ d\n关键点：关键点很长
  很长很长很长很长很长很长很长很长很长很长很长很长很
  长很长很长很长很长很长很长很长很长很长很长\n\n✓ 答
- 对：第 14 天再问一次  ✗ 答错：明天换一种问法再问
+ 对：保留下一次提醒  ✗ 答错：明天换一种问法再问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M
@@ -58,7 +58,8 @@ DESCRIPTION:[第7天] tekstitehtävä\; pilkku\, kenoviiva \\ ja rivinvaiht
  o\n问：第一行\n第二行：a\, b\; c \\ d\n关键点：关键点很长
  很长很长很长很长很长很长很长很长很长很长很长很长很
  长很长很长很长很长很长很长很长很长很长很长\n\n✓ 答
- 对：第 14 天再问一次  ✗ 答错：明天换一种问法再问
+ 对：第 14 天左右再问一次  ✗ 答错：明天换一种问法再
+ 问
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:PT0M

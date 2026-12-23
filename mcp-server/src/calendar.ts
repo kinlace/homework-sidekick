@@ -21,27 +21,45 @@ export type Language = "zh" | "en" | "fi";
 export const LANGUAGES = ["zh", "en", "fi"] as const;
 
 // The calendar's own words, one language each. Keep in step with make_review_ics.py.
-const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string; next: string }> = {
+const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string; next: string; last: string; early_tag: string; last_tag: string }> = {
   zh: {
     card: (off, c) => `[第${off}天] ${c.topic ?? ""}\n问：${c.ask ?? ""}\n关键点：${c.key ?? ""}`,
     title: (n) => `🍚 饭桌复习 ${n} 题（30 秒/题）`,
     alarm: "今晚随口问孩子几个问题",
-    next: "✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问",
+    next: "✓ 答对：保留下一次提醒  ✗ 答错：明天换一种问法再问",
+    last: "✓ 答对：第 14 天左右再问一次  ✗ 答错：明天换一种问法再问",
+    early_tag: "[第1/3天] ",
+    last_tag: "[第7天] ",
   },
   en: {
     card: (off, c) => `[Day ${off}] ${c.topic ?? ""}\nAsk: ${c.ask ?? ""}\nKey point: ${c.key ?? ""}`,
     title: (n) => `🍚 Dinner review: ${n} question${n === 1 ? "" : "s"} (30 s each)`,
     alarm: "Ask your child a few quick questions tonight",
-    next: "✓ Right: ask once more on day 14  ✗ Wrong: ask again tomorrow, in a different way",
+    next: "✓ Right: keep the next reminder  ✗ Wrong: ask again tomorrow, in a different way",
+    last: "✓ Right: ask once more around day 14  ✗ Wrong: ask again tomorrow, in a different way",
+    early_tag: "[Day 1/3] ",
+    last_tag: "[Day 7] ",
   },
   fi: {
     card: (off, c) => `[Päivä ${off}] ${c.topic ?? ""}\nKysy: ${c.ask ?? ""}\nTärkeintä: ${c.key ?? ""}`,
     title: (n) => `🍚 Ruokapöytäkertaus: ${n} ${n === 1 ? "kysymys" : "kysymystä"} (30 s / kysymys)`,
     alarm: "Kysy lapselta tänään muutama nopea kysymys",
-    next: "✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+    next: "✓ Oikein: pidä seuraava muistutus  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+    last: "✓ Oikein: kysy vielä kerran noin päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+    early_tag: "[Päivä 1/3] ",
+    last_tag: "[Päivä 7] ",
   },
 };
 const MAX_PER_DAY = 3;
+const LAST = OFFSETS[OFFSETS.length - 1];
+
+/** What to do next: day-1/3 cards keep their next reminder, day-7 cards get one more ask. */
+function nextLines(t: (typeof CAL_TEXT)[Language], offs: number[]): string[] {
+  const early = offs.some((o) => o < LAST);
+  const last = offs.includes(LAST);
+  if (early && last) return [t.early_tag + t.next, t.last_tag + t.last];
+  return [last ? t.last : t.next];
+}
 
 /** RFC 5545 line folding at 75 octets, never splitting a UTF-8 character. */
 export function fold(line: string): string {
@@ -142,7 +160,7 @@ export function makeReviewCalendar(
     const startDt = new Date(parseDate(day).getTime() + (hh * 60 + mm) * 60_000);
     const endDt = new Date(startDt.getTime() + 10 * 60_000);
     // Every reminder ends with what to do next. Day 14 is only named here; it gets no event.
-    const desc = [...items.map(([off, c]) => t.card(off, c)), t.next].join("\n\n");
+    const desc = [...items.map(([off, c]) => t.card(off, c)), nextLines(t, items.map(([off]) => off)).join("\n")].join("\n\n");
     lines.push(
       "BEGIN:VEVENT", `UID:${crypto.randomUUID()}@finland-homework-coach`, `DTSTAMP:${stamp}`,
       `DTSTART;TZID=Europe/Helsinki:${icsLocal(startDt)}`,

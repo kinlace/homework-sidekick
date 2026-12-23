@@ -47,8 +47,8 @@ Tool reference for directory reviewers: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 Tools:
 
-- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, `carry_over` (up to 3 short reminders from last time, 80 characters each, printed in a box on the child's page), and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`; with `mode: "koe"` also `instructions`, and `points`, `accept` and `bonus` per problem for a mock exam) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix, and a `carry_over` with more than 3 items or a longer one. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
-- `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, each ending with what to do next (right: ask once more on day 14; wrong: ask again tomorrow in a different way), and returns a link plus a line like "3 reminder days for 2 cards".
+- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, `school_language` (`fi` or `sv`, the words printed on the child's page), `carry_over` (up to 3 short reminders for the child from last time, in the school's language, 80 characters each, never an answer or an error code, printed in a box on the child's page titled "Muista viime kerrasta" or "Kom ihåg från förra gången"), and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`; with `mode: "koe"` also `instructions`, and `points`, `accept` and `bonus` per problem for a mock exam) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix, and a `carry_over` with more than 3 items, a longer one, Chinese characters or an error code. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
+- `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, each ending with what to do next (day 1 and 3, right: keep the next reminder; day 7, right: ask once more around day 14; wrong: ask again tomorrow in a different way), and returns a link plus a line like "3 reminder days for 2 cards".
 
 Both files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
 
@@ -103,6 +103,10 @@ Deployed at `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`, on the 
 7. Check it: `npx @modelcontextprotocol/inspector` and connect to `https://homework-sidekick-mcp.<account-subdomain>.workers.dev/mcp` (Streamable HTTP), call `make_practice_sheet` and `make_review_calendar`, open the links on a phone. Then `npm run usage` should show a count for each tool.
 
 KV's free tier needs no payment method. A custom domain (for example `mcp.parentrecap.com`) needs the domain's DNS on Cloudflare, so the server starts on workers.dev.
+
+### Release order
+
+Deploy the server with `carry_over` and `school_language` (`npm run deploy`) before, or together with, any plugin zip that carries the new SKILL.md. The new SKILL.md passes these fields. An older server drops fields it does not know without an error, so with a plugin released first the sheets would come out without the reminder box, or with the Finnish page for a Swedish school, and nobody would notice.
 
 ## Acknowledgements
 

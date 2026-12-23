@@ -56,8 +56,24 @@ describe("make_review_calendar over MCP", () => {
     expect(ev[0].description).toContain("[第1天] topic 1");
     expect(ev[1].description).toContain("[第3天] topic 2");
     expect(ev[2].description).toContain("[第7天] topic 1");
-    // Every reminder ends with what to do next; day 14 is named there but gets no event of its own.
-    for (const e of ev) expect(e.description.endsWith("\\n\\n✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问")).toBe(true);
+    // Every reminder ends with what to do next; day 14 is named only on day 7 and gets no event of its own.
+    const keep = "\\n\\n✓ 答对：保留下一次提醒  ✗ 答错：明天换一种问法再问";
+    const last = "\\n\\n✓ 答对：第 14 天左右再问一次  ✗ 答错：明天换一种问法再问";
+    expect(ev.map((e) => e.description.endsWith(keep))).toEqual([true, true, false]);
+    expect(ev[2].description.endsWith(last)).toBe(true);
+  });
+
+  it("gives an evening with day-3 and day-7 cards both next-step lines, labelled", async () => {
+    const result = await makeCalendar({ cards: cards(10), start: "2026-12-02", language: "en" });
+    const ev = events((await fetchCalendar(result.structuredContent!.url)).ics);
+    const mixed = ev.filter((e) => e.description.includes("[Day 3]") && e.description.includes("[Day 7]"));
+    expect(mixed.length).toBeGreaterThan(0);
+    for (const e of mixed) {
+      expect(e.description.endsWith(
+        "\\n\\n[Day 1/3] ✓ Right: keep the next reminder  ✗ Wrong: ask again tomorrow\\, in a different way" +
+          "\\n[Day 7] ✓ Right: ask once more around day 14  ✗ Wrong: ask again tomorrow\\, in a different way",
+      )).toBe(true);
+    }
   });
 
   it("puts at most three cards on an evening and spills the rest to the next day", async () => {

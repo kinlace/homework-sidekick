@@ -1,0 +1,13 @@
+{
+  "language": "zh",
+  "carry_over": [
+    "Lue koko tehtävä.",
+    "先读完整道题"
+  ],
+  "problems": [
+    {
+      "text": "Laske 2 + 2.",
+      "answer": "4"
+    }
+  ]
+}

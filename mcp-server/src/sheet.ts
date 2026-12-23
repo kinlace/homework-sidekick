@@ -81,10 +81,16 @@ const CARRY_CSS =
   ".carry { break-inside: avoid; border: 1px solid #888; border-radius: 2mm; " +
   "padding: 1.5mm 3mm; margin-top: 4mm; font-size: 10pt; }\n" +
   ".carry ul { margin: 1mm 0 0; padding-left: 5mm; }\n";
-const CARRY_TITLE: Record<Language, string> = {
-  zh: "上次要注意的",
-  en: "Watch out from last time",
-  fi: "Muista viime kerrasta",
+// Han characters and CJK punctuation, and the error codes R1–R6 / V1–V5: neither belongs on the child's page.
+const CARRY_CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+const CARRY_CODE = /(?<![A-Za-z0-9])(?:R[1-6]|V[1-5])(?![A-Za-z0-9])/;
+
+export type SchoolLanguage = "fi" | "sv";
+export const SCHOOL_LANGUAGES = ["fi", "sv"] as const;
+// The words printed on the child's page, in the school's language. Keep in step with make_worksheet.py.
+const SCHOOL_TEXT: Record<SchoolLanguage, { title: string; name: string; date: string; answer: string; max: string; score: string; carry: string }> = {
+  fi: { title: "Harjoitus", name: "Nimi", date: "Päivä", answer: "Vastaus", max: "Maksimipisteet", score: "Pisteesi", carry: "Muista viime kerrasta" },
+  sv: { title: "Övning", name: "Namn", date: "Datum", answer: "Svar", max: "Maxpoäng", score: "Dina poäng", carry: "Kom ihåg från förra gången" },
 };
 
 export interface Sheet {
@@ -94,11 +100,13 @@ export interface Sheet {
   instructions?: string;
   /** The parent's language, for the answer page. Default zh. */
   language?: Language;
+  /** The school's language, for the words printed on the child's page. Default fi. */
+  school_language?: SchoolLanguage;
   title?: string;
   subtitle?: string;
   date?: string;
   keywords?: Array<[string, string]> | string[][];
-  /** What to watch out for from last time: up to 3 strings of at most 80 characters, on the child's page. */
+  /** Reminders for the child from last time, in the school's language: up to 3 strings of at most 80 characters, on the child's page. */
   carry_over?: string[];
   problems: Problem[];
 }
@@ -177,17 +185,33 @@ function carryOver(data: Sheet): string[] {
         `carry_over item ${idx + 1} is ${n} characters, at most ${MAX_CARRY_CHARS} are allowed; shorten it`,
       );
     }
+    if (CARRY_CJK.test(c)) {
+      throw new SheetError(
+        `carry_over item ${idx + 1} has Chinese characters; write the reminder for the child in the school's language`,
+      );
+    }
+    if (CARRY_CODE.test(c)) {
+      throw new SheetError(
+        `carry_over item ${idx + 1} has an error code; keep codes in the chat with the parent ` +
+          'and write a reminder for the child, e.g. "Tarkista yksikkö"',
+      );
+    }
   });
   return items;
 }
 
 export function makePracticeSheet(data: Sheet): string {
-  const title = esc(data.title ?? "Harjoitus");
   const mode = data.mode || "harjoitus";
   if (mode !== "harjoitus" && mode !== "koe") {
     throw new SheetError(`mode must be "harjoitus" or "koe", not '${mode}'`);
   }
   const koe = mode === "koe";
+  const school = data.school_language || "fi";
+  if (school !== "fi" && school !== "sv") {
+    throw new SheetError(`school_language must be "fi" or "sv", not '${school}'`);
+  }
+  const s = SCHOOL_TEXT[school];
+  const title = esc(data.title ?? s.title);
   const carry = carryOver(data);
   const css = (koe ? CSS + KOE_CSS : CSS) + (carry.length ? CARRY_CSS : "");
   const out = [
@@ -196,8 +220,8 @@ export function makePracticeSheet(data: Sheet): string {
     `<h1>${title}</h1>`,
   ];
   out.push(
-    "<div class='meta'><span>Nimi: ____________________</span>" +
-      `<span>Päivä: ${esc(data.date ?? "__________")}</span></div>`,
+    `<div class='meta'><span>${s.name}: ____________________</span>` +
+      `<span>${s.date}: ${esc(data.date ?? "__________")}</span></div>`,
   );
   const kws = koe ? [] : (data.keywords ?? []);
   if (kws.length) {
@@ -220,7 +244,7 @@ export function makePracticeSheet(data: Sheet): string {
     const top = pts.reduce((sum, v, idx) => (problems[idx].bonus ? sum : sum + v), 0);
     if (!top) throw new SheetError("a koe needs at least one problem that is not a bonus problem");
     const ins = data.instructions ? `${esc(data.instructions)} · ` : "";
-    out.push(`<div class='kw'>${ins}Maksimipisteet: ${top} p. · Pisteesi: ______ / ${top}</div>`);
+    out.push(`<div class='kw'>${ins}${s.max}: ${top} p. · ${s.score}: ______ / ${top}</div>`);
   }
   problems.forEach((p, idx) => {
     if (koe) {
@@ -232,12 +256,12 @@ export function makePracticeSheet(data: Sheet): string {
     }
     const lines = workLines(p, koe);
     out.push("<div class='line'></div>".repeat(Math.max(lines, 0)));
-    if (lines || (p.answer && !koe)) out.push("<div class='answer-line'>Vastaus: ______________________________</div>");
+    if (lines || (p.answer && !koe)) out.push(`<div class='answer-line'>${s.answer}: ______________________________</div>`);
     out.push("</div>");
   });
   if (carry.length) {
     const items = carry.map((c) => `<li>${esc(c)}</li>`).join("");
-    out.push(`<div class='carry'><b>${CARRY_TITLE[data.language ?? "zh"]}</b><ul>${items}</ul></div>`);
+    out.push(`<div class='carry'><b>${s.carry}</b><ul>${items}</ul></div>`);
   }
   // Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
   const t = ANSWER_TEXT[data.language ?? "zh"];

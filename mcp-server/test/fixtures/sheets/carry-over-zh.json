@@ -4,8 +4,8 @@
   "date": "2026-12-10",
   "carry_over": [
     "Lue koko tehtävä ennen kuin lasket.",
-    "jäljellä = vähennyslasku",
-    "Kirjoita yksikkö: euroa, sivua <3 & \"ok\""
+    "Mieti ensin, mitä tehtävässä kysytään.",
+    "Kirjoita vastaukseen yksikkö <3 & \"ok\""
   ],
   "problems": [
     {

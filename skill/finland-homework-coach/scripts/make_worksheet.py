@@ -10,6 +10,7 @@ Usage:
 sheet.json:
 {
   "language": "zh",                              # optional, the parent's language for the answer page: zh, en or fi
+  "school_language": "fi",                       # optional, the words printed on the child's page: fi (default) or sv
   "title": "Harjoitus – murtoluvut",          # shown to the child (school language)
   "subtitle": "给家长：第 2 题考的是 jäljellä",  # optional, printed on the answer page only
   "date": "2026-12-02",                          # optional
@@ -41,9 +42,15 @@ In koe mode each problem shows its points (a whole number, default 1), the heade
 maximum (bonus problems not counted) and a blank for the score, work_lines defaults to 2, and
 keywords and levels are left out, because a real test has neither.
 
-"carry_over" (both modes) is what to watch out for from last time: up to 3 short strings, each
-80 characters or fewer, printed in a small box at the end of the child's page, titled in the
-parent's language. The script refuses more than 3 or a longer string.
+"carry_over" (both modes) is a short reminder for the child from last time, written in the
+school's language, e.g. "Lue koko tehtävä ennen kuin lasket" or "Tarkista yksikkö". It must not
+give an answer away. Up to 3 strings, each 80 characters or fewer, printed in a small box at the
+end of the child's page. The script refuses more than 3, a longer string, Chinese characters
+and error codes such as R1 or V2 (those stay in the chat with the parent).
+
+"school_language" sets every word the script itself prints on the child's page (Nimi/Namn,
+Päivä/Datum, Vastaus/Svar, the koe score line and the carry_over box title "Muista viime
+kerrasta" / "Kom ihåg från förra gången"). The answer page follows "language".
 
 "trap" is the answer the child's old mistake would give. It must differ from "answer";
 the script refuses to build a sheet where they are equal, because such a problem cannot
@@ -52,6 +59,7 @@ show whether the mistake is fixed.
 import argparse
 import html
 import json
+import re
 import sys
 
 CSS = """
@@ -111,23 +119,33 @@ def carry_over(data):
         if len(c) > MAX_CARRY_CHARS:
             sys.exit(f"carry_over item {i} is {len(c)} characters, at most {MAX_CARRY_CHARS} "
                      "are allowed; shorten it")
+        if CARRY_CJK.search(c):
+            sys.exit(f"carry_over item {i} has Chinese characters; write the reminder for the child "
+                     "in the school's language")
+        if CARRY_CODE.search(c):
+            sys.exit(f"carry_over item {i} has an error code; keep codes in the chat with the parent "
+                     "and write a reminder for the child, e.g. \"Tarkista yksikkö\"")
     return items
 
 
 def build(data):
-    title = esc(data.get("title", "Harjoitus"))
     mode = data.get("mode") or "harjoitus"
     if mode not in ("harjoitus", "koe"):
         sys.exit(f"mode must be \"harjoitus\" or \"koe\", not {mode!r}")
     koe = mode == "koe"
+    school = data.get("school_language") or "fi"
+    if school not in SCHOOL_TEXT:
+        sys.exit(f"school_language must be \"fi\" or \"sv\", not {school!r}")
+    s = SCHOOL_TEXT[school]
     carry = carry_over(data)
+    title = esc(data.get("title", s["title"]))
     css = CSS + KOE_CSS if koe else CSS
     if carry:
         css += CARRY_CSS
     out = [f"<!doctype html><html><head><meta charset='utf-8'><title>{title}</title>",
            f"<style>{css}</style></head><body>", f"<h1>{title}</h1>"]
-    out.append("<div class='meta'><span>Nimi: ____________________</span>"
-               f"<span>Päivä: {esc(data.get('date', '__________'))}</span></div>")
+    out.append(f"<div class='meta'><span>{s['name']}: ____________________</span>"
+               f"<span>{s['date']}: {esc(data.get('date', '__________'))}</span></div>")
     kws = [] if koe else (data.get("keywords") or [])
     if kws:
         items = " · ".join(f"<b>{esc(fi)}</b> – {esc(tr)}" for fi, tr in kws)
@@ -145,7 +163,7 @@ def build(data):
         if not top:
             sys.exit("a koe needs at least one problem that is not a bonus problem")
         ins = f"{esc(data['instructions'])} · " if data.get("instructions") else ""
-        out.append(f"<div class='kw'>{ins}Maksimipisteet: {top} p. · Pisteesi: ______ / {top}</div>")
+        out.append(f"<div class='kw'>{ins}{s['max']}: {top} p. · {s['score']}: ______ / {top}</div>")
     for i, p in enumerate(problems, 1):
         if koe:
             num = "+" if p.get("bonus") else f"{i}."
@@ -157,11 +175,11 @@ def build(data):
         lines = int(p.get("work_lines", 2 if koe else 4))
         out.append("<div class='line'></div>" * lines)
         if lines or (p.get("answer") and not koe):
-            out.append("<div class='answer-line'>Vastaus: ______________________________</div>")
+            out.append(f"<div class='answer-line'>{s['answer']}: ______________________________</div>")
         out.append("</div>")
     if carry:
         items = "".join(f"<li>{esc(c)}</li>" for c in carry)
-        out.append(f"<div class='carry'><b>{CARRY_TITLE[data.get('language') or 'zh']}</b><ul>{items}</ul></div>")
+        out.append(f"<div class='carry'><b>{s['carry']}</b><ul>{items}</ul></div>")
     # Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
     t = ANSWER_TEXT[data.get("language") or "zh"]
     k = KOE_TEXT[data.get("language") or "zh"] if koe else None
@@ -224,7 +242,18 @@ MAX_CARRY_CHARS = 80
 CARRY_CSS = (".carry { break-inside: avoid; border: 1px solid #888; border-radius: 2mm; "
              "padding: 1.5mm 3mm; margin-top: 4mm; font-size: 10pt; }\n"
              ".carry ul { margin: 1mm 0 0; padding-left: 5mm; }\n")
-CARRY_TITLE = {"zh": "上次要注意的", "en": "Watch out from last time", "fi": "Muista viime kerrasta"}
+# Han characters and CJK punctuation, and the error codes R1–R6 / V1–V5: neither belongs on the child's page.
+CARRY_CJK = re.compile("[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]")
+CARRY_CODE = re.compile("(?<![A-Za-z0-9])(?:R[1-6]|V[1-5])(?![A-Za-z0-9])")
+
+# The words the script prints on the child's page, in the school's language. Keep in step with
+# mcp-server/src/sheet.ts.
+SCHOOL_TEXT = {
+    "fi": {"title": "Harjoitus", "name": "Nimi", "date": "Päivä", "answer": "Vastaus",
+           "max": "Maksimipisteet", "score": "Pisteesi", "carry": "Muista viime kerrasta"},
+    "sv": {"title": "Övning", "name": "Namn", "date": "Datum", "answer": "Svar",
+           "max": "Maxpoäng", "score": "Dina poäng", "carry": "Kom ihåg från förra gången"},
+}
 
 
 def main():

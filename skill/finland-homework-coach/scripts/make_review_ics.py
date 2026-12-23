@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Make an .ics calendar file with day-1/3/7 oral review reminders.
 
-Each reminder ends with what to do next, so the parent needs nothing else: right, ask once
-more on day 14 (no reminder is made for it); wrong, ask again tomorrow in a different way.
+Each reminder ends with what to do next, so the parent needs nothing else. For a day-1 or day-3
+card: right, keep the next reminder; wrong, ask again tomorrow in a different way. For a day-7
+card: right, ask once more around day 14 (no reminder is made for it); wrong, the same. An
+evening that holds both kinds (cards moved over from a full evening) gets both lines, each
+labelled with its days.
 
 Standard library only. Import the file into the phone's calendar (iPhone, Google, Outlook).
 
@@ -48,21 +51,36 @@ CAL_TEXT = {
         "card": lambda off, c: f"[第{off}天] {c.get('topic', '')}\n问：{c.get('ask', '')}\n关键点：{c.get('key', '')}",
         "title": lambda n: f"🍚 饭桌复习 {n} 题（30 秒/题）",
         "alarm": "今晚随口问孩子几个问题",
-        "next": "✓ 答对：第 14 天再问一次  ✗ 答错：明天换一种问法再问",
+        "next": "✓ 答对：保留下一次提醒  ✗ 答错：明天换一种问法再问",
+        "last": "✓ 答对：第 14 天左右再问一次  ✗ 答错：明天换一种问法再问",
+        "early_tag": "[第1/3天] ", "last_tag": "[第7天] ",
     },
     "en": {
         "card": lambda off, c: f"[Day {off}] {c.get('topic', '')}\nAsk: {c.get('ask', '')}\nKey point: {c.get('key', '')}",
         "title": lambda n: f"🍚 Dinner review: {n} question{'' if n == 1 else 's'} (30 s each)",
         "alarm": "Ask your child a few quick questions tonight",
-        "next": "✓ Right: ask once more on day 14  ✗ Wrong: ask again tomorrow, in a different way",
+        "next": "✓ Right: keep the next reminder  ✗ Wrong: ask again tomorrow, in a different way",
+        "last": "✓ Right: ask once more around day 14  ✗ Wrong: ask again tomorrow, in a different way",
+        "early_tag": "[Day 1/3] ", "last_tag": "[Day 7] ",
     },
     "fi": {
         "card": lambda off, c: f"[Päivä {off}] {c.get('topic', '')}\nKysy: {c.get('ask', '')}\nTärkeintä: {c.get('key', '')}",
         "title": lambda n: f"🍚 Ruokapöytäkertaus: {n} {'kysymys' if n == 1 else 'kysymystä'} (30 s / kysymys)",
         "alarm": "Kysy lapselta tänään muutama nopea kysymys",
-        "next": "✓ Oikein: kysy vielä kerran päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+        "next": "✓ Oikein: pidä seuraava muistutus  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+        "last": "✓ Oikein: kysy vielä kerran noin päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+        "early_tag": "[Päivä 1/3] ", "last_tag": "[Päivä 7] ",
     },
 }
+
+
+def next_lines(t, offs):
+    """What to do next: day-1/3 cards keep their next reminder, day-7 cards get one more ask."""
+    early = any(o < OFFSETS[-1] for o in offs)
+    last = OFFSETS[-1] in offs
+    if early and last:
+        return [t["early_tag"] + t["next"], t["last_tag"] + t["last"]]
+    return [t["last"] if last else t["next"]]
 
 
 def main():
@@ -103,7 +121,8 @@ def main():
         items = per_day[day]
         start_dt = dt.datetime(day.year, day.month, day.day, hh, mm)
         end_dt = start_dt + dt.timedelta(minutes=10)
-        desc = "\n\n".join([*(t["card"](off, c) for off, c in items), t["next"]])
+        desc = "\n\n".join([*(t["card"](off, c) for off, c in items),
+                              "\n".join(next_lines(t, [off for off, _ in items]))])
         lines += ["BEGIN:VEVENT", f"UID:{uuid.uuid4()}@finland-homework-coach", f"DTSTAMP:{now}",
                   f"DTSTART;TZID=Europe/Helsinki:{start_dt:%Y%m%dT%H%M%S}",
                   f"DTEND;TZID=Europe/Helsinki:{end_dt:%Y%m%dT%H%M%S}",

@@ -4,7 +4,7 @@ import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validatio
 import { z } from "zod";
 import { helsinkiToday, LANGUAGES, makeReviewCalendar, summary } from "./calendar";
 import { allowed, jsonRpcError, rateLimited, readCappedBody, tooLarge } from "./limits";
-import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SheetError, sheetSummary } from "./sheet";
+import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SCHOOL_LANGUAGES, SheetError, sheetSummary } from "./sheet";
 import { countCall } from "./usage";
 
 export interface Env {
@@ -39,12 +39,13 @@ When to call: after you have written the practice problems for the child (varian
 What it does: page 1 is the child's sheet: the title, a name and date line, the keywords with their translations, each problem with work lines and an answer line, and the carry_over box if given. The answers, your hints for the parent and the trap answers go only on the tear-off page, so the child cannot see them. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it and print on A4 (or save it as PDF).
 
 What to pass (the same JSON as the skill's sheet.json):
-- title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus".
+- title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus" ("Övning" for a Swedish school).
 - subtitle: optional note for the parent, printed on the answer page only.
 - date: optional, e.g. "2026-12-02". Left out, the sheet has a blank date line.
 - language: the parent's language for the answer page: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en".
+- school_language: optional, the school's language for the words the tool prints on the child's page (name, date and answer lines, score line, carry_over box title): "fi" (default) or "sv" for a Swedish-language school.
 - keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "left over"]].
-- carry_over: optional, up to 3 short reminders of what went wrong last time (each 80 characters or fewer), in the school's language, e.g. ["Lue koko tehtävä ennen kuin lasket"]. Printed in a small box at the end of the child's page, in both modes. More than 3, or a longer one, is refused.
+- carry_over: optional, up to 3 short reminders for the child from last time (each 80 characters or fewer), written for the child in the school's language, e.g. ["Lue koko tehtävä ennen kuin lasket", "Tarkista yksikkö"]. Turn last time's missed points into what to do, never into the answer: not "jäljellä = vähennyslasku". Printed in a small box at the end of the child's page, in both modes, titled "Muista viime kerrasta" (Swedish school: "Kom ihåg från förra gången"). Error codes (R1–R6, V1–V5) and the parent's language stay in the chat. More than 3, a longer one, Chinese characters or an error code is refused.
 - problems: 1 to 30. text = the problem in the school's language. level = optional label like "L1". parent_note = hint for the parent. answer = the correct answer. work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"). trap = the answer the child's old mistake would give, with trap_note saying which mistake.
 
 Mock exam (mode "koe"): when the parent sends the teacher's handout (moniste) or textbook pages before a test and wants a practice test the child does on paper. Write 8 to 12 questions only from that material, in the school's language with the handout's own words, mixing short answers, fill-ins, lists and one or two "Selitä omin sanoin" questions, no two with the same answer. Then pass:
@@ -63,7 +64,7 @@ The file works in any phone calendar, needs no account, and fires at a set Helsi
 
 When to call: after you have given the parent the review cards for topics the child got wrong or just learned, and the parent wants reminders. One call covers all of today's cards.
 
-What it does: each card is scheduled on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as a 10-minute event at the given Helsinki time, correct across daylight-saving changes. Each reminder ends with a line telling the parent what to do next: if the child answers right, ask once more on day 14 (no reminder is made for it); if wrong, ask again tomorrow in a different way. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it on their phone to add the reminders to their calendar.
+What it does: each card is scheduled on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as a 10-minute event at the given Helsinki time, correct across daylight-saving changes. Each reminder ends with a line telling the parent what to do next: on day 1 and day 3, right means keep the next reminder; on day 7, right means ask once more around day 14 (no reminder is made for it); wrong always means ask again tomorrow in a different way. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it on their phone to add the reminders to their calendar.
 
 What to pass:
 - cards: the same review cards you showed the parent. topic = the word or skill (e.g. "jäljellä = left over"), ask = the question the parent asks at dinner, key = what a good answer says. Write them in the parent's language, short.
@@ -166,6 +167,8 @@ function buildServer(env: Env, origin: string): McpServer {
       description: MAKE_PRACTICE_SHEET_DESCRIPTION,
       inputSchema: {
         language: languageSchema,
+        school_language: z.enum(SCHOOL_LANGUAGES).optional()
+          .describe('The school\'s language for the child\'s page: "fi" (default) or "sv".'),
         mode: z.enum(["harjoitus", "koe"]).optional()
           .describe('"harjoitus" (default): practice sheet. "koe": mock exam with points, from the teacher\'s handout.'),
         instructions: z.string().max(MAX_FIELD).optional().describe("Mock exam only: a line for the child above the questions."),
@@ -177,7 +180,7 @@ function buildServer(env: Env, origin: string): McpServer {
         // Loose on purpose: the sheet itself refuses more than MAX_CARRY items or longer ones,
         // with the same message as make_worksheet.py.
         carry_over: z.array(z.string().max(MAX_FIELD)).max(MAX_KEYWORDS).optional()
-          .describe(`What to watch out for from last time, school language: at most ${MAX_CARRY} short strings, ${MAX_CARRY_CHARS} characters each. Child's page.`),
+          .describe(`Reminders for the child from last time, in the school's language, never the answer, no error codes: at most ${MAX_CARRY} short strings, ${MAX_CARRY_CHARS} characters each. Child's page.`),
         problems: z.array(problemSchema).min(1, "Pass at least one problem.")
           .max(MAX_PROBLEMS, `Too many problems: at most ${MAX_PROBLEMS} per call. Make a second sheet for the rest.`).describe("Practice problems, 1 to 30."),
       },

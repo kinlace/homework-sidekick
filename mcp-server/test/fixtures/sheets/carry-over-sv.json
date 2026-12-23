@@ -1,0 +1,21 @@
+{
+  "mode": "koe",
+  "language": "zh",
+  "school_language": "sv",
+  "title": "Prov – vattnets kretslopp",
+  "carry_over": [
+    "Läs hela frågan innan du svarar."
+  ],
+  "problems": [
+    {
+      "text": "Vad betyder avdunstning?",
+      "points": 2,
+      "answer": "vatten blir vattenånga"
+    },
+    {
+      "text": "Extrauppgift: Vad är grundvatten?",
+      "bonus": true,
+      "answer": "vatten under marken"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ describe("make_practice_sheet over MCP", () => {
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/never put the child's name/i);
     expect(tool.description).toMatch(/trap must differ from its answer/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "problems"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "school_language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "problems"]);
     expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });
 
@@ -167,17 +167,18 @@ describe("make_practice_sheet in mock exam mode (koe)", () => {
 });
 
 describe("make_practice_sheet carry_over box", () => {
-  const carry = ["Lue koko tehtävä ennen kuin lasket.", "jäljellä = vähennyslasku"];
+  const carry = ["Lue koko tehtävä ennen kuin lasket.", "Tarkista yksikkö."];
   const box = (title: string) =>
     `<div class='carry'><b>${title}</b><ul><li>${carry[0]}</li><li>${carry[1]}</li></ul></div>`;
 
-  it("prints the box at the end of the child's page, titled in the parent's language, in both modes", async () => {
-    for (const [language, mode, title] of [
-      ["zh", "harjoitus", "上次要注意的"],
-      ["en", "koe", "Watch out from last time"],
-      ["fi", "koe", "Muista viime kerrasta"],
+  it("prints the box at the end of the child's page, titled in the school's language, in both modes", async () => {
+    for (const [language, school_language, mode, title] of [
+      ["zh", undefined, "harjoitus", "Muista viime kerrasta"],
+      ["en", "fi", "koe", "Muista viime kerrasta"],
+      ["zh", "sv", "koe", "Kom ihåg från förra gången"],
+      ["fi", "sv", "harjoitus", "Kom ihåg från förra gången"],
     ] as const) {
-      const result = await makeSheet({ language, mode, carry_over: carry, problems: [{ text: "Kysymys", answer: "x" }] });
+      const result = await makeSheet({ language, school_language, mode, carry_over: carry, problems: [{ text: "Kysymys", answer: "x" }] });
       expect(result.isError).toBeFalsy();
       const { child, tearOff } = sheetPages((await fetchSheet(result.structuredContent!.url)).html);
       expect(child.endsWith(box(title) + "\n")).toBe(true);
@@ -201,5 +202,27 @@ describe("make_practice_sheet carry_over box", () => {
     expect(tooLong.content[0].text).toBe("carry_over item 1 is 81 characters, at most 80 are allowed; shorten it");
     const empty = await makeSheet({ carry_over: ["  "], problems: [{ text: "x" }] });
     expect(empty.content[0].text).toBe("carry_over item 1 is empty");
+  });
+
+  it("refuses Chinese and error codes, which belong in the chat with the parent", async () => {
+    const zh = await makeSheet({ carry_over: ["先读完整道题"], problems: [{ text: "x" }] });
+    expect(zh.isError).toBe(true);
+    expect(zh.content[0].text).toBe("carry_over item 1 has Chinese characters; write the reminder for the child in the school's language");
+    const code = await makeSheet({ carry_over: ["ok", "jäljellä R1"], problems: [{ text: "x" }] });
+    expect(code.isError).toBe(true);
+    expect(code.content[0].text).toMatch(/^carry_over item 2 has an error code;/);
+    const fine = await makeSheet({ carry_over: ["Laske 3R-tehtävät ja V10 uudelleen."], problems: [{ text: "x" }] });
+    expect(fine.isError).toBeFalsy();
+  });
+
+  it("prints the child's page in Swedish for a Swedish school, the answer page in the parent's language", async () => {
+    const result = await makeSheet({ language: "zh", school_language: "sv", mode: "koe", problems: [{ text: "Fråga", answer: "x" }] });
+    const { child, tearOff } = sheetPages((await fetchSheet(result.structuredContent!.url)).html);
+    expect(child).toContain("<h1>Övning</h1>");
+    expect(child).toContain("Namn: ");
+    expect(child).toContain("Maxpoäng: 1 p. · Dina poäng: ______ / 1");
+    expect(child).toContain("Svar: ");
+    expect(child).not.toMatch(/Nimi|Päivä|Vastaus/);
+    expect(tearOff).toContain("答案钥匙");
   });
 });
