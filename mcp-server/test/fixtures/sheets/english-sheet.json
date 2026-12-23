@@ -20,7 +20,7 @@
       "answer": "25",
       "work_lines": 3,
       "trap": "35",
-      "trap_note": "Added instead of subtracting"
+      "trap_note": "Took the smaller digit from the larger in each column (7 − 2, 5 − 2) instead of borrowing"
     }
   ]
 }
