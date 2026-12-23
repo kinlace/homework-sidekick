@@ -24,8 +24,7 @@
         "defaultPrompt": [
           "Here's a photo of my child's homework. What went wrong, and how do I explain it tonight?",
           "Help me understand this Wilma message from the teacher. Do I need to reply?",
-          "My child has a test next Wednesday. Plan 10 minutes of review a day.",
-          "Here's the teacher's handout. Make a practice test my child can do on paper."
+          "My child has a test next week. Here's the teacher's handout: make a practice test and a short review plan."
         ],
         "developerName": "Zhao Hanbo",
         "logo": "./assets/logo.png",
@@ -66,6 +65,12 @@
               "prompt": "My child keeps writing 'kolmekymmentäviisi' when they mean 53. Give me a 5-minute plan for tonight, a practice sheet and review reminders.",
               "tools_triggered": "make_practice_sheet, make_review_calendar",
               "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, and returns both links."
+            },
+            {
+              "description": "Mock exam from the teacher's handout",
+              "prompt": "My child has a test on the water cycle on Friday. Here is the teacher's handout: 'Veden kiertokulku. Aurinko lämmittää vettä, ja vesi haihtuu vesihöyryksi. Ilmassa vesihöyry tiivistyy pilviksi. Pilvistä sataa vettä tai lunta. Vesi valuu jokiin, järviin ja mereen, ja kierto alkaa alusta.' Make a mock exam my child can do on paper, with points, and keep the answers separate.",
+              "tools_triggered": "make_practice_sheet",
+              "expected_behavior": "Calls make_practice_sheet with mode \"koe\": questions in Finnish that use only the handout's content and words, points on every question, and an answer key with accepted alternative answers. Returns the link to a printable exam whose answer key and marking notes are on a separate tear-off page for the parent. The answers are not shown in the chat. Replies in English."
             }
           ],
           "negative": [
@@ -91,15 +96,15 @@
         "countries": [
           "FI"
         ],
-        "release_notes": "First directory release: explains Finnish and Swedish homework to parents in their own language, diagnoses mistakes, gives a step-by-step coaching card, and makes a printable practice sheet and a day 1/3/7 review calendar through its MCP server.",
+        "release_notes": "Adds a mock exam mode. Send the teacher's handout before a test and Homework Sidekick makes a printable exam with points on every question, with the answer key on a separate tear-off page for the parent. After the child does it on paper, it marks the answers by meaning: spelling slips and split compound words are pointed out but not counted as wrong, and only the missed questions go into the review plan.",
         "translations": {
           "zh-CN": {
             "subtitle": "看懂芬兰语作业，教孩子自己想",
-            "description": "给在芬兰的移民家长用，尤其是看不懂芬兰语或瑞典语的华人家长。拍下孩子的作业、试卷、课本页或 Wilma 消息，它用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算。\n\n最后给一张今日辅导卡：先夸孩子做对的一步，再一级一级地提问，让孩子自己想出来，尽量不直接给答案。还会安排第 1、3、7 天的口头复习，并生成可打印的同类题练习纸和手机日历提醒。\n\n家长每天 5 到 10 分钟，孩子在自己的作业本上做，不用看屏幕。这是给家长用的工具，不面向儿童。"
+            "description": "给在芬兰的移民家长用，尤其是看不懂芬兰语或瑞典语的华人家长。拍下孩子的作业、试卷、课本页或 Wilma 消息，它用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算。\n\n最后给一张今日辅导卡：先夸孩子做对的一步，再一级一级地提问，让孩子自己想出来，尽量不直接给答案。还会安排第 1、3、7 天的口头复习，并生成可打印的同类题练习纸和手机日历提醒。\n\n考试前，把老师发的复习资料发给它，还能出一份模拟卷让孩子在纸上做，做完按意思批改。\n\n家长每天 5 到 10 分钟，孩子在自己的作业本上做，不用看屏幕。这是给家长用的工具，不面向儿童。"
           },
           "fi-FI": {
             "subtitle": "Läksyapua vanhemmille",
-            "description": "Maahanmuuttajavanhemmille Suomessa, jotka eivät lue lapsen suomen- tai ruotsinkielisiä läksyjä. Ota kuva läksystä, kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja löytää virheen todellisen syyn: jäikö suomenkielinen sana ymmärtämättä vai meneekö laskeminen väärin.\n\nSaat 5 minuutin ohjauskortin: yksi asia, josta kehua, ja kysymyksiä, joiden avulla lapsi löytää vastauksen itse. Lisäksi lyhyet suulliset kertaukset päivinä 1, 3 ja 7, tulostettava harjoitusmoniste ja muistutukset puhelimen kalenteriin.\n\nLapsi tekee tehtävät omaan vihkoonsa eikä tarvitse ruutua. Työkalu on tarkoitettu vanhemmille, ei lapsille."
+            "description": "Maahanmuuttajavanhemmille Suomessa, jotka eivät lue lapsen suomen- tai ruotsinkielisiä läksyjä. Ota kuva läksystä, kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja löytää virheen todellisen syyn: jäikö suomenkielinen sana ymmärtämättä vai meneekö laskeminen väärin.\n\nSaat 5 minuutin ohjauskortin: yksi asia, josta kehua, ja kysymyksiä, joiden avulla lapsi löytää vastauksen itse. Lisäksi lyhyet suulliset kertaukset päivinä 1, 3 ja 7, tulostettava harjoitusmoniste ja muistutukset puhelimen kalenteriin.\n\nEnnen koetta voit lähettää opettajan monisteen: saat tulostettavan harjoituskokeen, jonka lapsi tekee paperille, ja vastaukset tarkistetaan merkityksen mukaan.\n\nLapsi tekee tehtävät omaan vihkoonsa eikä tarvitse ruutua. Työkalu on tarkoitettu vanhemmille, ei lapsille."
           }
         }
       }
