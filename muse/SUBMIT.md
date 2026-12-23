@@ -12,7 +12,7 @@
 - **Short description**: Finnish homework help for parents in Finland: printable practice sheets and phone calendar review reminders.
 - **Description**:
 
-  > For immigrant parents in Finland who can't read their child's Finnish or Swedish homework. After Muse explains a homework photo and finds the real cause of a mistake, Homework Sidekick turns that into two things a parent can use offline: a printable A4 practice sheet with the answers on a separate tear-off page, and phone calendar reminders to review the topic on day 1, 3 and 7. The child works on paper and doesn't need a screen. This tool is for parents, not for children.
+  > For immigrant parents in Finland who can't read their child's Finnish or Swedish homework. After Muse explains a homework photo and finds the real cause of a mistake, Homework Sidekick turns that into two things a parent can use offline: a printable A4 practice sheet with the answers on a separate tear-off page, and phone calendar reminders to review the topic on day 1, 3 and 7. Before a test it can also make a mock exam: a link the parent forwards to the child, which opens a plain web page (no chat, no AI, no sign-in) where the child answers and checks the answers, or a printable version. Everyday homework stays on paper. This tool is for parents, not for children.
 
 - **Example prompts**:
   1. "My son got this Finnish math word problem wrong. Make a printable practice sheet with three similar problems."
@@ -31,13 +31,13 @@
 - **Authentication**: None. The tools read no account and store no personal data, so there is nothing to sign in to.
 - **Access requirements / test account**: None needed. Anyone can call the tools.
 - **Tools** (both are writes in Muse's terms, not sensitive):
-  - `make_practice_sheet`: takes practice problems the model has written (problem text in the school's language, answers, hints for the parent, and the wrong answer the child's earlier mistake would give) and returns a link to a printable A4 HTML sheet. The child's page has no answers; answers and hints are on a separate tear-off page. It refuses a sheet where a trap answer equals the correct answer.
+  - `make_practice_sheet`: takes practice problems the model has written (problem text in the school's language, answers, hints for the parent, and the wrong answer the child's earlier mistake would give) and returns a link to a printable A4 HTML sheet. The child's page has no answers; answers and hints are on a separate tear-off page. In mock exam mode it also returns a link to an answer page for the child, where the answers appear only after checking. It refuses a sheet where a trap answer equals the correct answer.
   - `make_review_calendar`: takes short review cards (topic, question, expected answer) and returns a link to an .ics file with 10-minute reminders on day 1, 3 and 7 at a Helsinki time the parent picks, at most three per evening, correct across daylight-saving changes.
   - Both only create a new file under a random key, readable only through the returned link, deleted after 24 hours. They read or change nothing else and contact no other service. The tool descriptions tell the model never to include the child's or anyone's name, school or class.
 
 ## Value beyond the browser（审核规则 1.2，英文填写）
 
-> Muse can browse, but there is no website that turns a diagnosed homework mistake into a print-ready sheet or calendar reminders. Homework Sidekick produces files with a fixed, tested layout: the child's page never shows answers, keywords are glossed in the parent's language, and the answer page shows the wrong answer the child's earlier mistake would give, so the parent can spot it. The calendar file works in any phone calendar without an account and schedules spaced reviews (day 1, 3, 7) at a set Helsinki time, correctly across daylight-saving changes. Both are outcomes a parent uses offline, at the kitchen table, without a screen for the child.
+> Muse can browse, but there is no website that turns a diagnosed homework mistake into a print-ready sheet or calendar reminders. Homework Sidekick produces files with a fixed, tested layout: the child's page never shows answers, keywords are glossed in the parent's language, and the answer page shows the wrong answer the child's earlier mistake would give, so the parent can spot it. The calendar file works in any phone calendar without an account and schedules spaced reviews (day 1, 3, 7) at a set Helsinki time, correctly across daylight-saving changes. Both are outcomes a parent uses offline, at the kitchen table. The mock exam page works without an account, and what the child types stays in that browser.
 
 ## 风险
 
