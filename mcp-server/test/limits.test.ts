@@ -1,8 +1,7 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
 import { helsinkiToday } from "../src/calendar";
-import { MAX_CARDS, MAX_PROBLEMS } from "../src/index";
-import { MAX_BODY_BYTES, RATE_LIMIT } from "../src/limits";
+import { MAX_BODY_BYTES, MAX_CARDS, MAX_PROBLEMS, RATE_LIMIT } from "../src/limits";
 import { usageKey } from "../src/usage";
 import sample from "./fixtures/sheets/sample-sheet.json";
 import { connect, fetchFrom, makeCalendar, makeSheet, ORIGIN, randomIp } from "./helpers";

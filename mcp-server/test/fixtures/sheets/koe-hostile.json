@@ -1,0 +1,10 @@
+{
+  "mode": "koe",
+  "language": "zh",
+  "title": "</script><script>alert(1)</script> \"x\" & 'y'",
+  "instructions": "<img src=x onerror=alert(2)>",
+  "problems": [
+    {"text": "\" onfocus=\"alert(3)\" <b>a</b> \\ 𝟚 😀\n\tuusi rivi", "answer": "</main><svg onload=alert(4)>", "accept": "<a href=javascript:alert(5)>x</a>", "parent_note": "提示 <iframe src=//x>", "work_lines": 0},
+    {"text": "Laske: 2 − 7", "answer": "-5", "work_lines": 1}
+  ]
+}

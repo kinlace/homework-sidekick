@@ -1,6 +1,6 @@
 # Homework Sidekick MCP server: tool documentation
 
-For directory reviewers and developers. Homework Sidekick helps parents in Finland coach their child through Finnish or Swedish schoolwork. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files a parent uses offline.
+For directory reviewers and developers. Homework Sidekick helps parents in Finland coach their child through Finnish or Swedish schoolwork. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files, and for a mock exam also a web page the parent forwards to the child.
 
 ## Setup
 
@@ -17,12 +17,12 @@ Both tools have the same classification:
 |---|---|
 | Muse classification | **Write, not sensitive** |
 | MCP annotations | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false` |
-| Side effect | Creates one new file under a new random key in our own storage (Cloudflare Workers KV). The file is reachable only through the returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
+| Side effect | Creates one new file (two for a mock exam: the printable exam and the packed answer-page data), each under a new random key in our own storage (Cloudflare Workers KV). A file is reachable only through its returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
 | Personal data | None. The tool descriptions tell the model never to put the child's or anyone's name, school or class in any field. |
 
 ### `make_practice_sheet`
 
-Makes a printable A4 practice sheet, or a mock exam (`mode: "koe"`) from the teacher's handout. The child's page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
+Makes a printable A4 practice sheet, or a mock exam (`mode: "koe"`) from the teacher's handout, chapter summary page or exam notice. The child's printed page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
 
 Input:
 
@@ -41,7 +41,9 @@ Input:
 
 Text fields are at most 500 characters.
 
-Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" (or "Mock exam with 10 questions, answer key on a tear-off page") and a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
+Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" (or "Mock exam with 10 questions, answer key on a tear-off page") and `url`, a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
+
+A mock exam also returns `answer_page_url`, the link the parent forwards to the child. It opens a plain web page in the school's language: the child answers, sees the model answers after checking, marks each question, and gets the missed questions with a link and a calendar reminder to repeat them in 3 days. The page has no chat, AI, sign-in, analytics or network calls, and what the child types and the points stay in that browser. The review link and the calendar reminder contain the exam, its answers and the numbers of the missed questions. The short link must be opened within 24 hours. The opened page keeps working, because the exam is in the URL fragment, which browsers don't send to a server. The answers are packed there, not protected. `answer_page_url` is left out when the exam is too long for a link (over 7,800 packed characters); the text result says so and `url` still works.
 
 ### `make_review_calendar`
 
@@ -65,7 +67,7 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 - A practice sheet with more than 3 `carry_over` items, an item over 80 characters, or an item with Chinese characters or an error code: `isError: true` with a message saying which rule was broken; nothing is stored.
 - Request body over 64 KiB: HTTP 413 with a message to split the content into a second call.
 - Each call either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
-- After 24 hours a link returns HTTP 404.
+- After 24 hours a link returns HTTP 404; for `answer_page_url` this is a short page in Finnish, Swedish and English asking for a new link. An answer page that was already opened keeps working.
 
 ## Rate limits
 
@@ -73,4 +75,4 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 
 ## Data
 
-The server stores only the generated file (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: VigorMinds Oy (business ID 3375193-5), Espoo, Finland. Contact: https://parentrecap.com/contact/.
+The server stores only the generated files (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: VigorMinds Oy (business ID 3375193-5), Espoo, Finland. Contact: https://parentrecap.com/contact/.

@@ -1,0 +1,120 @@
+// The self-check answer page of a mock exam ("koe").
+//
+// The page itself is one static file, shared with make_worksheet.py --page. The exam travels in
+// the URL fragment, which browsers never send to a server, so nothing is stored beyond the
+// 24-hour copy behind the short link, and an opened page, its review link and its calendar
+// reminder keep working after that copy is gone.
+//
+// Accepted risk: because the page shows whatever exam is in the fragment, anyone can craft a
+// /koe#d=... link that shows their own text under our domain. It cannot run script, load anything
+// or link anywhere: the page inserts exam text only as text, and the policy below blocks the rest.
+// Keep it that way: never turn exam text into links, images or markup.
+import template from "../../plugin/finland-homework-coach/skills/finland-homework-coach/assets/koe-page.html";
+import type { Sheet } from "./sheet";
+
+export const PAGE_HTML: string = template;
+
+/** What packExam returns. Checked before a stored value goes into a redirect. */
+export const PACKED_EXAM = /^z[A-Za-z0-9_-]+$/;
+
+/**
+ * The exam as the answer page reads it: compact JSON. Same as exam_payload() in make_worksheet.py;
+ * test/fixtures/pages holds the shared expected output. Call makePracticeSheet first: it refuses
+ * the sheets this function does not check.
+ */
+export function examPayload(data: Sheet): string {
+  return JSON.stringify({
+    s: data.school_language || "fi",
+    l: data.language || "zh",
+    t: data.title || undefined,
+    i: data.instructions || undefined,
+    k: data.carry_over?.length ? data.carry_over : undefined,
+    p: data.problems.map((p) => ({
+      q: p.text,
+      a: p.answer || undefined,
+      c: p.accept || undefined,
+      n: p.parent_note || undefined,
+      p: p.points ?? 1,
+      w: Math.trunc(p.work_lines ?? 2),
+      b: p.bonus ? 1 : undefined,
+    })),
+  });
+}
+
+/**
+ * "z" + base64url(raw deflate(JSON)). This makes the link short and keeps the answers from being
+ * read at a glance. It is not security: anyone can unpack it.
+ */
+export async function packExam(data: Sheet): Promise<string> {
+  const stream = new Blob([examPayload(data)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return "z" + btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+}
+
+// The finished string, not the promise: a Worker must not wait on another request's promise.
+let scriptHash: string | undefined;
+
+async function hashScript(): Promise<string> {
+  const script = /<script>([\s\S]*?)<\/script>/.exec(PAGE_HTML)![1];
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+  return btoa(String.fromCharCode(...new Uint8Array(digest)));
+}
+
+/**
+ * What a child sees when the short link has expired or is wrong: readable on a phone, in the
+ * school languages and English. Static, no script.
+ */
+const EXPIRED_HTML = `<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linkki on vanhentunut</title>
+<style>
+body { margin: 0; padding: 16px 14px; background: #f6f4ef; color: #1f2a30; font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 652px; margin: 0 auto; padding: 16px; background: #fff; border: 1px solid #dcd8cf; border-radius: 14px; }
+h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Linkki on vanhentunut</h1>
+<p>Se on voimassa 24 tuntia. Pyydä aikuiselta uusi linkki.</p>
+<p lang="sv">Länken har gått ut. Den gäller i 24 timmar. Be en vuxen om en ny länk.</p>
+<p lang="en">This link has expired. It works for 24 hours. Ask an adult for a new link.</p>
+</main>
+</body>
+</html>
+`;
+
+export const expiredPage = (): Response =>
+  new Response(EXPIRED_HTML, {
+    status: 404,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+      "Content-Security-Policy":
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+    },
+  });
+
+/** The headers of the other files, plus a policy that allows the page's own script and nothing else. */
+export async function pageHeaders(): Promise<Record<string, string>> {
+  const hash = (scriptHash ??= await hashScript());
+  return {
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "private, no-store",
+    "X-Robots-Tag": "noindex",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy":
+      `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'; img-src data:; ` +
+      "form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
+  };
+}

@@ -1,7 +1,7 @@
 ﻿辅导锦囊 · 不安装先试 / Homework Sidekick · try without installing
 
-这样用：把下面"复制开始"到"复制结束"之间的文字整段复制，粘贴到 ChatGPT、Claude 或别的聊天助手的新对话里，再附上老师的讲义（moniste）或作业照片，发送。
-不装插件时，它做不出可打印的 A4 卷子文件，也做不出手机日历提醒：模拟卷会直接写在聊天里，需要你抄到纸上（或者直接打印聊天页面）。
+这样用：把下面"复制开始"到"复制结束"之间的文字整段复制，粘贴到 ChatGPT、Claude 或别的聊天助手的新对话里，再附上 1–2 张老师的讲义（moniste）、本章小结页或作业照片，发送。
+装了插件会给你一个答题网页的链接，转发给孩子，孩子自己做、自己对答案。不装插件时做不出这个链接，也做不出可打印的 A4 卷子文件和手机日历提醒：模拟卷会直接写在聊天里，需要你抄到纸上（或者直接打印聊天页面），做完再按聊天里的答案批改。
 照片发出去之前，请遮住孩子的姓名、学校和同学的名字。
 English version further down.
 
@@ -11,7 +11,7 @@ English version further down.
 如果我发的是考试前的讲义（moniste）、课本页或 Wilma 上写的考试范围，就出一份模拟卷：
 1. 只按我给的材料出题，不凭常识出题。只拍到一部分时，说明这份卷只覆盖拍到的部分。
 2. 8–12 题，孩子 10–15 分钟做完。题干用学校的语言，尽量用讲义里的原词。混合简答、填空、连线、列举，再放 1–2 道"用自己的话解释"（Selitä omin sanoin）。每题标分，卷首写满分。两道题不要考同一个点。
-3. 卷面上不放翻译、不放答案，排成我能直接抄到纸上的样子。你没有生成文件的工具，不要说你生成了文件或链接。
+3. 卷面上不放翻译、不放答案，排成我能直接抄到纸上的样子。你没有生成文件或网页的工具，不要说你生成了文件或链接。
 4. 答案钥匙（标准答案、也算对的说法、怎么给分）单独放在下一条消息里，开头提醒我先别给孩子看。数学题的答案请先仔细验算。
 5. 孩子做完后，我会拍卷子发给你，或者把孩子的答案打出来。你按意思判分：意思对就给分，拼写问题单独列出不扣分（语言课或老师说过拼写算分的除外）；列举题按答对的项数给分。给总分和百分比，不换算成 4–10 分。
 6. 只把扣分的题列成表（第几题｜孩子写的 → 应该是｜错因），再给一张复习卡：每题一句我晚饭时能用中文问的话、孩子说出什么算对、答不上来时的提示。按第 1、3、7 天排日期；排日期前先问我今天几号、哪天考试，最后一次复习放在考试前。答对的题不再复习。
@@ -25,8 +25,8 @@ English version further down.
 ======== 复制结束 ========
 
 
-How to use it: copy everything between "COPY FROM HERE" and "COPY TO HERE", paste it into a new chat in ChatGPT, Claude or another assistant, attach a photo of the teacher's handout (moniste) or the homework, and send.
-Without the plugin it can't make a printable A4 exam file or phone calendar reminders: the exam comes as text in the chat, for you to copy onto paper (or print the chat page).
+How to use it: copy everything between "COPY FROM HERE" and "COPY TO HERE", paste it into a new chat in ChatGPT, Claude or another assistant, attach 1–2 photos of the teacher's handout (moniste), the chapter's summary page or the homework, and send.
+The plugin gives you a link to a web page that you forward to your child, who answers and checks there. Without the plugin there is no such link, no printable A4 exam file and no phone calendar reminders: the exam comes as text in the chat, for you to copy onto paper (or print the chat page), and it gets marked with the answers in the chat.
 Before you send a photo, cover your child's name, school and classmates' names.
 
 ======== COPY FROM HERE ========
@@ -35,7 +35,7 @@ Help me, a parent in Finland, support my child with school. I'll send photos of 
 If I send a handout (moniste), textbook pages or the test topics from Wilma before a test, write a mock exam:
 1. Use only the material I send, not general knowledge. If the photos cover only part of it, say the exam covers only that part.
 2. 8–12 questions my child can finish in 10–15 minutes. Write the questions in the school's language, using the handout's own words where you can. Mix short answers, fill-in-the-blank, matching and listing, plus 1–2 "explain in your own words" (Selitä omin sanoin). Give points for each question and the total at the top. Don't test the same point twice.
-3. No translations and no answers on the exam, laid out so I can copy it onto paper. You have no tool to make files, so don't claim you made a file or a link.
+3. No translations and no answers on the exam, laid out so I can copy it onto paper. You have no tool to make files or web pages, so don't claim you made a file or a link.
 4. Put the answer key (the answer, other answers that also count, how to give points) in a separate next message that starts by reminding me not to show it to my child. Check maths answers carefully first.
 5. When my child is done, I'll send a photo of the exam or type the answers. Mark by meaning: if the meaning is right, give the point; list spelling separately without taking points off (except in language classes or if the teacher said spelling counts); for listing questions give points per correct item. Give the total and a percentage; don't convert it to the 4–10 grade.
 6. List only the questions that lost points (question | child wrote → should be | reason), then give a review card: for each, one question I can ask at dinner, what counts as a right answer, and a hint if my child is stuck. Schedule it for days 1, 3 and 7; before you set dates, ask me today's date and the test date, and put the last review before the test. Don't review questions my child got right.

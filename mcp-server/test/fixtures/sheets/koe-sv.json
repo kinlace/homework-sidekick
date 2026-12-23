@@ -1,0 +1,14 @@
+{
+  "mode": "koe",
+  "language": "en",
+  "school_language": "sv",
+  "title": "Prov i omgivningslära – vattnets kretslopp",
+  "instructions": "Svara på frågorna utan att titta i häftet.",
+  "carry_over": ["Läs hela uppgiften innan du svarar"],
+  "problems": [
+    {"text": "Vad händer med vattnet när solen värmer sjön?", "points": 1, "answer": "vattnet avdunstar", "accept": "det blir vattenånga", "work_lines": 1},
+    {"text": "Nämn tre former av nederbörd.", "points": 3, "answer": "regn, snö, hagel", "accept": "snöblandat regn", "parent_note": "One point for each correct item", "work_lines": 1},
+    {"text": "Förklara med egna ord varför vattnets kretslopp aldrig tar slut.", "points": 2, "answer": "solen värmer vattnet hela tiden; samma vatten avdunstar och regnar ner igen"},
+    {"text": "Extrauppgift: Vad är grundvatten?", "bonus": true, "answer": "vatten under marken", "work_lines": 1}
+  ]
+}

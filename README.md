@@ -1,8 +1,10 @@
 # Homework Sidekick
 
-A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the math? It ends with a short coaching card of guiding questions, so the parent helps the child think instead of giving the answer. Before a test, it can also turn the teacher's handout into a mock exam that the child does on paper, then mark it by meaning and plan reviews for the missed questions only. It takes 5–10 minutes a night, and the child works on paper, not on a screen.
+A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the math? It ends with a short coaching card of guiding questions, so the parent helps the child think instead of giving the answer. It takes 5–10 minutes a night, and the child does the homework on paper.
 
-The tool is for parents, not children.
+Before a test, the parent sends 1–2 photos (the teacher's handout or the chapter summary page) or pastes the Wilma exam notice, and gets one link to forward. The child opens it as a plain web page, answers a mock exam in the school's language, checks and marks the answers there, and gets a list of missed questions to repeat in 3 days. The parent doesn't read Finnish aloud or mark anything. The exam can also be printed.
+
+The tool is for parents, not children. The child never uses the chat: the answer page has no chat, no AI, no sign-in and no analytics.
 
 
 ## Ways to use it
@@ -27,7 +29,8 @@ skill/finland-homework-coach/
   references/parent-scripts.md           What to say: praise → ask → fall back
   references/finland-school.md           Finnish school system, grading, language classes, Wilma
   references/glossary-math-fi-zh.md      Finnish–Chinese math glossary
-  scripts/make_worksheet.py              Printable A4 practice sheet or mock exam (hints and answers on a tear-off page)
+  assets/koe-page.html                   Self-check answer page for a mock exam (one static file, used by the server and the script)
+  scripts/make_worksheet.py              Printable A4 practice sheet or mock exam (hints and answers on a tear-off page); --page writes the answer page as a file
   scripts/make_review_ics.py             Calendar reminders for day 1/3/7 review
 plugin/                                  ChatGPT and Claude plugin source (plugin.json, .claude-plugin/plugin.json, mcp.json + a synced copy of skills/)
 mcp-server/                              Remote MCP server on Cloudflare Workers (practice sheet and review calendar tools)
@@ -47,10 +50,21 @@ Tool reference for directory reviewers: [docs/mcp-tools.md](docs/mcp-tools.md).
 
 Tools:
 
-- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, `school_language` (`fi` or `sv`, the words printed on the child's page), `carry_over` (up to 3 short reminders for the child from last time, in the school's language, 80 characters each, never an answer or an error code, printed in a box on the child's page titled "Muista viime kerrasta" or "Kom ihåg från förra gången"), and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`; with `mode: "koe"` also `instructions`, and `points`, `accept` and `bonus` per problem for a mock exam) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix, and a `carry_over` with more than 3 items, a longer one, Chinese characters or an error code. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page".
+- `make_practice_sheet`: takes the same sheet JSON as `scripts/make_worksheet.py` (`title`, optional `subtitle` and `date`, `keywords`, `school_language` (`fi` or `sv`, the words printed on the child's page), `carry_over` (up to 3 short reminders for the child from last time, in the school's language, 80 characters each, never an answer or an error code, printed in a box on the child's page titled "Muista viime kerrasta" or "Kom ihåg från förra gången"), and `problems` with `level`, `text`, `parent_note`, `answer`, `work_lines`, `trap`, `trap_note`; with `mode: "koe"` also `instructions`, and `points`, `accept` and `bonus` per problem for a mock exam) and builds the same A4 HTML sheet, with answers, hints and trap answers on the tear-off page. Like the script, it refuses a sheet where a problem's trap equals its answer and names the problem to fix, and a `carry_over` with more than 3 items, a longer one, Chinese characters or an error code. Returns a link (served as `text/html`, filename `harjoitus.html`) plus a line like "Practice sheet with 3 problems, answers on a tear-off page". A mock exam also returns `answer_page_url`, the link the parent forwards to the child (see below).
 - `make_review_calendar`: takes the review cards (`topic`, `ask`, `key`), an optional `start` day (YYYY-MM-DD, default today in Helsinki) and `time` (HH:MM, default 18:30). It schedules the same day 1, 3 and 7 reminders as `scripts/make_review_ics.py`, at most three per evening, each ending with what to do next (day 1 and 3, right: keep the next reminder; day 7, right: ask once more around day 14; wrong: ask again tomorrow in a different way), and returns a link plus a line like "3 reminder days for 2 cards".
 
-Both files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+The files are stored in Workers KV under a random key with a 24-hour expiry; after that the link gives 404.
+
+### Answer page
+
+`answer_page_url` (`/koe/<key>`) redirects to one static page, `/koe#d=<data>`. The fragment holds the whole exam (deflated JSON in base64url), and browsers don't send fragments to a server. KV keeps the packed exam for 24 hours, for the short link only. An opened page, its 3-day review link and its calendar reminder keep working after that, because they carry the exam themselves.
+
+- The page makes no network calls. What the child types and the points stay in that browser's local storage.
+- The review link and the calendar reminder hold the whole exam with its answers and the numbers of the missed questions. A calendar that syncs copies them to its calendar service.
+- Anyone can craft a `/koe#d=…` link that shows their own text under this domain. The page inserts it as text only and its policy blocks scripts, loads and links, so it stays text. Never turn exam text into links.
+- The answers in the link are packed, not protected: anyone with the link can unpack them.
+- The packed exam may be at most 7,800 characters. A longer one gets no `answer_page_url`; the text result says why, and the printable link still works.
+- Without the server, `make_worksheet.py koe.json -o koe.html --page vastaussivu.html` writes the same page as one file to forward. The Claude Skill zip works this way. File previews in chat apps and on iPhone may not run its script; the file then has to be opened in a browser, or the printable exam used instead. This is not tested on real phones yet.
 
 Both plugins declare the server in `plugin/finland-homework-coach/mcp.json` (Agent Plugins format, which ChatGPT reads directly; `.claude-plugin/plugin.json` points Claude at the same file). SKILL.md tells the coach to prefer the two tools and to fall back to the Python scripts, or a plain list, when the tools aren't available. The Claude Skill zip has no server declaration and keeps using the scripts.
 
@@ -76,7 +90,7 @@ npm run usage                      # every day's counts, in the metadata column
 npx wrangler kv key list --binding USAGE --remote --prefix calls:2026-12   # one month
 ```
 
-KV rather than Workers Analytics Engine: KV is free without a payment method, already in use for the files, readable with one wrangler command, and testable in Miniflare. Analytics Engine needs an API token and SQL queries to read. The cost is one more KV write per call (the free tier allows 1,000 writes a day, so about 500 calls a day), and KV has no atomic increment, so two calls in the same instant can count as one. That is good enough to see whether families use the tools.
+KV rather than Workers Analytics Engine: KV is free without a payment method, already in use for the files, readable with one wrangler command, and testable in Miniflare. Analytics Engine needs an API token and SQL queries to read. The cost is one more KV write per call (the free tier allows 1,000 writes a day; a practice sheet or calendar takes two and a mock exam three, so about 330 to 500 calls a day), and KV has no atomic increment, so two calls in the same instant can count as one. That is good enough to see whether families use the tools.
 
 ### Develop and test
 
@@ -108,6 +122,10 @@ KV's free tier needs no payment method. A custom domain (for example `mcp.parent
 
 Deploy the server with `carry_over` and `school_language` (`npm run deploy`) before, or together with, any plugin zip that carries the new SKILL.md. The new SKILL.md passes these fields. An older server drops fields it does not know without an error, so with a plugin released first the sheets would come out without the reminder box, or with the Finnish page for a Swedish school, and nobody would notice.
 
+The same goes for the answer page: the new SKILL.md gives the parent `answer_page_url`, which an older server doesn't return, so the parent would get only the printable link. Deploy the server first. Rebuild the plugin and skill zips so that they include `assets/koe-page.html`.
+
+Two things come before that server deploy. The privacy policy and terms on parentrecap.com must describe the answer page, in all three languages. And an installed plugin of any version uses the same server, so while version 0.8.0 is in directory review, a deploy changes what the reviewers see: wait for the review to end, or resubmit with matching materials.
+
 ## Acknowledgements
 
 The error-diagnosis and variant-problem rules (from v0.6.5) are adapted from the method behind [HabiKnow 勤知](https://app.habiknow.cn), shared by Sun Bin ([@Pliman](https://github.com/Pliman)). These rules cover carried-over errors, crossed-out corrections, asking the child when two causes are possible, choosing the problem type by error cause, setting difficulty by the child's state, picking a clean answer first and working the numbers backwards, and the "old habit" trap answer on the answer page.
@@ -116,7 +134,7 @@ The error-diagnosis and variant-problem rules (from v0.6.5) are adapted from the
 
 ## Known limits
 
-- Age: ChatGPT requires users to be 13+ and Claude 18+, so the tool is built for parents.
+- Age: ChatGPT requires users to be 13+ and Claude 18+, so the tool is built for parents. The child only opens the answer page, a plain web page.
 - No mistake log across chats yet. The family profile lives in a Project or in memory, and reviews rely on calendar reminders.
 - `finland-school.md` and the glossary describe the general case and still need checking against more real homework.
 

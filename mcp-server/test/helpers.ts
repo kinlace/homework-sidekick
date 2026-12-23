@@ -82,6 +82,7 @@ export interface SheetOutput {
   summary: string;
   problems: number;
   expiresAt: string;
+  answer_page_url?: string;
 }
 
 export async function makeSheet(args: Record<string, unknown>) {

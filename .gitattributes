@@ -3,3 +3,6 @@ mcp-server/test/fixtures/*.ics -text
 # Practice sheet goldens are compared byte for byte.
 mcp-server/test/fixtures/sheets/*.html -text
 mcp-server/test/fixtures/sheets/*.error -text
+# Answer page data is compared byte for byte, and the page's script by hash.
+mcp-server/test/fixtures/pages/*.json -text
+koe-page.html text eol=lf

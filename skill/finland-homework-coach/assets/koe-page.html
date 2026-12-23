@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<!--
+  Self-check answer page for a mock exam ("mode": "koe"). One shared template:
+  the Worker (mcp-server/src/koe-page.ts) serves it at /koe and the exam arrives in the
+  URL fragment; make_worksheet.py with its page option fills data-exam below for a file on disk.
+  Keep the skill/ and plugin/ copies identical (check_python.py checks it).
+
+  Everything runs in this browser: no network calls, no analytics, no outside fonts,
+  scripts or images. Typed answers and points are kept in localStorage on this device only.
+  The review link and the calendar reminder hold the exam and the numbers of the missed
+  questions, so they go wherever the family sends them, a synced calendar included.
+
+  The exam data holds the answers too. Packing it (deflate, base64url) only keeps them from
+  being read at a glance. It is NOT security: anyone who wants to can unpack it.
+-->
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Harjoituskoe</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1f2a30; --muted: #5b6870;
+    --line: #dcd8cf; --accent: #2f6f8f; --accent-ink: #ffffff;
+    --ok: #2e7d4f; --ok-bg: #e6f3ea; --yet: #8a5a1c;
+    --hint: #7a5b12; --hint-bg: #fbf3dc; --radius: 14px;
+    --focus: 0 0 0 3px #ffffff, 0 0 0 6px #2f6f8f;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 16px 14px 64px; }
+  h1 { font-size: 1.45rem; line-height: 1.25; margin: 8px 0 6px; }
+  h2 { font-size: 1.15rem; margin: 0 0 8px; }
+  p { margin: 0 0 8px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .9rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px; margin: 0 0 14px;
+  }
+  .intro .meta { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
+  .pill {
+    display: inline-block; padding: 2px 10px; border-radius: 999px;
+    background: #e9eef1; color: var(--ink); font-size: .9rem; font-weight: 600;
+  }
+  .pill.bonus { background: var(--hint-bg); color: var(--hint); }
+  .tip { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #eef4f7; }
+  .retry-banner { background: var(--hint-bg); border-color: #ecdcae; }
+  .q-head { display: flex; gap: 10px; align-items: flex-start; }
+  .q-num {
+    flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center; font-weight: 700;
+  }
+  .q-text { flex: 1 1 auto; margin: 4px 0 0; font-weight: 600; }
+  .q-tags { margin: 8px 0 10px 46px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .q-body { margin-left: 46px; }
+  @media (max-width: 420px) { .q-tags, .q-body { margin-left: 0; } }
+  label.field-label { display: block; font-size: .95rem; color: var(--muted); margin-bottom: 4px; }
+  input[type=text], textarea {
+    width: 100%; font: inherit; color: inherit; background: #fff;
+    border: 2px solid var(--line); border-radius: 10px; padding: 12px; min-height: 52px;
+  }
+  input.short { max-width: 240px; }
+  textarea { resize: vertical; line-height: 1.45; }
+  input[readonly], textarea[readonly] { background: #f3f2ee; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
+  button, .btn {
+    font: inherit; font-weight: 600; border-radius: 12px; min-height: 52px; padding: 10px 18px;
+    border: 2px solid var(--accent); background: #fff; color: var(--accent);
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  button.primary, .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  button:focus-visible, .btn:focus-visible, summary:focus-visible { outline: none; box-shadow: var(--focus); }
+  button:disabled { opacity: .5; cursor: default; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .actions .grow { flex: 1 1 220px; }
+  .jump { margin-bottom: 16px; }
+  .jump .btn { min-width: 52px; padding: 0; }
+  .link-btn { background: none; border: none; color: var(--muted); text-decoration: underline; min-height: 44px; padding: 6px 4px; font-weight: 500; }
+
+  /* check view */
+  .compare { display: grid; gap: 8px; margin-top: 4px; }
+  .box { border-radius: 10px; padding: 10px 12px; background: #f3f2ee; }
+  .box .lbl { display: block; font-size: .85rem; color: var(--muted); font-weight: 600; text-transform: none; }
+  .box.model { background: #eef4f7; }
+  .box .val { white-space: pre-wrap; word-break: break-word; }
+  .box .empty { color: var(--muted); font-style: italic; }
+  .hint { border-radius: 10px; padding: 8px 12px; background: var(--hint-bg); color: var(--hint); font-size: .95rem; }
+  .hint.ok { background: var(--ok-bg); color: var(--ok); }
+  .mark { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+  .mark button { flex: 1 1 130px; }
+  .mark button.ok[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .mark button.yet[aria-pressed=true] { background: var(--yet); border-color: var(--yet); color: #fff; }
+  .mark button.ok { border-color: var(--ok); color: var(--ok); }
+  .mark button.yet { border-color: var(--yet); color: var(--yet); }
+  .stepper { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; }
+  .stepper button { flex: 0 0 52px; width: 52px; padding: 0; font-size: 1.4rem; }
+  .stepper output { min-width: 110px; text-align: center; font-weight: 700; }
+  .q-state { font-size: .9rem; font-weight: 600; }
+  .q-state.ok { color: var(--ok); } .q-state.yet { color: var(--yet); } .q-state.part { color: var(--hint); }
+  details.adult { margin-top: 6px; font-size: .95rem; }
+  details.adult summary { cursor: pointer; color: var(--muted); min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+  details.adult summary::-webkit-details-marker { display: none; }
+  details.adult summary::before { content: "\25B6\FE0E"; font-size: .9em; }
+  details.adult[open] summary::before { content: "\25BC\FE0E"; }
+  details.adult p { padding: 8px 12px; background: #f3f2ee; border-radius: 10px; }
+
+  .scorebar {
+    position: sticky; bottom: 0; z-index: 5; margin: 0 -14px; padding: 10px 14px;
+    background: rgba(246,244,239,.96); border-top: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .scorebar strong { font-size: 1.2rem; }
+  .result h2 { font-size: 1.3rem; }
+  .big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .big small { font-size: 1rem; font-weight: 500; color: var(--muted); margin-left: 8px; }
+  .missed { padding-left: 1.2em; margin: 6px 0 12px; }
+  .missed li { margin-bottom: 4px; }
+  .missed a { color: var(--accent); }
+  .ask { flex: 1 1 100%; padding: 12px; border-radius: 10px; background: var(--hint-bg); }
+  .copy { font-size: .9rem; margin-top: 10px; }
+  .note { font-size: .85rem; color: var(--muted); margin-top: 10px; }
+  .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 768px) { body { font-size: 19px; } main { padding-top: 28px; } }
+</style>
+</head>
+<body>
+<main id="app" data-exam="">
+  <noscript><div class="card"><p>Tämä sivu tarvitsee JavaScriptin. Avaa tiedosto selaimessa (esim. Safari tai Chrome) tai pyydä aikuiselta tulostettava versio.</p><p lang="sv">Den här sidan behöver JavaScript. Öppna filen i en webbläsare (t.ex. Safari eller Chrome) eller be en vuxen om en version att skriva ut.</p></div></noscript>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- words, in the school's language ---------- */
+  var TEXT = {
+    fi: {
+      title: "Harjoituskoe",
+      max: "Maksimipisteet: ", bonusMax: function (n) { return "+ lisätehtävä " + n + " p"; },
+      tasks: function (n) { return n + (n === 1 ? " tehtävä" : " tehtävää"); },
+      points: function (n) { return n + (n === 1 ? " piste" : " pistettä"); },
+      tip: "Vastaa ensin kaikkiin, sitten tarkista.",
+      carry: "Muista viime kerrasta",
+      retry: "Kertaus", whole: "Koko koe",
+      retryIntro: "Tässä ovat ne tehtävät, jotka menivät viime kerralla vähän pieleen. Kokeile uudestaan!",
+      check: "Tarkista vastaukset", restart: "Aloita alusta",
+      stored: "Vastauksesi ja pisteesi tallentuvat vain tälle laitteelle. Niitä ei lähetetä minnekään.",
+      result: "Tulos", retryResult: "Kertauksen tulos", score: "Pisteet: ",
+      task: function (n) { return "Tehtävä " + n; }, bonus: "Lisätehtävä",
+      ownWords: "Kirjoita omin sanoin:", yourAnswer: "Vastauksesi:",
+      yours: "Sinun vastauksesi", blank: "(tyhjä)", model: "Mallivastaus", accept: "Myös hyväksytään",
+      noModel: "Tähän ei ole mallivastausta. Tarkista koealueen materiaalista.",
+      markGroup: "Merkitse itse: ", right: "✓ Oikein", notYet: "✗ Ei vielä",
+      markPrompt: "Merkitse itse: oikein vai ei vielä?",
+      stateRight: "Oikein, ", stateNot: "Ei vielä, 0 pistettä", statePart: "Osittain, ", auto: " (ehdotus, voit muuttaa)",
+      partial: "Osapisteet:", less: "Yksi piste vähemmän", more: "Yksi piste enemmän",
+      adult: "Aikuiselle",
+      missing: "Vastaus puuttuu.",
+      compare: "Vertaa itse mallivastaukseen ja merkitse.",
+      compareOwn: "Vertaa itse: onko sinun vastauksessasi samat asiat kuin mallivastauksessa?",
+      allFound: "Ehdotus: kaikki kohdat löytyivät. Tarkista vielä itse.",
+      found: function (a, b) { return "Löytyi " + a + "/" + b + ". Merkitse pisteet itse napeilla + ja −."; },
+      looksRight: "Ehdotus: näyttää oikealta.",
+      close: "Lähellä mallivastausta. Tarkista itse ja merkitse.",
+      cheer: ["Mahtavaa! Osaat tämän asian todella hyvin.",
+        "Hienoa työtä! Kertaa vielä pari asiaa, niin osaat tämän hyvin.",
+        "Hyvä alku! Kun kertaat nämä tehtävät, muistat ne paremmin.",
+        "Hyvä, että harjoittelit! Kertaa nämä tehtävät rauhassa, niin seuraavalla kerralla menee paremmin."],
+      markRest: "Merkitse vielä loput tehtävät, niin näet koko tuloksen.",
+      unmarked: "Merkitsemättä: ", fromBonus: function (n) { return "lisätehtävästä +" + n; },
+      reviseThese: "Kertaa nämä",
+      linkLater: "Kun olet merkinnyt kaikki tehtävät, saat tähän kertauslinkin.",
+      again: function (d) { return "Tee nämä uudestaan kolmen päivän päästä (" + d + "). Kalenterimuistutus kertoo, milloin."; },
+      soon: "Jos koe on jo ennen sitä, tee kertaus nyt tai huomenna.",
+      remind: "Muistutus kalenteriin", retryNow: "Avaa kertaus nyt", copy: "Kopioi kertauslinkki",
+      copied: "Linkki kopioitu.", copyThis: "Kopioi tämä linkki:",
+      icsNote: "Kalenterimuistutus tehdään tällä laitteella.",
+      icsLink: " Siinä on linkki kertaukseen.",
+      icsNoLink: " Muistutuksessa ei ole linkkiä: avaa silloin sama tiedosto uudelleen.",
+      allRight: "Kaikki oikein, ei kerrattavaa!",
+      icsOpen: "Avaa kertaus: ", icsReopen: "Avaa sama sivu uudelleen ja valitse Avaa kertaus nyt.", icsAlarm: "Kertauksen aika: ",
+      and: " ja ",
+      emptyOne: function (l) { return "Tehtävä " + l + " on vielä tyhjä. Haluatko silti tarkistaa?"; },
+      emptyMany: function (l) { return "Tehtävät " + l + " ovat vielä tyhjiä. Haluatko silti tarkistaa?"; },
+      checkAnyway: "Tarkista silti", goBack: "Palaa vastaamaan",
+      resetAsk: "Aloitetaanko alusta? Vastaukset pyyhitään tältä laitteelta.", resetYes: "Kyllä, aloita alusta", cancel: "Peruuta"
+    },
+    sv: {
+      title: "Övningsprov",
+      max: "Maxpoäng: ", bonusMax: function (n) { return "+ extrauppgift " + n + " p"; },
+      tasks: function (n) { return n + (n === 1 ? " uppgift" : " uppgifter"); },
+      points: function (n) { return n + " poäng"; },
+      tip: "Svara på alla uppgifter först och kontrollera sedan.",
+      carry: "Kom ihåg från förra gången",
+      retry: "Repetition", whole: "Hela provet",
+      retryIntro: "Här är uppgifterna som inte riktigt satt förra gången. Försök igen!",
+      check: "Kontrollera svaren", restart: "Börja om",
+      stored: "Dina svar och poäng sparas bara på den här enheten. De skickas inte någonstans.",
+      result: "Resultat", retryResult: "Resultat av repetitionen", score: "Poäng: ",
+      task: function (n) { return "Uppgift " + n; }, bonus: "Extrauppgift",
+      ownWords: "Skriv med egna ord:", yourAnswer: "Ditt svar:",
+      yours: "Ditt svar", blank: "(tomt)", model: "Modellsvar", accept: "Godkänns också",
+      noModel: "Det finns inget modellsvar här. Kontrollera i provmaterialet.",
+      markGroup: "Markera själv: ", right: "✓ Rätt", notYet: "✗ Inte än",
+      markPrompt: "Markera själv: rätt eller inte än?",
+      stateRight: "Rätt, ", stateNot: "Inte än, 0 poäng", statePart: "Delvis rätt, ", auto: " (förslag, du kan ändra)",
+      partial: "Delpoäng:", less: "En poäng mindre", more: "En poäng mer",
+      adult: "För en vuxen",
+      missing: "Svaret saknas.",
+      compare: "Jämför själv med modellsvaret och markera.",
+      compareOwn: "Jämför själv: finns samma saker i ditt svar som i modellsvaret?",
+      allFound: "Förslag: alla punkter hittades. Kontrollera själv också.",
+      found: function (a, b) { return "Hittade " + a + "/" + b + ". Ge poängen själv med knapparna + och −."; },
+      looksRight: "Förslag: ser rätt ut.",
+      close: "Nära modellsvaret. Kontrollera själv och markera.",
+      cheer: ["Strålande! Du kan det här riktigt bra.",
+        "Fint jobbat! Repetera ett par saker till, så kan du det här bra.",
+        "Bra början! När du repeterar de här uppgifterna minns du dem bättre.",
+        "Bra att du övade! Repetera uppgifterna i lugn och ro, så går det bättre nästa gång."],
+      markRest: "Markera också resten av uppgifterna, så ser du hela resultatet.",
+      unmarked: "Inte markerade: ", fromBonus: function (n) { return "extrauppgift +" + n; },
+      reviseThese: "Repetera de här",
+      linkLater: "När du har markerat alla uppgifter får du en repetitionslänk här.",
+      again: function (d) { return "Gör de här på nytt om tre dagar (" + d + "). Påminnelsen i kalendern säger till när det är dags."; },
+      soon: "Om provet är före det, repetera nu eller i morgon.",
+      remind: "Påminnelse i kalendern", retryNow: "Öppna repetitionen nu", copy: "Kopiera repetitionslänken",
+      copied: "Länken är kopierad.", copyThis: "Kopiera den här länken:",
+      icsNote: "Påminnelsen i kalendern skapas på den här enheten.",
+      icsLink: " Den har en länk till repetitionen.",
+      icsNoLink: " Påminnelsen har ingen länk: öppna då samma fil på nytt.",
+      allRight: "Allt rätt, inget att repetera!",
+      icsOpen: "Öppna repetitionen: ", icsReopen: "Öppna samma sida på nytt och välj Öppna repetitionen nu.", icsAlarm: "Dags att repetera: ",
+      and: " och ",
+      emptyOne: function (l) { return "Uppgift " + l + " är fortfarande tom. Vill du kontrollera ändå?"; },
+      emptyMany: function (l) { return "Uppgifterna " + l + " är fortfarande tomma. Vill du kontrollera ändå?"; },
+      checkAnyway: "Kontrollera ändå", goBack: "Fortsätt svara",
+      resetAsk: "Vill du börja om? Svaren raderas från den här enheten.", resetYes: "Ja, börja om", cancel: "Avbryt"
+    }
+  };
+
+  var app = document.getElementById("app");
+  var INLINE = app.getAttribute("data-exam") || "";
+  var T = TEXT.fi, EXAM = null, Q = [], packed = "", examId = "";
+
+  /* ---------- helpers ---------- */
+  /* Exam text only ever reaches the page through textContent, a text node or an input's
+     value, never as markup, so hostile text in a link is shown as plain text. */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (attrs[k] == null || attrs[k] === false) continue;
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function norm(s) {
+    return String(s || "").normalize("NFC").toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, " ")
+      .replace(/-/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  /* Numbers, signs and units matter in a maths answer: -5 is not 5, and 3/4 is not 34. */
+  var MATH = /[0-9<>=≤≥≠+*\/^%€°√×÷·−]/;
+  function strict(s) {
+    return String(s || "").normalize("NFC").toLowerCase()
+      .replace(/\s+/g, "").replace(/,/g, ".").replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/\.$/, "");
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* ---------- reading the exam ----------
+     The data is "z" + base64url(raw deflate(JSON)) in a link, or "j" + base64url(JSON) in a
+     file made by make_worksheet.py. The JSON is built by examPayload() in koe-page.ts and by
+     exam_payload() in make_worksheet.py. */
+  var MAX_BYTES = 262144;
+  /* The server packs at most 7,800 characters; a file holds plain JSON of up to MAX_BYTES.
+     Without a cap, a crafted link of many tiny blocks could freeze an old tablet. */
+  var MAX_PACKED = 16000, MAX_PLAIN = Math.ceil(MAX_BYTES * 4 / 3);
+
+  function fromBase64url(s) {
+    var bin = atob(s.replace(/-/g, "+").replace(/_/g, "/")), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  /* A small raw-inflate (RFC 1951). DecompressionStream is missing on the older tablets
+     children often use. The output is capped, so a hostile link cannot fill the memory. */
+  function inflate(src) {
+    var out = [], pos = 0, buf = 0, cnt = 0;
+    function bits(n) {
+      while (cnt < n) {
+        if (pos >= src.length) throw new Error("cut off");
+        buf |= src[pos++] << cnt; cnt += 8;
+      }
+      var v = buf & ((1 << n) - 1);
+      buf >>>= n; cnt -= n;
+      return v;
+    }
+    function put(b) { if (out.length >= MAX_BYTES) throw new Error("too big"); out.push(b); }
+    function table(lengths) {
+      var count = [], offs = [0, 0], symbol = [], i;
+      for (i = 0; i < 16; i++) count[i] = 0;
+      lengths.forEach(function (l) { count[l]++; });
+      count[0] = 0;
+      for (i = 1; i < 15; i++) offs[i + 1] = offs[i] + count[i];
+      lengths.forEach(function (l, s) { if (l) symbol[offs[l]++] = s; });
+      return { count: count, symbol: symbol };
+    }
+    function decode(h) {
+      var code = 0, first = 0, index = 0;
+      for (var len = 1; len < 16; len++) {
+        code |= bits(1);
+        var c = h.count[len];
+        if (code - c < first) return h.symbol[index + (code - first)];
+        index += c; first = (first + c) << 1; code <<= 1;
+      }
+      throw new Error("bad code");
+    }
+    function fill(n, v) { var a = []; while (n--) a.push(v); return a; }
+    var LEN = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+    var LEXT = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+    var DIST = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577];
+    var ORDER = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+    var last, type, lit, dist, fixedLit, fixedDist;
+    do {
+      last = bits(1); type = bits(2);
+      if (type === 0) {
+        buf = cnt = 0;
+        if (pos + 4 > src.length) throw new Error("cut off");
+        var n = src[pos] | (src[pos + 1] << 8); pos += 4;
+        if (pos + n > src.length) throw new Error("cut off");
+        while (n--) put(src[pos++]);
+        continue;
+      }
+      if (type === 3) throw new Error("bad block");
+      if (type === 1) {
+        lit = fixedLit = fixedLit || table(fill(144, 8).concat(fill(112, 9), fill(24, 7), fill(8, 8)));
+        dist = fixedDist = fixedDist || table(fill(30, 5));
+      } else {
+        var nlen = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4, lens = fill(19, 0), i;
+        for (i = 0; i < ncode; i++) lens[ORDER[i]] = bits(3);
+        var cl = table(lens);
+        lens = [];
+        while (lens.length < nlen + ndist) {
+          var s = decode(cl);
+          if (s < 16) lens.push(s);
+          else if (s === 16) lens = lens.concat(fill(3 + bits(2), lens.length ? lens[lens.length - 1] : 0));
+          else lens = lens.concat(fill(s === 17 ? 3 + bits(3) : 11 + bits(7), 0));
+        }
+        lit = table(lens.slice(0, nlen)); dist = table(lens.slice(nlen, nlen + ndist));
+      }
+      for (;;) {
+        var sym = decode(lit);
+        if (sym === 256) break;
+        if (sym < 256) { put(sym); continue; }
+        sym -= 257;
+        if (!(sym < 29)) throw new Error("bad length");
+        var len = LEN[sym] + bits(LEXT[sym]), ds = decode(dist);
+        if (!(ds < 30)) throw new Error("bad distance");
+        var from = out.length - DIST[ds] - bits(ds < 2 ? 0 : (ds >> 1) - 1);
+        if (!(from >= 0)) throw new Error("bad distance");
+        while (len--) put(out[from++]);
+      }
+    } while (!last);
+    return Uint8Array.from(out);
+  }
+
+  /* Anything can arrive in a fragment, so take only the known fields, as the known types. */
+  function str(v, max) { return typeof v === "string" ? v.slice(0, max || 4000) : ""; }
+  function readExam(data) {
+    if (data.length - 1 > (data[0] === "z" ? MAX_PACKED : MAX_PLAIN)) throw new Error("too long");
+    var bytes = fromBase64url(data.slice(1));
+    if (data[0] === "z") bytes = inflate(bytes);
+    var raw = JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    var list = raw && Array.isArray(raw.p) ? raw.p.slice(0, 200) : [];
+    var problems = list.filter(function (p) { return p && typeof p === "object" && str(p.q); }).map(function (p) {
+      return {
+        text: str(p.q), answer: str(p.a), accept: str(p.c), note: str(p.n), bonus: p.b === 1,
+        points: Number.isInteger(p.p) && p.p >= 1 && p.p <= 20 ? p.p : 1,
+        lines: Number.isInteger(p.w) && p.w >= 0 && p.w <= 20 ? p.w : 2
+      };
+    });
+    if (!problems.length) throw new Error("no questions");
+    var school = raw.s === "sv" ? "sv" : "fi";
+    return {
+      school: school, parent: raw.l === "en" || raw.l === "fi" ? raw.l : "zh",
+      title: str(raw.t, 500) || TEXT[school].title, instructions: str(raw.i),
+      carry: (Array.isArray(raw.k) ? raw.k : []).slice(0, 3).map(function (c) { return str(c, 200); }).filter(Boolean),
+      problems: problems
+    };
+  }
+  /* FNV-1a over the data: tells two exams with the same title apart in localStorage. */
+  function hashOf(s) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193);
+    return (h >>> 0).toString(36) + s.length.toString(36);
+  }
+
+  /* ---------- the fragment ----------
+     #d=<data>                              the exam
+     #d=<data>&kertaus=2-5&t=20261226&r=1   a review of questions 2 and 5 (numbers as on the page)
+     t (the day) and r (which round) give every review round its own answers, so a round done
+     today does not fill in the one the calendar opens three days later. */
+  function parseHash() {
+    var h = String(location.hash || "").replace(/^#/, "");
+    /* some chat apps percent-encode or HTML-escape a link they forward */
+    if (/%/.test(h)) { try { h = decodeURIComponent(h); } catch (e) {} }
+    h = h.replace(/&amp;/g, "&");
+    var got = { data: "", ids: [], day: "", round: 0 };
+    h.split("&").forEach(function (part) {
+      var at = part.indexOf("="), name = part.slice(0, at), v = part.slice(at + 1), m;
+      if (at < 0) return;
+      if (name === "d") { m = /^[zj][A-Za-z0-9_-]+/.exec(v); if (m) got.data = m[0]; }
+      else if (name === "kertaus") got.ids = (v.match(/\d+/g) || []).map(Number);
+      else if (name === "t") { m = /^\d{8}(?!\d)/.exec(v); if (m) got.day = m[0]; }
+      else if (name === "r") { m = /^\d{1,3}(?!\d)/.exec(v); if (m) got.round = Number(m[0]); }
+    });
+    return got;
+  }
+  function hashFor(ids, day, round) {
+    var parts = [];
+    if (!INLINE) parts.push("d=" + packed);
+    if (ids) parts.push("kertaus=" + ids.map(function (i) { return i + 1; }).join("-"), "t=" + day, "r=" + round);
+    return "#" + parts.join("&");
+  }
+
+  /* ---------- dates, always as in Finland ---------- */
+  function helsinkiToday() {
+    var got = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(new Date()).forEach(function (p) { got[p.type] = p.value; });
+    return got.year + got.month + got.day;
+  }
+  function addDays(day, n) {
+    var d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) + n));
+    return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+  }
+  function shortDate(day) { return +day.slice(6, 8) + "." + +day.slice(4, 6) + "."; }
+
+  /* ---------- state ---------- */
+  var retry, round, visible, storeKey, state;
+  function load(at) {
+    var ids = Q.filter(function (q) { return at.ids.indexOf(q.i + 1) >= 0; });
+    retry = ids.length > 0;
+    round = retry ? at.round : 0;
+    visible = retry ? ids : Q.slice();
+    storeKey = "koe:" + examId + (retry ? ":kertaus:" + ids.map(function (q) { return q.i + 1; }).join("-") + ":" + at.day + ":" + round : "");
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (e) {}
+    function part(name) { return saved && saved[name] && typeof saved[name] === "object" ? saved[name] : {}; }
+    state = { answers: part("answers"), marks: part("marks"), suggested: part("suggested"), checked: !!(saved && saved.checked) };
+  }
+  function save() { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------- suggestion logic ---------- */
+  function acceptList(q) {
+    var parts = q.accept.split(/;|\n|\s\/\s/);
+    /* a comma separates short alternatives; in a longer phrase it is just a comma */
+    if (parts.length === 1 && !MATH.test(q.accept)) {
+      var byComma = q.accept.split(",");
+      if (byComma.every(function (p) { return norm(p).split(" ").length <= 2; })) parts = byComma;
+    }
+    return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+  function variants(q) {
+    /* one accept entry of a list may stand for a single item, never for the whole list */
+    var out = [], more = isList(q) ? [] : [q.accept].concat(acceptList(q));
+    [q.answer].concat(more).forEach(function (a) {
+      out.push(a);
+      out.push(a.replace(/\s\(([^)]*)\)/g, function (all, inner) { return MATH.test(inner) ? all : ""; }));
+    });
+    return out.filter(function (a, i) { return a.trim() && out.indexOf(a) === i; });
+  }
+  /* Negation and contrast words: an answer with one of these is never marked right unless it
+     is the model answer word for word ("vesi ei haihdu" must not look like "vesi haihtuu"). */
+  var NEG = ["ei", "eikä", "en", "et", "emme", "ette", "eivät", "älä", "älkää", "ole", "vaan",
+    "inte", "ej", "icke", "aldrig", "ingen", "inget", "inga", "utan"];
+  function hasNeg(a) { return a.split(" ").some(function (w) { return NEG.indexOf(w) >= 0; }); }
+
+  /* Common inflected forms of list words (Finnish stems change: lumi -> lunta,
+     rae -> rakeita). Every form maps to its base word. */
+  var FORMS = {
+    sade: ["sade", "sadetta", "sateet", "sateita", "sateen", "vesisade", "vesisadetta", "vesisateet", "vesisateita"],
+    lumi: ["lumi", "lunta", "lumen", "lumet", "lumia", "lumena"],
+    rae: ["rae", "rakeet", "rakeita", "raetta", "rakeen", "rakeina"],
+    "räntä": ["räntä", "räntää", "rännät", "räntiä", "rännän"],
+    pohjavesi: ["pohjavesi", "pohjaveteen", "pohjavettä", "pohjaveden", "pohjavedeksi"],
+    joki: ["joki", "jokeen", "jokiin", "jokea", "joet", "jokia"],
+    "järvi": ["järvi", "järveen", "järviin", "järveä", "järvet", "järviä"],
+    meri: ["meri", "mereen", "meriin", "merta", "meret", "meriä"]
+  };
+  var LEMMA = new Map();
+  Object.keys(FORMS).forEach(function (b) { FORMS[b].forEach(function (f) { LEMMA.set(f, b); }); });
+
+  /* Loose word match. Used for list items and for the "close" hint only; a short
+     answer gets pre-filled points only on an exact match. */
+  function stemMatch(a, b) {
+    if (a === b) return true;
+    if (LEMMA.has(a) && LEMMA.get(a) === LEMMA.get(b)) return true;
+    var lo = a.length >= b.length ? a : b, sh = lo === a ? b : a;
+    /* compound word: the shorter word must be the END of the longer one
+       (sade in vesisade: yes; vesi in vesisade: no), and not its opposite (epä-, o-) */
+    if (sh.length >= 4 && lo.slice(-sh.length) === sh) return !/^(epä|o|icke|anti)$/.test(lo.slice(0, -sh.length));
+    if (sh.length < 6) return false;            /* short words: exact only */
+    var n = 0; while (n < sh.length && a[n] === b[n]) n++;
+    return n >= sh.length - 2;                  /* ending differs by at most 2 letters past the stem */
+  }
+  function words(s) { return s.split(" ").filter(function (w) { return w.length >= 3; }); }
+  function itemMatches(chunk, alts) {
+    var cw = chunk.split(" ");
+    return alts.some(function (alt) {
+      if (chunk === alt) return true;
+      return alt.split(" ").every(function (w) { return cw.some(function (c) { return stemMatch(c, w); }); });
+    });
+  }
+  var JOIN = /[,;\n]|(?:^|\s)(?:ja|tai|och|eller)(?=\s|$)/i;
+  function pieces(s) { return s.split(JOIN).map(norm).filter(Boolean); }
+  /* A list answer. A comma in a maths answer may be a decimal comma. */
+  function isList(q) {
+    if (q.answer.indexOf(";") >= 0) return true;
+    return q.points > 1 && (MATH.test(q.answer) ? /,\s/ : /,/).test(q.answer);
+  }
+  /* list items in the key: "a; b, c tai d" -> [[a],[b,c,d]]; "a, b, c" -> [[a],[b],[c]]
+     Only the answer's own items: an accept entry may be another word for one of them, so it
+     must never count as one more item. */
+  function keyItems(q) {
+    return q.answer.split(q.answer.indexOf(";") >= 0 ? ";" : ",").map(pieces)
+      .filter(function (alts) { return alts.length && alts[0]; });
+  }
+
+  function suggest(q) {
+    var raw = String(state.answers[q.i] || ""), a = norm(raw);
+    if (!raw.trim()) return { pts: 0, msg: T.missing, ok: false };
+    if (!q.answer) return { pts: null, msg: T.noModel, ok: false };
+    if (q.explain) return { pts: null, msg: T.compareOwn, ok: false };
+    /* points are pre-filled only for an exact match, or a list with every item of the answer
+       found and nothing else in it: nobody checks the marks, so a doubt goes to the child */
+    var vs = variants(q);
+    var exact = vs.some(function (v) { return MATH.test(v) ? strict(raw) === strict(v) : a !== "" && a === norm(v); });
+    if (exact) return { pts: q.points, ok: true, msg: T.looksRight };
+    if (MATH.test(q.answer) || hasNeg(a)) return { pts: null, ok: false, msg: T.compare };
+    if (isList(q)) {
+      var items = keyItems(q), used = [], extra = [];
+      /* with commas, semicolons or newlines: one item per chunk; otherwise one per word */
+      var chunks = /[,;\n]/.test(raw) ? pieces(raw)
+        : a.split(" ").filter(function (w) { return !/^(ja|tai|och|eller)$/.test(w); });
+      chunks.forEach(function (c) {
+        for (var j = 0; j < items.length; j++) {
+          if (used.indexOf(j) < 0 && itemMatches(c, items[j])) { used.push(j); return; }
+        }
+        extra.push(c);
+      });
+      if (used.length === items.length && !extra.length) return { pts: q.points, ok: true, msg: T.allFound };
+      /* "name three" with five possible items: three are enough */
+      var need = q.points > 1 ? Math.min(items.length, q.points) : items.length;
+      var viaAccept = extra.some(function (c) { return acceptList(q).some(function (a) { return itemMatches(c, [norm(a)]); }); });
+      if (viaAccept || used.length > need || (used.length === need && extra.length)) return { pts: null, ok: false, msg: T.compare };
+      return { pts: null, ok: false, msg: T.found(used.length, need) };
+    }
+    var cw = words(a);
+    var close = vs.some(function (v) {
+      var kw = words(norm(v));
+      if (!kw.length || !cw.length) return false;
+      var recall = kw.filter(function (w) { return cw.some(function (c) { return stemMatch(c, w); }); }).length / kw.length;
+      var precision = cw.filter(function (c) { return kw.some(function (w) { return stemMatch(c, w); }); }).length / cw.length;
+      return recall >= 0.75 || (precision === 1 && recall >= 0.5);
+    });
+    return { pts: null, ok: false, msg: close ? T.close : T.compare };
+  }
+
+  /* ---------- scoring ---------- */
+  /* A bonus question never counts in the exam's maximum, but a missed one is reviewed like
+     the others, and in the review it is an ordinary question. */
+  function extraPoints(q) { return q.bonus && !retry; }
+  function total(bonus) { return visible.reduce(function (s, q) { return s + (extraPoints(q) === bonus ? q.points : 0); }, 0); }
+  function scored() {
+    var base = 0, bonus = 0, unmarked = [], missed = [];
+    visible.forEach(function (q) {
+      var m = state.marks[q.i];
+      if (typeof m !== "number") { unmarked.push(q); return; }
+      if (extraPoints(q)) bonus += m; else base += m;
+      if (m < q.points) missed.push(q);
+    });
+    return { base: base, bonus: bonus, unmarked: unmarked, missed: missed };
+  }
+
+  /* ---------- render ---------- */
+  var liveScore, resultCard, askBox;
+
+  /* An in-page question: window.confirm is silently off in some in-app browsers. */
+  function ask(host, message, yes, no, onYes, onNo) {
+    if (askBox) askBox.remove();
+    var yesBtn = el("button", { type: "button", class: "primary", text: yes, onclick: function () { askBox.remove(); askBox = null; onYes(); } });
+    askBox = el("div", { class: "ask", role: "group", "aria-label": message }, [
+      el("p", { text: message }),
+      el("div", { class: "actions" }, [
+        yesBtn,
+        el("button", { type: "button", text: no, onclick: function () { askBox.remove(); askBox = null; if (onNo) onNo(); } })
+      ])
+    ]);
+    host.appendChild(askBox);
+    yesBtn.focus();
+  }
+
+  function render() {
+    app.textContent = ""; askBox = null;
+    document.documentElement.lang = EXAM.school;
+    document.title = EXAM.title;
+    var bmax = total(true);
+
+    if (retry) {
+      app.appendChild(el("section", { class: "card retry-banner" }, [
+        el("h2", { text: T.retry }),
+        el("p", { text: T.retryIntro }),
+        el("a", { class: "btn", href: hashFor(null), text: T.whole })
+      ]));
+    }
+    app.appendChild(el("section", { class: "card intro", "aria-labelledby": "title" }, [
+      el("h1", { id: "title", text: EXAM.title }),
+      EXAM.instructions ? el("p", { text: EXAM.instructions }) : null,
+      el("div", { class: "meta" }, [
+        el("span", { class: "pill", text: T.max + total(false) }),
+        bmax ? el("span", { class: "pill bonus", text: T.bonusMax(bmax) }) : null,
+        el("span", { class: "pill", text: T.tasks(visible.length) })
+      ]),
+      el("p", { class: "tip", text: T.tip })
+    ]));
+    if (EXAM.carry.length) {
+      app.appendChild(el("section", { class: "card" }, [
+        el("h2", { text: T.carry }),
+        el("ul", { class: "missed" }, EXAM.carry.map(function (c) { return el("li", { text: c }); }))
+      ]));
+    }
+
+    var form = el("form", { novalidate: true, onsubmit: function (e) { e.preventDefault(); onCheck(bar); } });
+    var bar = el("div", { class: "actions" }, [
+      el("button", { type: "submit", class: "primary grow", text: T.check })
+    ]);
+    visible.forEach(function (q) { form.appendChild(renderQuestion(q)); });
+    if (!state.checked) form.appendChild(bar);
+    app.appendChild(form);
+
+    resultCard = el("section", { class: "card result hidden", id: "result", "aria-labelledby": "result-title" });
+    app.appendChild(resultCard);
+
+    var foot = el("div", { class: "actions" }, [
+      el("button", { type: "button", class: "link-btn", text: T.restart, onclick: function () {
+        ask(foot, T.resetAsk, T.resetYes, T.cancel, onReset);
+      } })
+    ]);
+    app.appendChild(foot);
+    app.appendChild(el("p", { class: "note", text: T.stored }));
+
+    liveScore = el("strong", { id: "score", "aria-live": "polite", "aria-atomic": "true" });
+    app.appendChild(el("div", { class: "scorebar" + (state.checked ? "" : " hidden"), role: "status" }, [
+      liveScore,
+      el("button", { type: "button", text: T.result, onclick: function () { resultCard.scrollIntoView(); resultCard.focus(); } })
+    ]));
+
+    if (state.checked) updateScore();
+  }
+
+  function renderQuestion(q) {
+    var id = "a" + q.i, n = q.i + 1;             /* the exam's own number, also in a review */
+    var body = el("div", { class: "q-body" });
+    if (state.checked) body.appendChild(renderCheck(q));
+    else {
+      var input, val = String(state.answers[q.i] || "");
+      if (q.lines >= 2 || q.explain) {
+        input = el("textarea", { id: id, rows: String(Math.max(3, q.lines + 1)), autocomplete: "off", spellcheck: "false" });
+      } else {
+        input = el("input", { id: id, type: "text", class: q.lines === 0 ? "short" : null, autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "next" });
+        /* Enter goes to the next question instead of ending the exam */
+        input.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter" || e.isComposing) return;
+          e.preventDefault();
+          var next = visible[visible.indexOf(q) + 1];
+          if (next) document.getElementById("a" + next.i).focus(); else input.blur();
+        });
+      }
+      input.value = val;
+      input.setAttribute("aria-labelledby", "lb" + q.i + " qt" + q.i);
+      input.addEventListener("input", function () { state.answers[q.i] = input.value; save(); });
+      body.appendChild(el("label", { class: "field-label", for: id, id: "lb" + q.i, text: q.explain ? T.ownWords : T.yourAnswer }));
+      body.appendChild(input);
+    }
+    return el("section", { class: "card q", id: "q" + q.i, "aria-labelledby": "qt" + q.i }, [
+      el("div", { class: "q-head" }, [
+        el("span", { class: "q-num", "aria-hidden": "true", text: String(n) }),
+        el("p", { class: "q-text", id: "qt" + q.i }, [el("span", { class: "sr-only", text: T.task(n) + ". " }), q.text])
+      ]),
+      el("div", { class: "q-tags" }, [
+        q.bonus ? el("span", { class: "pill bonus", text: T.bonus }) : null,
+        el("span", { class: "pill", text: T.points(q.points) })
+      ]),
+      body
+    ]);
+  }
+
+  function renderCheck(q) {
+    var wrap = el("div", { class: "compare" });
+    var raw = String(state.answers[q.i] || "");
+    function box(cls, label, text, empty) {
+      wrap.appendChild(el("div", { class: "box" + cls }, [
+        el("span", { class: "lbl", text: label }),
+        el("div", { class: "val" + (empty ? " empty" : ""), text: text })
+      ]));
+    }
+    box("", T.yours, raw.trim() ? raw : T.blank, !raw.trim());
+    if (q.answer) box(" model", T.model, q.answer);
+    if (q.accept) box(" model", T.accept, q.accept);
+    var s = suggest(q);
+    wrap.appendChild(el("p", { class: "hint" + (s.ok ? " ok" : ""), text: s.msg }));
+
+    var stateLine = el("p", { class: "q-state", "aria-live": "polite" });
+    var out, minus, plus;
+    function set(v) { state.suggested[q.i] = false; state.marks[q.i] = v; save(); refresh(); updateScore(); }
+    function mark() { var m = state.marks[q.i]; return typeof m === "number" ? m : null; }
+    var okBtn = el("button", { type: "button", class: "ok", text: T.right, onclick: function () { set(q.points); } });
+    var yetBtn = el("button", { type: "button", class: "yet", text: T.notYet, onclick: function () { set(0); } });
+    var row = el("div", { class: "mark", role: "group", "aria-label": T.markGroup + T.task(q.i + 1) }, [okBtn, yetBtn]);
+    if (q.points > 1) {
+      minus = el("button", { type: "button", "aria-label": T.less, text: "−", onclick: function () { set(Math.max(0, (mark() || 0) - 1)); } });
+      plus = el("button", { type: "button", "aria-label": T.more, text: "+", onclick: function () { set(Math.min(q.points, (mark() || 0) + 1)); } });
+      out = el("output", { "aria-live": "polite" });
+      row.appendChild(el("div", { class: "stepper" }, [el("span", { class: "small muted", text: T.partial }), minus, out, plus]));
+    }
+    function refresh() {
+      var m = mark(), auto = m != null && state.suggested[q.i] === true ? T.auto : "";
+      okBtn.setAttribute("aria-pressed", String(m === q.points));
+      yetBtn.setAttribute("aria-pressed", String(m === 0));
+      if (out) {
+        out.textContent = (m == null ? "–" : m) + " / " + q.points + " p";
+        minus.disabled = m == null || m <= 0;
+        plus.disabled = m != null && m >= q.points;
+      }
+      stateLine.className = "q-state" + (m == null ? "" : m === q.points ? " ok" : m === 0 ? " yet" : " part");
+      stateLine.textContent = m == null ? T.markPrompt
+        : (m === q.points ? T.stateRight + T.points(m) : m === 0 ? T.stateNot : T.statePart + m + " / " + q.points + " p") + auto;
+    }
+    refresh();
+    wrap.appendChild(row);
+    wrap.appendChild(stateLine);
+
+    if (q.note) {
+      wrap.appendChild(el("details", { class: "adult" }, [
+        el("summary", { text: T.adult }),
+        el("p", { lang: EXAM.parent, text: q.note })
+      ]));
+    }
+    return wrap;
+  }
+
+  function goTo(q) {
+    return function (e) { e.preventDefault(); document.getElementById("q" + q.i).scrollIntoView(); };
+  }
+
+  function updateScore() {
+    var t = scored(), max = total(false);
+    var shown = t.base + (t.bonus ? " + " + t.bonus : "") + " / " + max;
+    var pct = max ? Math.round((t.base / max) * 100) : 0;
+    liveScore.textContent = T.score + shown;
+
+    function add(n) { resultCard.appendChild(n); }
+    resultCard.classList.remove("hidden");
+    resultCard.setAttribute("tabindex", "-1");
+    resultCard.textContent = "";
+    add(el("h2", { id: "result-title", text: retry ? T.retryResult : T.result }));
+    add(el("p", { class: "big" }, [shown, el("small", { text: pct + " %" + (t.bonus ? " (" + T.fromBonus(t.bonus) + ")" : "") })]));
+    add(el("p", { text: t.unmarked.length ? T.markRest : T.cheer[pct >= 90 ? 0 : pct >= 70 ? 1 : pct >= 40 ? 2 : 3] }));
+    if (t.unmarked.length) {
+      add(el("p", { class: "hint", text: T.unmarked + T.tasks(t.unmarked.length) + "." }));
+      add(el("div", { class: "actions jump" }, t.unmarked.map(function (q) {
+        return el("a", { class: "btn", href: "#q" + q.i, "aria-label": T.task(q.i + 1), text: String(q.i + 1), onclick: goTo(q) });
+      })));
+    }
+
+    if (t.missed.length) {
+      add(el("h2", { text: T.reviseThese }));
+      add(el("ul", { class: "missed" }, t.missed.map(function (q) {
+        return el("li", {}, [el("a", {
+          href: "#q" + q.i, text: (q.i + 1) + ". " + q.text, onclick: goTo(q)
+        })]);
+      })));
+    }
+    if (t.unmarked.length) {
+      /* no review link until every question is marked, so none is left out of it */
+      if (t.missed.length) add(el("p", { class: "muted", text: T.linkLater }));
+      return;
+    }
+    if (!t.missed.length) { add(el("p", { class: "hint ok", text: T.allRight })); return; }
+
+    var ids = t.missed.map(function (q) { return q.i; });
+    var today = helsinkiToday(), due = addDays(today, 3);
+    /* The link carries the whole exam, so it works after the server has deleted its copy.
+       A file on disk has no address to share: its link would show the folder and user name. */
+    var url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname + hashFor(ids, due, round + 1) : null;
+    add(el("p", { text: T.again(shortDate(due)) }));
+    add(el("p", { text: T.soon }));
+    add(el("div", { class: "actions" }, [
+      el("button", { type: "button", class: "primary grow", text: T.remind, onclick: function () { downloadIcs(url, ids.length, due); } }),
+      el("a", { class: "btn grow", href: hashFor(ids, today, round + 1), text: T.retryNow })
+    ]));
+    if (url) {
+      var copyState = el("div", { class: "copy", "aria-live": "polite" });
+      add(el("div", { class: "actions" }, [
+        el("button", { type: "button", class: "link-btn", text: T.copy, onclick: function () { copyLink(url, copyState); } })
+      ]));
+      add(copyState);
+    }
+    add(el("p", { class: "note", text: T.icsNote + (url ? T.icsLink : T.icsNoLink) }));
+  }
+
+  function copyLink(url, where) {
+    function done() { where.textContent = T.copied; }
+    function showIt() {
+      where.textContent = "";
+      var field = el("textarea", { readonly: true, rows: "3", "aria-label": T.copyThis });
+      field.value = url;
+      where.appendChild(el("p", { text: T.copyThis }));
+      where.appendChild(field);
+      field.focus(); field.select();
+    }
+    try { navigator.clipboard.writeText(url).then(done, showIt); } catch (e) { showIt(); }
+  }
+
+  /* ---------- .ics (made in this browser) ---------- */
+  function icsText(s) {
+    return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,")
+      .replace(/\r\n|\r|\n|\u2028|\u2029/g, "\\n").replace(/[\u0000-\u001f\u007f]/g, " ");
+  }
+  function fold(line) {
+    var out = "", len = 0, enc = new TextEncoder();
+    Array.from(line).forEach(function (ch) {
+      var l = enc.encode(ch).length;
+      if (len + l > 75) { out += "\r\n "; len = 1; }
+      out += ch; len += l;
+    });
+    return out;
+  }
+  function makeIcs(url, count, day) {
+    var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
+    var uid = "kertaus-" + day + "-" + Math.random().toString(36).slice(2) + "@homework-sidekick";
+    var lines = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//homework-sidekick//kertaus//" + EXAM.school.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VTIMEZONE", "TZID:Europe/Helsinki",
+      "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0300", "TZNAME:EEST", "DTSTART:19700329T030000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
+      "BEGIN:STANDARD", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0200", "TZNAME:EET", "DTSTART:19701025T040000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
+      "END:VTIMEZONE",
+      "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
+      "DTSTART;TZID=Europe/Helsinki:" + day + "T183000",
+      "DTEND;TZID=Europe/Helsinki:" + day + "T184500",
+      "SUMMARY:" + icsText(T.retry + ": " + EXAM.title + " (" + T.tasks(count) + ")"),
+      "DESCRIPTION:" + icsText(url ? T.icsOpen + url : T.icsReopen),
+      url ? "URL:" + url : null,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:" + icsText(T.icsAlarm + EXAM.title), "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ];
+    return lines.filter(Boolean).map(fold).join("\r\n") + "\r\n";
+  }
+  function downloadIcs(url, count, day) {
+    var blob = new Blob([makeIcs(url, count, day)], { type: "text/calendar;charset=utf-8" });
+    var a = el("a", { href: URL.createObjectURL(blob), download: "kertaus.ics" });
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  /* ---------- actions ---------- */
+  function onCheck(host) {
+    var empty = visible.filter(function (q) { return !String(state.answers[q.i] || "").trim(); });
+    if (!empty.length) { showCheck(); return; }
+    var nums = empty.map(function (q) { return q.i + 1; });
+    var list = nums.length === 1 ? String(nums[0]) : nums.slice(0, -1).join(", ") + T.and + nums[nums.length - 1];
+    ask(host, nums.length === 1 ? T.emptyOne(list) : T.emptyMany(list), T.checkAnyway, T.goBack, showCheck,
+      function () { document.getElementById("a" + empty[0].i).focus(); });
+  }
+  function showCheck() {
+    state.checked = true;
+    visible.forEach(function (q) {
+      var s = suggest(q);
+      if (state.marks[q.i] == null && s.pts != null) { state.marks[q.i] = s.pts; state.suggested[q.i] = true; }
+    });
+    save(); render();
+    document.getElementById("q" + visible[0].i).scrollIntoView();
+  }
+  function onReset() {
+    /* Starting over also clears the review rounds that came after this one. Otherwise missing
+       the same questions again on the same day would open the old, already checked review. */
+    try {
+      var reviews = "koe:" + examId + ":kertaus:", old = [storeKey];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k.indexOf(reviews) === 0 && Number(k.slice(k.lastIndexOf(":") + 1)) > round) old.push(k);
+      }
+      old.forEach(function (key) { localStorage.removeItem(key); });
+    } catch (e) {}
+    load(parseHash()); render(); window.scrollTo(0, 0);
+  }
+
+  /* No exam in the link, or it was cut off on the way. The school's language is unknown here. */
+  function broken() {
+    app.textContent = "";
+    app.appendChild(el("section", { class: "card" }, [
+      el("h1", { text: "Linkki ei toimi" }),
+      el("p", { text: "Linkki on ehkä katkennut. Pyydä aikuiselta uusi linkki tai avaa alkuperäinen linkki uudelleen." }),
+      el("p", { lang: "sv", text: "Länken fungerar inte. Den kan ha blivit avkortad. Be en vuxen om en ny länk eller öppna den ursprungliga länken på nytt." }),
+      el("p", { lang: "en", text: "This link does not work. It may have been cut off. Ask an adult for a new link, or open the original one again." })
+    ]));
+  }
+
+  function start() {
+    var at = parseHash(), data = INLINE || at.data;
+    if (!data && !EXAM) { broken(); return; }
+    if (data && data !== packed) {
+      try { EXAM = readExam(data); } catch (e) { EXAM = null; packed = ""; broken(); return; }
+      packed = data;
+      examId = hashOf(data);
+      T = TEXT[EXAM.school];
+      Q = EXAM.problems.map(function (p, i) {
+        return {
+          i: i, text: p.bonus ? p.text.replace(/^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, "") : p.text,
+          answer: p.answer, accept: p.accept, note: p.note, points: p.points, bonus: p.bonus, lines: p.lines,
+          explain: /^(selitä|perustele|förklara|motivera)|omin sanoin|med egna ord/i.test(p.text) || p.lines >= 3
+        };
+      });
+    }
+    load(at); render(); window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", start);
+  start();
+})();
+</script>
+</body>
+</html>

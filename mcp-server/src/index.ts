@@ -3,7 +3,8 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
 import { helsinkiToday, LANGUAGES, makeReviewCalendar, summary } from "./calendar";
-import { allowed, jsonRpcError, rateLimited, readCappedBody, tooLarge } from "./limits";
+import { expiredPage, packExam, pageHeaders, PACKED_EXAM, PAGE_HTML } from "./koe-page";
+import { allowed, FILE_TTL_SECONDS, jsonRpcError, MAX_CARDS, MAX_PAGE_DATA_CHARS, MAX_PROBLEMS, rateLimited, readCappedBody, tooLarge } from "./limits";
 import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SCHOOL_LANGUAGES, SheetError, sheetSummary } from "./sheet";
 import { countCall } from "./usage";
 
@@ -17,26 +18,25 @@ export interface Env {
 
 const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 
-/** Files are deleted by KV itself 24 hours after they are written. */
-export const FILE_TTL_SECONDS = 86_400;
 const CALENDAR_PATH = "/calendar/";
 const SHEET_PATH = "/sheet/";
-/** Items per call. A day's homework needs far fewer; the rest is headroom. */
-export const MAX_CARDS = 30;
-export const MAX_PROBLEMS = 30;
+/** The static answer page; the exam is in the fragment. */
+const PAGE_PATH = "/koe";
+/** The short link: /koe/<key> redirects to /koe#d=<packed exam>. */
+const PAGE_LINK_PATH = "/koe/";
 const MAX_KEYWORDS = 20;
 const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
 
-const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language). Use make_practice_sheet when the parent wants printable practice problems or a printable mock exam (mode "koe") before a test, and make_review_calendar when the parent wants reminders to review a topic over the next week. Both return a link that works for 24 hours. Never put the child's name or any other person's name in a tool call.`;
+const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language). Before a test, the default is a mock exam: ask the parent only for 1 or 2 photos (the teacher's handout, or the chapter summary page) or the pasted Wilma exam notice, call make_practice_sheet with mode "koe", and give the parent one link to forward to the child: answer_page_url. It is a plain web page where the child answers, checks and marks; it is not part of this chat, and the child never needs to use this assistant. Do not ask the parent to read Finnish aloud or to mark anything, and offer the printable version only as an option. Also use make_practice_sheet for printable practice problems, and make_review_calendar when the parent wants reminders to review a topic over the next week. Every link must be opened within 24 hours; an answer page that has been opened keeps working after that. Never put the child's name or any other person's name in a tool call.`;
 
-const MAKE_PRACTICE_SHEET_DESCRIPTION = `Make a printable A4 practice sheet for a child's homework in a Finnish or Swedish school (for example after a mistake in a Finnish math word problem), with the answers on a separate tear-off page, and return a link to it.
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Make a printable A4 practice sheet for a child's homework in a Finnish or Swedish school (for example after a mistake in a Finnish math word problem), with the answers on a separate tear-off page, and return a link to it. Before a test, make a mock exam (mode "koe"): a web page the parent forwards to the child, who answers and self-checks there, plus a printable version.
 
 Unlike a sheet you write yourself, the layout is fixed for printing: the child's page has no answers, keywords are glossed in the parent's language, and the answer page shows the answer the child's old mistake would give, so the parent can spot it.
 
-When to call: after you have written the practice problems for the child (variants of the mistakes you found, or a redo of the original task) and the parent wants a sheet to print. One call per sheet. Do not write the sheet's HTML yourself.
+When to call: after you have written the practice problems for the child (variants of the mistakes you found, or a redo of the original task) and the parent wants a sheet to print; or when a test is coming and the parent has sent material for a mock exam (see below). One call per sheet. Do not write the sheet's HTML yourself.
 
-What it does: page 1 is the child's sheet: the title, a name and date line, the keywords with their translations, each problem with work lines and an answer line, and the carry_over box if given. The answers, your hints for the parent and the trap answers go only on the tear-off page, so the child cannot see them. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it and print on A4 (or save it as PDF).
+What it does: page 1 is the child's sheet: the title, a name and date line, the keywords with their translations, each problem with work lines and an answer line, and the carry_over box if given. The answers, your hints for the parent and the trap answers go only on the tear-off page, so the child cannot see them. The link works for 24 hours, then the file is deleted. For a practice sheet, give the parent the link and tell them to open it and print on A4 (or save it as PDF).
 
 What to pass (the same JSON as the skill's sheet.json):
 - title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus" ("Övning" for a Swedish school).
@@ -48,11 +48,12 @@ What to pass (the same JSON as the skill's sheet.json):
 - carry_over: optional, up to 3 short reminders for the child from last time (each 80 characters or fewer), written for the child in the school's language, e.g. ["Lue koko tehtävä ennen kuin lasket", "Tarkista yksikkö"]. Turn last time's missed points into what to do, never into the answer: not "jäljellä = vähennyslasku". Printed in a small box at the end of the child's page, in both modes, titled "Muista viime kerrasta" (Swedish school: "Kom ihåg från förra gången"). Error codes (R1–R6, V1–V5) and the parent's language stay in the chat. More than 3, a longer one, Chinese characters or an error code is refused.
 - problems: 1 to 30. text = the problem in the school's language. level = optional label like "L1". parent_note = hint for the parent. answer = the correct answer. work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"). trap = the answer the child's old mistake would give, with trap_note saying which mistake.
 
-Mock exam (mode "koe"): when the parent sends the teacher's handout (moniste) or textbook pages before a test and wants a practice test the child does on paper. Write 8 to 12 questions only from that material, in the school's language with the handout's own words, mixing short answers, fill-ins, lists and one or two "Selitä omin sanoin" questions, no two with the same answer. Then pass:
+Mock exam (mode "koe"): when a test is coming. Ask the parent for 1 or 2 photos only, the teacher's handout (moniste) or the chapter summary page (Kertaus, Tiivistelmä, Sammanfattning), not the whole book, or the pasted Wilma exam notice. Write 8 to 12 questions only from that material, in the school's language with the material's own words, mixing short answers, fill-ins, lists and one or two "Selitä omin sanoin" questions, no two with the same answer. If a notice gives only topics, write basic questions on those topics and tell the parent that a photo of the summary page would make the exam closer to the real one. Then pass:
 - mode: "koe".
 - instructions: optional line for the child, e.g. "Vastaa kysymyksiin katsomatta monistetta."
-- for each problem: points (whole number 1–20, default 1; a list of three items is 3), answer, and accept = other answers that also count. bonus: true for an extra question that is not counted in the maximum.
+- for each problem: points (whole number 1–20, default 1; a list of three items is 3), answer, and accept = other answers that also count. Write answer and accept in the school's language and keep them short: the child reads them when checking. Separate the items of a list, and the alternatives in accept, with semicolons. bonus: true for an extra question that is not counted in the maximum.
 The child's page shows each question's points, the maximum and a blank for the score, without keywords or levels; work_lines defaults to 2. The answer key and a marking note (mark by meaning, no points off for spelling) go on the tear-off page in the parent's language.
+A mock exam returns two links. answer_page_url is the one to give first, and normally the only one: copy it exactly and add one short sentence in the family's language that they can forward with it. It is a plain web page: the child answers on the screen, compares with the model answers, marks the answers, and gets the list of missed questions with a link and a calendar reminder to repeat them in 3 days. The parent does not read Finnish aloud or mark anything. Never tell the child to use this chat. The link must be opened within 24 hours; the opened page and its review link keep working after that. What the child types and the points stay in that browser, so this server and this chat never see them. The review link and the calendar reminder hold the exam, its answers and the numbers of the missed questions, so a synced calendar copies them to its calendar service. If the parent chooses to say which questions were missed, make_review_calendar can plan reviews. url is the printable exam with the answer key, for the parent: mention it in one short closing line, or give it when asked. The answer page is in the school's language, so pass school_language: "sv" for a Swedish-language school. It shows carry_over at the top and parent_note under a closed heading for an adult, which the child can open. If answer_page_url is missing, the exam was too long for a link: the text result says what to do.
 
 A trap must differ from its answer (spaces, case and decimal comma vs point are ignored). If they are equal the tool refuses the whole sheet and names the problem: change that problem's numbers so the old mistake gives a different result, then call again.
 
@@ -86,8 +87,8 @@ const cardSchema = z.object({
 const problemSchema = z.object({
   level: z.string().max(20).optional().describe('Optional difficulty label, e.g. "L1".'),
   text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language. No real names."),
-  parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Answer page only."),
-  answer: z.string().max(MAX_FIELD).optional().describe("The correct answer. Answer page only."),
+  parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Not on the child's printed page; a mock exam's web page has it under a closed heading for an adult."),
+  answer: z.string().max(MAX_FIELD).optional().describe("The correct answer. Printed on the answer page only. Mock exam: in the school's language, shown to the child when checking."),
   work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
     .describe("Blank lines to work on. Default 4; 0 for a redo in the notebook."),
   trap: z.string().max(MAX_FIELD).optional()
@@ -95,7 +96,7 @@ const problemSchema = z.object({
   trap_note: z.string().max(MAX_FIELD).optional().describe("Which mistake the trap answer shows. Answer page only."),
   points: z.number().int().min(1).max(MAX_POINTS).optional()
     .describe('Mock exam only: points for this question, default 1 (a list of three items is 3).'),
-  accept: z.string().max(MAX_FIELD).optional().describe("Mock exam only: other answers that also count. Answer page only."),
+  accept: z.string().max(MAX_FIELD).optional().describe("Mock exam only: other answers that also count, in the school's language, separated by semicolons. Shown with the answer."),
   bonus: z.boolean().optional().describe("Mock exam only: an extra question, not counted in the maximum."),
 });
 
@@ -170,7 +171,7 @@ function buildServer(env: Env, origin: string): McpServer {
         school_language: z.enum(SCHOOL_LANGUAGES).optional()
           .describe('The school\'s language for the child\'s page: "fi" (default) or "sv".'),
         mode: z.enum(["harjoitus", "koe"]).optional()
-          .describe('"harjoitus" (default): practice sheet. "koe": mock exam with points, from the teacher\'s handout.'),
+          .describe('"harjoitus" (default): practice sheet. "koe": mock exam with points, from the teacher\'s handout, with a web page the child answers on.'),
         instructions: z.string().max(MAX_FIELD).optional().describe("Mock exam only: a line for the child above the questions."),
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
         subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
@@ -189,6 +190,8 @@ function buildServer(env: Env, origin: string): McpServer {
         summary: z.string(),
         problems: z.number(),
         expiresAt: z.string(),
+        answer_page_url: z.string().optional()
+          .describe("Mock exam only: the self-check answer page, the one link to give the parent, who forwards it to the child. Open it within 24 hours; the opened page keeps working."),
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
@@ -200,15 +203,32 @@ function buildServer(env: Env, origin: string): McpServer {
         if (!(e instanceof SheetError)) throw e;
         return { isError: true, content: [{ type: "text", text: e.message }] };
       }
+      const packed = sheet.mode === "koe" ? await packExam(sheet) : null;
+      const pageKey = packed !== null && packed.length <= MAX_PAGE_DATA_CHARS ? randomKey() : null;
       const key = randomKey();
       await env.FILES.put(key, html, { expirationTtl: FILE_TTL_SECONDS });
+      if (packed !== null && pageKey) await env.FILES.put(pageKey, packed, { expirationTtl: FILE_TTL_SECONDS });
       await countCall(env.USAGE, helsinkiToday(), "make_practice_sheet");
       const url = `${origin}${SHEET_PATH}${key}`;
       const line = sheetSummary(sheet.problems.length, sheet.mode === "koe");
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
+      let text = `${line}. Printable ${packed === null ? "sheet" : "exam"} (works for 24 hours): ${url}`;
+      const answerPage: { answer_page_url?: string } = {};
+      if (pageKey) {
+        answerPage.answer_page_url = `${origin}${PAGE_LINK_PATH}${pageKey}`;
+        text +=
+          `\nAnswer page for the child: ${answerPage.answer_page_url}` +
+          "\nGive the parent the answer page link first and ask them to forward it to the child. It is a plain web page: " +
+          "the child answers, checks and marks there. It must be opened within 24 hours; the opened page keeps working after that. " +
+          "The printable exam includes the answer key, so it is for the parent, if the family wants paper.";
+      } else if (packed !== null) {
+        text +=
+          `\nNo answer page for the child: this exam is too long to fit in a link (${packed.length} characters packed, at most ${MAX_PAGE_DATA_CHARS}). ` +
+          "The printable exam above is complete. To get an answer page, call again with fewer questions or shorter answers and notes.";
+      }
       return {
-        content: [{ type: "text", text: `${line}. Printable ${sheet.mode === "koe" ? "exam" : "sheet"} (works for 24 hours): ${url}` }],
-        structuredContent: { url, summary: line, problems: sheet.problems.length, expiresAt },
+        content: [{ type: "text", text }],
+        structuredContent: { url, summary: line, problems: sheet.problems.length, expiresAt, ...answerPage },
       };
     },
   );
@@ -263,7 +283,8 @@ const SHEET: FileKind = {
 
 async function handleFile(key: string, kind: FileKind, env: Env): Promise<Response> {
   const body = key ? await env.FILES.get(key) : null;
-  if (body === null) return new Response(`Not found. ${kind.what} links work for 24 hours.\n`, { status: 404 });
+  // The namespace also holds packed exams, which are for handlePageLink only.
+  if (body === null || PACKED_EXAM.test(body)) return new Response(`Not found. ${kind.what} links work for 24 hours.\n`, { status: 404 });
   return new Response(body, {
     headers: {
       "Content-Type": kind.contentType,
@@ -274,9 +295,25 @@ async function handleFile(key: string, kind: FileKind, env: Env): Promise<Respon
   });
 }
 
+/** Sends the short link on to the answer page. The exam goes in the fragment, which browsers keep to themselves. */
+async function handlePageLink(key: string, origin: string, env: Env): Promise<Response> {
+  const packed = key ? await env.FILES.get(key) : null;
+  // The namespace also holds sheets and calendars: only a packed exam may go into the link.
+  if (packed === null || !PACKED_EXAM.test(packed)) return expiredPage();
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${origin}${PAGE_PATH}#d=${packed}`,
+      "Cache-Control": "private, no-store",
+      "X-Robots-Tag": "noindex",
+      "Referrer-Policy": "no-referrer",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname } = new URL(request.url);
+    const { pathname, origin } = new URL(request.url);
     if (pathname === "/mcp") return handleMcp(request, env);
     const readable = request.method === "GET" || request.method === "HEAD";
     if (readable && pathname === OPENAI_CHALLENGE_PATH && env.OPENAI_APPS_CHALLENGE) {
@@ -289,6 +326,10 @@ export default {
     }
     if (readable && pathname.startsWith(SHEET_PATH)) {
       return handleFile(pathname.slice(SHEET_PATH.length), SHEET, env);
+    }
+    if (readable && pathname === PAGE_PATH) return new Response(PAGE_HTML, { headers: await pageHeaders() });
+    if (readable && pathname.startsWith(PAGE_LINK_PATH)) {
+      return handlePageLink(pathname.slice(PAGE_LINK_PATH.length), origin, env);
     }
     return new Response("Not found\n", { status: 404 });
   },

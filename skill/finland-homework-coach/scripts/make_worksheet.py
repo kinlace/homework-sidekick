@@ -6,6 +6,12 @@ Chinese/Finnish text renders through the browser's own fonts, so no font files a
 
 Usage:
     python make_worksheet.py sheet.json -o harjoitus.html
+    python make_worksheet.py koe.json -o koe.html --page vastaussivu.html    # mock exam only
+
+--page also writes the self-check answer page: one HTML file the child opens in a browser,
+answers on the screen, compares with the model answers and marks. It needs no network.
+It is built from ../assets/koe-page.html. The answers are packed inside the file, which hides
+them at a glance but does not protect them.
 
 sheet.json:
 {
@@ -57,8 +63,10 @@ the script refuses to build a sheet where they are equal, because such a problem
 show whether the mistake is fixed.
 """
 import argparse
+import base64
 import html
 import json
+import pathlib
 import re
 import sys
 
@@ -256,16 +264,67 @@ SCHOOL_TEXT = {
 }
 
 
+# The self-check answer page. The same file is served by the Worker (mcp-server/src/koe-page.ts).
+PAGE_TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "assets" / "koe-page.html"
+PAGE_SLOT = 'data-exam=""'
+
+
+def exam_payload(data):
+    """The exam as the answer page reads it: compact JSON. Same as examPayload() in koe-page.ts.
+
+    Call build() first: it refuses the sheets this function does not check.
+    """
+    out = {"s": data.get("school_language") or "fi", "l": data.get("language") or "zh"}
+    if data.get("title"):
+        out["t"] = str(data["title"])
+    if data.get("instructions"):
+        out["i"] = str(data["instructions"])
+    if data.get("carry_over"):
+        out["k"] = data["carry_over"]
+    out["p"] = []
+    for i, p in enumerate(data["problems"], 1):
+        q = {"q": str(p["text"])}
+        for short, name in (("a", "answer"), ("c", "accept"), ("n", "parent_note")):
+            if p.get(name):
+                q[short] = str(p[name])
+        q["p"] = points(p, i)
+        q["w"] = int(p.get("work_lines", 2))
+        if p.get("bonus"):
+            q["b"] = 1
+        out["p"].append(q)
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
+def build_page(data):
+    if data.get("mode") != "koe":
+        sys.exit("--page makes the answer page of a mock exam; it needs \"mode\": \"koe\"")
+    try:
+        template = PAGE_TEMPLATE.read_text(encoding="utf-8")
+    except OSError:
+        sys.exit(f"--page needs the template {PAGE_TEMPLATE}, which is missing")
+    if template.count(PAGE_SLOT) != 1:
+        sys.exit(f"{PAGE_TEMPLATE} must have exactly one {PAGE_SLOT}")
+    packed = base64.urlsafe_b64encode(exam_payload(data).encode("utf-8")).decode("ascii").rstrip("=")
+    return template.replace(PAGE_SLOT, f'data-exam="j{packed}"')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("json_path")
     ap.add_argument("-o", "--out", default="harjoitus.html")
+    ap.add_argument("--page", metavar="HTML", help="mock exam only: also write the self-check answer page here")
     a = ap.parse_args()
     with open(a.json_path, encoding="utf-8") as f:
         data = json.load(f)
+    sheet = build(data)
+    page = build_page(data) if a.page else None
     with open(a.out, "w", encoding="utf-8") as f:
-        f.write(build(data))
+        f.write(sheet)
     print(f"Wrote {a.out} ({len(data['problems'])} problems). Open in a browser and print on A4.")
+    if page:
+        with open(a.page, "w", encoding="utf-8") as f:
+            f.write(page)
+        print(f"Wrote {a.page}. The answer page: open in a browser, answer on the screen.")
 
 
 if __name__ == "__main__":

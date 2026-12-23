@@ -20,7 +20,7 @@ cd site && python3 -m http.server 8000
 | 文件 | 说明 |
 |---|---|
 | `index.html` | 落地页。CSS 和 JS 都写在页面里。 |
-| `privacy.html` | 隐私说明，中文在上、英文在下，可用于 OpenAI 插件目录提交。 |
+| `privacy.html` | 只做跳转，指向正式的隐私说明 https://parentrecap.com/privacy/homework-coach/ 。正文只在那边维护。 |
 | `downloads/finland-homework-coach-chatgpt-plugin.zip` | ChatGPT 插件包，从 `dist/` 复制。 |
 | `downloads/finland-homework-coach.zip` | Claude Skill 包，从 `dist/` 复制。 |
 | `downloads/demo-harjoitus-{zh,en,fi}.html` | 示例 A4 变式小卷（虚构），每种语言一份，用 `make_worksheet.py` 按 `language` 生成，示例区的按钮链接到它。 |
@@ -32,7 +32,6 @@ cd site && python3 -m http.server 8000
 - **媒体文件**（另一个 agent 在做，放到 `media/` 下这些文件名即可，不用改代码）：
   - `promo.mp4`（1080×1920 竖版，约 40 秒）和 `promo-poster.png`。缺视频时，首屏显示封面图；封面图也缺时，显示 `demo-homework.png`，说明文字是"示例作业（虚构）"。视频能加载时才替换成播放器。
   - `img-1.png` … `img-4.png`（1080×1440）。缺哪张就隐藏哪张的图片框，卡片只留文字；四张都缺时改成两列纯文字卡片。只缺一部分时卡片高度会不齐，四张到齐后就整齐了。
-- **联系邮箱**：`privacy.html` 里写的是 `[联系邮箱待填]`，提交插件目录前要填上。
 - **网址**：页面里没有写死域名；`og:image` 用的是相对路径，微信分享卡片要显示图片的话，发布时最好改成完整的 https 地址。
 - **下载大小**：按钮下写的"约 20 KB / 约 19 KB"是当前版本，zip 更新后要手动改。
 

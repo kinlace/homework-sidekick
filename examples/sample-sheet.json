@@ -2,6 +2,7 @@
   "title": "Harjoitus – sanalliset tehtävät",
   "subtitle": "应用题练习（家长：这三题都在练 jäljellä / kertaa，算法不难，关键是读懂题）",
   "date": "2026-12-03",
+  "language": "zh",
   "keywords": [["jäljellä", "剩下"], ["yhteensä", "一共"], ["kertaa enemmän", "多几倍"]],
   "problems": [
     {"level": "L1", "text": "Ainolla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on jäljellä?", "parent_note": "jäljellä=剩下，用减法", "answer": "24 − 9 = 15. Vastaus: 15 euroa.", "work_lines": 3},

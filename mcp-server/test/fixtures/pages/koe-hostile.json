@@ -1,0 +1,1 @@
+{"s":"fi","l":"zh","t":"</script><script>alert(1)</script> \"x\" & 'y'","i":"<img src=x onerror=alert(2)>","p":[{"q":"\" onfocus=\"alert(3)\" <b>a</b> \\ 𝟚 😀\n\tuusi rivi","a":"</main><svg onload=alert(4)>","c":"<a href=javascript:alert(5)>x</a>","n":"提示 <iframe src=//x>","p":1,"w":0},{"q":"Laske: 2 − 7","a":"-5","p":1,"w":1}]}

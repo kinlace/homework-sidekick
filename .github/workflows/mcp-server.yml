@@ -7,6 +7,8 @@ on:
     paths:
       - "mcp-server/**"
       - "plugin/finland-homework-coach/skills/finland-homework-coach/scripts/**"
+      - "plugin/finland-homework-coach/skills/finland-homework-coach/assets/**"
+      - "skill/finland-homework-coach/**"
       - ".github/workflows/mcp-server.yml"
 
 permissions:
