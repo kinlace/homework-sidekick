@@ -40,7 +40,7 @@ describe("make_practice_sheet over MCP", () => {
     const { child } = sheetPages(html);
     expect(child).toContain(`<h1>${sample.title}</h1>`);
     expect(child).toContain("<span>Päivä: 2026-12-03</span>");
-    expect(child).toContain("<div class='kw'>🔑 <b>jäljellä</b> – 剩下 · <b>yhteensä</b> – 一共 · <b>kertaa enemmän</b> – 多几倍</div>");
+    expect(child).toContain("<div class='kw'>🔑 <b>jäljellä</b> – 剩下 · <b>yhteensä</b> – 一共 · <b>kaksi kertaa niin paljon</b> – 两倍那么多</div>");
     for (const [i, p] of sample.problems.entries()) {
       expect(child).toContain(`<span class='lvl'>${p.level}</span>${i + 1}. ${p.text}</div>`);
     }

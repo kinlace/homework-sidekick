@@ -449,8 +449,8 @@ describe("everyday practice", () => {
     expect(sv.text).toContain("4 uppgifter");
     sv.press("Kontrollera svaren");
     expect(sv.text).toContain("Kontrollera i boken eller i lärarens rättning.");
-    expect(after.text).toContain("Löytyi 2/3.");
-    expect(sv.text).toContain("Hittade 2/3.");
+    expect(after.text).toContain("Löytyi 2. Vertaa itse");
+    expect(sv.text).toContain("Hittade 2. Jämför själv");
     expect(sv.text).not.toMatch(/poäng|prov/i);
   });
 
