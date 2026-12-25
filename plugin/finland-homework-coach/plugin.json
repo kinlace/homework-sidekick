@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "finland-homework-coach",
-  "version": "0.9.0",
-  "description": "Helps immigrant parents in Finland coach their child through Finnish or Swedish homework in 5 to 10 minutes a day: explains the task, finds the real cause of each mistake, gives a step-by-step coaching card and plans day 1, 3 and 7 reviews.",
+  "version": "0.10.0",
+  "description": "Helps immigrant parents in Finland with everyday Finnish or Swedish homework: explains the task in their own language, finds the real cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews.",
   "keywords": [
     "education",
     "parents",
@@ -15,16 +15,16 @@
       "interface": {
         "displayName": "Homework Sidekick",
         "shortDescription": "Finnish homework for parents",
-        "longDescription": "For immigrant parents in Finland who can't read their child's Finnish or Swedish homework. Take a photo of the homework, a test, a textbook page or a Wilma message. Homework Sidekick explains in your own language what the task asks, finds the real cause of each mistake (the Finnish wording or the math itself), and gives you a 5-minute coaching card: one thing to praise, then guiding questions so your child works it out on their own instead of copying an answer. It also plans short spoken reviews on day 1, 3 and 7, and makes a printable practice sheet and phone calendar reminders. Before a test, send 1 or 2 photos of the teacher's handout or the chapter summary page, or paste the exam notice. You get a link to a mock exam to forward to your child: a plain web page where your child answers, checks the answers and sees which questions to repeat in 3 days. You don't mark anything. A printable version with a separate answer key is available if you prefer paper.\n\nFor everyday homework, your child works in their own notebook. The mock exam page has no chat, no AI and no sign-in. This tool is for parents, not for children.",
+        "longDescription": "For immigrant parents in Finland who can't read their child's Finnish or Swedish homework. On any school day, take a photo of the homework, a marked test, a textbook page or a Wilma message. Homework Sidekick explains in your own language what the task asks and finds the real cause of each mistake: the Finnish wording or the math itself.\n\nWhen something went wrong, you get a short card for tonight and one link to forward to your child: a plain web page with 3 similar problems. Your child answers, checks the answers and sees what to repeat in 3 days. You don't read Finnish aloud or mark anything. If you would rather go through it together, ask how to explain it and you get guiding questions, so your child works it out instead of copying an answer.\n\nBefore a test, send 1 or 2 photos of the teacher's handout or the chapter summary page, or paste the exam notice, and the link is a mock exam. It can also plan short spoken reviews on day 1, 3 and 7 with phone calendar reminders. Printable versions have the answers on a separate page.\n\nHomework itself stays in your child's notebook. The page you forward has no chat, no AI and no sign-in. This tool is for parents, not for children.",
         "category": "Education & Research",
         "capabilities": [
           "Read",
           "Write"
         ],
         "defaultPrompt": [
-          "Here's a photo of my child's homework. What went wrong, and how do I explain it tonight?",
+          "Here's a photo of my child's homework. What went wrong, and what can we do tonight?",
           "Help me understand this Wilma message from the teacher. Do I need to reply?",
-          "My child has a test next week. Here's the teacher's handout: make a practice test and a short review plan."
+          "My child has a test next week. Here's the teacher's handout: make a practice test."
         ],
         "developerName": "Zhao Hanbo",
         "logo": "./assets/logo.png",
@@ -37,10 +37,16 @@
         "test_cases": {
           "positive": [
             {
+              "description": "Everyday homework: a practice page to forward",
+              "prompt": "My child got this wrong in today's homework: 'Eetulla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on jäljellä?' They wrote 24 + 9 = 33. What went wrong, and give my child something short to practise tonight.",
+              "tools_triggered": "make_practice_sheet",
+              "expected_behavior": "Explains in English that jäljellä means 'left over', so the task is a subtraction (24 − 9 = 15), and calls make_practice_sheet without mode \"koe\", with about 3 similar problems in Finnish. Gives the parent answer_page_url to forward to the child, with one sentence to send along, and says to open it within 24 hours. The answers to the practice problems are not shown in the chat. Opening the link shows a plain web page in Finnish with no chat, where the answers appear only after checking."
+            },
+            {
               "description": "Practice sheet for a math mistake",
               "prompt": "My child got this wrong: 'Liisalla on 52 euroa. Hän ostaa kirjan, joka maksaa 27 euroa. Paljonko rahaa on jäljellä?' They answered 35. Explain the mistake and make me a printable practice sheet with 3 similar problems.",
               "tools_triggered": "make_practice_sheet",
-              "expected_behavior": "Explains the borrowing mistake in subtraction (52 − 27 = 25, not 35), then calls make_practice_sheet with 3 similar Finnish word problems and their answers, and returns the download link to an A4 sheet with a separate answer page. No names of real people appear in the problems."
+              "expected_behavior": "Explains the borrowing mistake in subtraction (52 − 27 = 25, not 35), then calls make_practice_sheet with 3 similar Finnish word problems and their answers. Because the parent asked for a printable sheet, gives the link to the A4 sheet (url) with a separate answer page; the page for the child (answer_page_url) may be offered too. No names of real people appear in the problems."
             },
             {
               "description": "Review calendar for a Finnish word",
@@ -61,10 +67,10 @@
               "expected_behavior": "Calls make_practice_sheet with 3 short Finnish word problems about adding euros, each with an answer, and returns the download link to the HTML sheet."
             },
             {
-              "description": "Coaching card, then both files",
+              "description": "Coaching card, practice page and reminders",
               "prompt": "My child keeps writing 'kolmekymmentäviisi' when they mean 53. Give me a 5-minute plan for tonight, a practice sheet and review reminders.",
               "tools_triggered": "make_practice_sheet, make_review_calendar",
-              "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, and returns both links."
+              "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, and returns the practice page link to forward to the child (answer_page_url) and the calendar link."
             },
             {
               "description": "Mock exam from the teacher's handout",
@@ -102,15 +108,15 @@
         "countries": [
           "FI"
         ],
-        "release_notes": "The mock exam now comes with a web page. Before a test, the parent sends 1 or 2 photos of the teacher's handout or the chapter summary page, or pastes the exam notice, and gets a link to forward to the child. It opens a plain web page with no chat, AI, sign-in or analytics: the child answers, compares with the model answers, marks each question and gets the missed questions to repeat in 3 days, with a link and a calendar reminder. Typed answers and points stay in that browser. The link must be opened within 24 hours; an opened page keeps working. The printable exam with a separate answer key is still available for parents who prefer paper.",
+        "release_notes": "Everyday practice now comes with a web page too, not only the mock exam. After homework with mistakes, the parent gets a link to forward to the child: a plain web page with about 3 similar problems, which the child answers and checks alone. It uses the same page as the mock exam, without points: no chat, AI, sign-in or analytics, and typed answers stay in that browser. The link must be opened within 24 hours; an opened page keeps working. The printable sheet with a separate answer page is still available. The descriptions now start from everyday homework, and some Finnish and Swedish wording is clearer.",
         "translations": {
           "zh-CN": {
-            "subtitle": "看懂芬兰语作业，教孩子自己想",
-            "description": "给在芬兰的移民家长用，尤其是看不懂芬兰语或瑞典语的华人家长。拍下孩子的作业、试卷、课本页或 Wilma 消息，它用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算。\n\n最后给一张今日辅导卡：先夸孩子做对的一步，再一级一级地提问，让孩子自己想出来，尽量不直接给答案。还会安排第 1、3、7 天的口头复习，并生成可打印的同类题练习纸和手机日历提醒。\n\n考试前，发 1–2 张老师讲义或本章小结页的照片，或贴上考试通知，就能拿到一份模拟卷的链接。你转发给孩子，孩子在一个普通网页上做题、自己对答案，看到哪几题 3 天后要再做一遍。你不用批改。想用纸做，也可以要打印版，答案单独一页。\n\n平时的作业，家长每天 5 到 10 分钟，孩子在自己的作业本上做。模拟卷网页里没有聊天，没有 AI，也不用登录。这是给家长用的工具，不面向儿童。"
+            "subtitle": "每天的芬兰语作业，拍一张就看懂",
+            "description": "给在芬兰的移民家长用，尤其是看不懂芬兰语或瑞典语的华人家长。平时拍下孩子的作业、批改过的卷子、课本页或 Wilma 消息，它用你的语言讲清楚题目在问什么、错在哪里，分清是没读懂芬兰语还是不会算。\n\n有错题时，你会拿到一张今晚的小卡片，和一个可以转发给孩子的链接：普通网页上的 3 道同类小题。孩子自己做、自己对答案，看到哪几题 3 天后要再做一遍。你不用念芬兰语，也不用批改。想自己带孩子过一遍，就问它怎么讲，它会给你一级一级的提问，让孩子自己想出来。\n\n考试前，发 1–2 张老师讲义或本章小结页的照片，或贴上考试通知，链接里就是一份模拟卷。还可以安排第 1、3、7 天的口头复习和手机日历提醒。要纸质版也行，答案单独一页。\n\n作业本身，孩子还是在作业本上做。转发的网页里没有聊天，没有 AI，也不用登录。这是给家长用的工具，不面向儿童。"
           },
           "fi-FI": {
             "subtitle": "Läksyapua vanhemmille",
-            "description": "Maahanmuuttajavanhemmille Suomessa, jotka eivät lue lapsen suomen- tai ruotsinkielisiä läksyjä. Ota kuva läksystä, kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja löytää virheen todellisen syyn: jäikö suomenkielinen sana ymmärtämättä vai meneekö laskeminen väärin.\n\nSaat 5 minuutin ohjauskortin: yksi asia, josta kehua, ja kysymyksiä, joiden avulla lapsi löytää vastauksen itse. Lisäksi lyhyet suulliset kertaukset päivinä 1, 3 ja 7, tulostettava harjoitusmoniste ja muistutukset puhelimen kalenteriin.\n\nLähetä ennen koetta 1–2 kuvaa opettajan monisteesta tai luvun tiivistelmäsivusta tai liitä koeilmoitus. Saat linkin harjoituskokeeseen, jonka voit lähettää lapselle. Se on tavallinen verkkosivu: lapsi vastaa, tarkistaa vastauksensa itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse tarkistaa mitään. Saat kokeen myös tulostettavana, vastaukset erillisellä sivulla.\n\nLäksyt lapsi tekee omaan vihkoonsa. Koesivulla ei ole keskustelua, tekoälyä eikä kirjautumista. Työkalu on tarkoitettu vanhemmille, ei lapsille."
+            "description": "Maahanmuuttajavanhemmille Suomessa, jotka eivät ymmärrä lapsen suomen- tai ruotsinkielisiä läksyjä. Ota tavallisena koulupäivänä kuva läksystä, tarkistetusta kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja löytää virheen todellisen syyn: jäikö suomenkielinen sana ymmärtämättä vai meneekö laskeminen väärin.\n\nJos jokin meni väärin, saat lyhyen kortin illaksi ja linkin, jonka voit lähettää lapselle: tavallisen verkkosivun, jolla on 3 samanlaista tehtävää. Lapsi vastaa, tarkistaa vastauksensa itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea suomea ääneen eikä tarkistaa mitään. Jos haluat käydä tehtävän läpi yhdessä, kysy, miten sen voi selittää, niin saat kysymyksiä, joiden avulla lapsi löytää vastauksen itse.\n\nLähetä ennen koetta 1–2 kuvaa opettajan monisteesta tai luvun tiivistelmäsivusta tai liitä koeilmoitus, niin linkistä avautuu harjoituskoe. Lisäksi saat lyhyet suulliset kertaukset päivinä 1, 3 ja 7 ja muistutukset puhelimen kalenteriin. Tehtävät voi myös tulostaa, vastaukset erillisellä sivulla.\n\nLäksyt lapsi tekee omaan vihkoonsa. Lapselle lähetettävällä sivulla ei ole keskustelua, tekoälyä eikä kirjautumista. Työkalu on tarkoitettu vanhemmille, ei lapsille."
           }
         }
       }

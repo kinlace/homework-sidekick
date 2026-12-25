@@ -1,4 +1,4 @@
-// The self-check answer page of a mock exam ("koe").
+// The self-check answer page of a mock exam ("koe") or of everyday practice problems.
 //
 // The page itself is one static file, shared with make_worksheet.py --page. The exam travels in
 // the URL fragment, which browsers never send to a server, so nothing is stored beyond the
@@ -24,7 +24,11 @@ export const PACKED_EXAM = /^z[A-Za-z0-9_-]+$/;
  * the sheets this function does not check.
  */
 export function examPayload(data: Sheet): string {
+  // Everyday practice ("m": 1) has no points, and a one-line answer that the page can check:
+  // work_lines is for paper.
+  const koe = data.mode === "koe";
   return JSON.stringify({
+    m: koe ? undefined : 1,
     s: data.school_language || "fi",
     l: data.language || "zh",
     t: data.title || undefined,
@@ -35,9 +39,9 @@ export function examPayload(data: Sheet): string {
       a: p.answer || undefined,
       c: p.accept || undefined,
       n: p.parent_note || undefined,
-      p: p.points ?? 1,
-      w: Math.trunc(p.work_lines ?? 2),
-      b: p.bonus ? 1 : undefined,
+      p: koe ? (p.points ?? 1) : 1,
+      w: koe ? Math.trunc(p.work_lines ?? 2) : 1,
+      b: koe && p.bonus ? 1 : undefined,
     })),
   });
 }

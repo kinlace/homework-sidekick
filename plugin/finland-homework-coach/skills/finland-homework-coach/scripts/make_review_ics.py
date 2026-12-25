@@ -68,7 +68,7 @@ CAL_TEXT = {
         "title": lambda n: f"🍚 Ruokapöytäkertaus: {n} {'kysymys' if n == 1 else 'kysymystä'} (30 s / kysymys)",
         "alarm": "Kysy lapselta tänään muutama nopea kysymys",
         "next": "✓ Oikein: pidä seuraava muistutus  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
-        "last": "✓ Oikein: kysy vielä kerran noin päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+        "last": "✓ Oikein: kysy vielä kerran noin viikon päästä  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
         "early_tag": "[Päivä 1/3] ", "last_tag": "[Päivä 7] ",
     },
 }

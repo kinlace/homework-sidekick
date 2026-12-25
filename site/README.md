@@ -23,22 +23,20 @@ cd site && python3 -m http.server 8000
 | `privacy.html` | 只做跳转，指向正式的隐私说明 https://parentrecap.com/privacy/homework-coach/ 。正文只在那边维护。 |
 | `downloads/finland-homework-coach-chatgpt-plugin.zip` | ChatGPT 插件包，从 `dist/` 复制。 |
 | `downloads/finland-homework-coach.zip` | Claude Skill 包，从 `dist/` 复制。 |
-| `downloads/demo-harjoitus-{zh,en,fi}.html` | 示例 A4 变式小卷（虚构），每种语言一份，用 `make_worksheet.py` 按 `language` 生成，示例区的按钮链接到它。 |
+| `downloads/demo-harjoitus-{zh,en,fi}.html` | 示例 A4 变式小卷（虚构），每种语言一份，用 `make_worksheet.py` 按 `language` 生成，问答"能打印吗"里链接到它。 |
 | `downloads/demo-kertaus-{zh,en,fi}.ics` | 示例复习提醒（12/4、12/6、12/10），每种语言一份，用 `make_review_ics.py --language` 生成。 |
-| `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。示例区使用。 |
-| `media/exam-page.png` | 首屏图：真实答题网页的截图，卷子是 `examples/sample-koe.json`（虚构），三种语言共用。答题网页改版后要重新截。 |
+| `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。页面已不用。 |
+| `media/practice-page.png` | 真实练习网页的截图（虚构题目），三种语言共用。练习网页改版后要重新截。 |
+| `media/og.png` | 分享链接时显示的图（1200×630），英文首屏。首屏改了要重新截。 |
 
 ## 还是占位的东西
 
-- **媒体文件**（另一个 agent 在做，放到 `media/` 下这些文件名即可，不用改代码）：
-  - `img-1.png` … `img-4.png`（1080×1440）。缺哪张就隐藏哪张的图片框，卡片只留文字；四张都缺时改成两列纯文字卡片。只缺一部分时卡片高度会不齐，四张到齐后就整齐了。
-- **网址**：页面里没有写死域名；`og:image` 用的是相对路径，微信分享卡片要显示图片的话，发布时最好改成完整的 https 地址。
-- **下载大小**：按钮下写的"约 20 KB / 约 19 KB"是当前版本，zip 更新后要手动改。
+- **网址**：只有 `og:image` 写死了正式地址。
+- **下载大小**：折叠说明里写着两个 zip 的 KB 数，zip 更新后要改。
 
 ## 已知限制
 
 - 微信内置浏览器一般不能下载 zip，所以页面写明首次安装要用电脑浏览器。
-- "复制"按钮先用 `document.execCommand('copy')`（微信里可用），再试 Clipboard API；都不行时会展开全文并全选，提示家长长按拷贝。没在真实的微信 iOS / Android 上测过。
 
 ## 在 claude.ai artifact 上的下载（2026-12-04）
 artifact 的沙盒 iframe 不允许 `<a download>`，页面声明了 `downloads` + `assets` 能力，由页尾脚本调用 `downloads.save()`。
@@ -48,6 +46,6 @@ artifact 的沙盒 iframe 不允许 `<a download>`，页面声明了 `downloads`
 
 ## 三种语言
 
-页面有 English / 中文 / Suomi 三个版本，顶栏切换，各自完整独立，不混排。默认按网址里的 `#en` `#zh` `#fi`，其次是上次选的语言，再其次按浏览器语言，都没有就用英文。中文版的配图带中文字，英文和芬兰语版不用配图。
+页面有 English / 中文 / Suomi 三个版本，顶栏切换，各自完整独立，不混排。默认按网址里的 `#en` `#zh` `#fi`，其次是上次选的语言，再其次按浏览器语言，都没有就用英文。
 
 正式地址是 https://parentrecap.com/homework-sidekick/（`kinlace/parent-recap-site` 仓库的 `homework-sidekick/` 目录，从这里复制过去，连同两个安装包）。上架资料的 websiteURL 指向它。

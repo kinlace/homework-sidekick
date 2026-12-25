@@ -22,14 +22,14 @@ Both tools have the same classification:
 
 ### `make_practice_sheet`
 
-Makes a printable A4 practice sheet, or a mock exam (`mode: "koe"`) from the teacher's handout, chapter summary page or exam notice. The child's printed page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
+Makes practice problems for the child as a web page to forward (`answer_page_url`) and a printable A4 sheet (`url`): everyday practice by default, or a mock exam (`mode: "koe"`) from the teacher's handout, chapter summary page or exam notice. The child's printed page has no answers; answers, hints for the parent and "trap" answers are on a separate tear-off page.
 
 Input:
 
 | Field | Type | Notes |
 |---|---|---|
-| `mode` | `harjoitus` \| `koe`, optional | Default `harjoitus` (practice sheet). `koe` makes a mock exam: each question shows its points, the header shows the maximum and a blank for the score, keywords and levels are left out, `work_lines` defaults to 2, and the tear-off page carries the answer key and a marking note in the parent's language. |
-| `instructions` | string, optional | Mock exam only: a line for the child above the questions. |
+| `mode` | `harjoitus` \| `koe`, optional | Default `harjoitus` (everyday practice, usually 3 problems, no points). `koe` makes a mock exam: each question shows its points, the header shows the maximum and a blank for the score, keywords and levels are left out, `work_lines` defaults to 2, and the tear-off page carries the answer key and a marking note in the parent's language. |
+| `instructions` | string, optional | A line for the child above the questions, on the web page and on a printed mock exam. |
 | `title` | string, optional | Shown to the child, in the school's language. Default "Harjoitus" ("Övning" with `school_language: "sv"`). |
 | `subtitle` | string, optional | Note for the parent, answer page only. |
 | `date` | string, optional | e.g. `2026-12-02`; left out, the sheet has a blank date line. |
@@ -37,13 +37,13 @@ Input:
 | `school_language` | `fi` \| `sv`, optional | The school's language for the words the tool prints on the child's page: name, date and answer lines, the mock-exam score line and the `carry_over` box title. Default `fi`. |
 | `keywords` | array of [school word, translation], optional | Glossed on the child's page. |
 | `carry_over` | array of strings, optional | Short reminders for the child from last time, in the school's language, e.g. "Lue koko tehtävä ennen kuin lasket" or "Tarkista yksikkö". They must not give an answer away; error codes (R1–R6, V1–V5) and the parent's language stay in the chat. At most 3 strings of at most 80 characters, no Chinese characters, no error codes. Printed in a small box at the end of the child's page, in both modes, titled "Muista viime kerrasta" (Swedish school: "Kom ihåg från förra gången"). Left out, the sheet is unchanged. |
-| `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`; mock exam only: `points` (whole number 1 to 20, default 1), `accept` (other answers that count), `bonus` (not counted in the maximum). |
+| `problems` | array, 1 to 30 | Each: `text` (required, school language), `level`, `parent_note`, `answer`, `work_lines` (0 to 20, default 4), `trap` (the answer the child's earlier mistake would give), `trap_note`, `accept` (other answers that count, on the web page and on a printed mock exam); mock exam only: `points` (whole number 1 to 20, default 1), `bonus` (not counted in the maximum). |
 
 Text fields are at most 500 characters.
 
 Output: a text line such as "Practice sheet with 3 problems, answers on a tear-off page" (or "Mock exam with 10 questions, answer key on a tear-off page") and `url`, a link to the HTML sheet (`text/html`, file name `harjoitus.html`), valid for 24 hours.
 
-A mock exam also returns `answer_page_url`, the link the parent forwards to the child. It opens a plain web page in the school's language: the child answers, sees the model answers after checking, marks each question, and gets the missed questions with a link and a calendar reminder to repeat them in 3 days. The page has no chat, AI, sign-in, analytics or network calls, and what the child types and the points stay in that browser. The review link and the calendar reminder contain the exam, its answers and the numbers of the missed questions. The short link must be opened within 24 hours. The opened page keeps working, because the exam is in the URL fragment, which browsers don't send to a server. The answers are packed there, not protected. `answer_page_url` is left out when the exam is too long for a link (over 7,800 packed characters); the text result says so and `url` still works.
+Both modes also return `answer_page_url`, the link the parent forwards to the child. It opens a plain web page in the school's language: the child answers, sees the model answers after checking, marks each question, and gets the missed questions with a link and a calendar reminder to repeat them in 3 days. The page has no chat, AI, sign-in, analytics or network calls, and what the child types and the marks stay in that browser. The review link and the calendar reminder contain the questions, the answers and the numbers of the missed questions. The short link must be opened within 24 hours. The opened page keeps working, because the questions are in the URL fragment, which browsers don't send to a server. The answers are packed there, not protected. `answer_page_url` is left out when the sheet is too long for a link (over 7,800 packed characters); the text result says so and `url` still works.
 
 ### `make_review_calendar`
 

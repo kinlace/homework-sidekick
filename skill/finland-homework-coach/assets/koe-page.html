@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!--
-  Self-check answer page for a mock exam ("mode": "koe"). One shared template:
+  Self-check answer page for a mock exam ("mode": "koe") or everyday practice problems
+  (no mode, "m": 1 in the data: no points, no exam words). One shared template:
   the Worker (mcp-server/src/koe-page.ts) serves it at /koe and the exam arrives in the
   URL fragment; make_worksheet.py with its page option fills data-exam below for a file on disk.
   Keep the skill/ and plugin/ copies identical (check_python.py checks it).
@@ -22,7 +23,7 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:,">
-<title>Harjoituskoe</title>
+<title>Harjoitus</title>
 <style>
   :root {
     --bg: #f6f4ef; --card: #ffffff; --ink: #1f2a30; --muted: #5b6870;
@@ -63,7 +64,8 @@
   }
   .q-text { flex: 1 1 auto; margin: 4px 0 0; font-weight: 600; }
   .q-tags { margin: 8px 0 10px 46px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .q-body { margin-left: 46px; }
+  .q-body { margin: 8px 0 0 46px; }
+  .q-tags + .q-body { margin-top: 0; }
   @media (max-width: 420px) { .q-tags, .q-body { margin-left: 0; } }
   label.field-label { display: block; font-size: .95rem; color: var(--muted); margin-bottom: 4px; }
   input[type=text], textarea {
@@ -163,7 +165,7 @@
       noModel: "Tähän ei ole mallivastausta. Tarkista koealueen materiaalista.",
       markGroup: "Merkitse itse: ", right: "✓ Oikein", notYet: "✗ Ei vielä",
       markPrompt: "Merkitse itse: oikein vai ei vielä?",
-      stateRight: "Oikein, ", stateNot: "Ei vielä, 0 pistettä", statePart: "Osittain, ", auto: " (ehdotus, voit muuttaa)",
+      stateRight: "Oikein, ", stateNot: "Ei vielä, 0 pistettä", statePart: "Osittain oikein, ", auto: " (ehdotus, voit muuttaa)",
       partial: "Osapisteet:", less: "Yksi piste vähemmän", more: "Yksi piste enemmän",
       adult: "Aikuiselle",
       missing: "Vastaus puuttuu.",
@@ -191,14 +193,20 @@
       wechat: "Olet WeChatissa. Avaa sivu ensin selaimessa: paina ⋯ ja valitse 在浏览器打开 (Open in Browser). Muuten kalenterimuistutus ei toimi, eivätkä vastauksesi siirry mukana.",
       icsNote: "Kalenteritiedosto tehdään tällä laitteella.",
       icsLink: " Siinä on linkki kertaukseen.",
-      icsNoLink: " Siinä ei ole linkkiä: avaa silloin sama tiedosto uudelleen.",
+      icsNoLink: " Siinä ei ole linkkiä: kun on kertauksen aika, avaa tämä sivu uudelleen.",
       allRight: "Kaikki oikein, ei kerrattavaa!",
       icsOpen: "Avaa kertaus: ", icsReopen: "Avaa sama sivu uudelleen ja valitse Avaa kertaus nyt.", icsAlarm: "Kertauksen aika: ",
       and: " ja ",
       emptyOne: function (l) { return "Tehtävä " + l + " on vielä tyhjä. Haluatko silti tarkistaa?"; },
       emptyMany: function (l) { return "Tehtävät " + l + " ovat vielä tyhjiä. Haluatko silti tarkistaa?"; },
       checkAnyway: "Tarkista silti", goBack: "Palaa vastaamaan",
-      resetAsk: "Aloitetaanko alusta? Vastaukset pyyhitään tältä laitteelta.", resetYes: "Kyllä, aloita alusta", cancel: "Peruuta"
+      resetAsk: "Aloitetaanko alusta? Vastaukset pyyhitään tältä laitteelta.", resetYes: "Kyllä, aloita alusta", cancel: "Peruuta",
+      practice: {
+        found: function (a, b) { return "Löytyi " + a + "/" + b + ". Vertaa itse mallivastaukseen ja merkitse."; },
+        title: "Harjoitus", stored: "Vastauksesi tallentuvat vain tälle laitteelle. Niitä ei lähetetä minnekään.", whole: "Kaikki tehtävät", score: "Oikein: ",
+        noModel: "Tähän ei ole mallivastausta. Tarkista kirjasta tai opettajan korjauksista.",
+        stateRight: "Oikein", stateNot: "Ei vielä"
+      }
     },
     sv: {
       title: "Övningsprov",
@@ -246,14 +254,20 @@
       wechat: "Du är i WeChat. Öppna sidan i webbläsaren först: tryck på ⋯ och välj 在浏览器打开 (Open in Browser). Annars fungerar inte påminnelsen i kalendern, och dina svar följer inte med.",
       icsNote: "Kalenderfilen skapas på den här enheten.",
       icsLink: " Den har en länk till repetitionen.",
-      icsNoLink: " Den har ingen länk: öppna då samma fil på nytt.",
+      icsNoLink: " Den har ingen länk: öppna den här sidan på nytt när det är dags att repetera.",
       allRight: "Allt rätt, inget att repetera!",
       icsOpen: "Öppna repetitionen: ", icsReopen: "Öppna samma sida på nytt och välj Öppna repetitionen nu.", icsAlarm: "Dags att repetera: ",
       and: " och ",
       emptyOne: function (l) { return "Uppgift " + l + " är fortfarande tom. Vill du kontrollera ändå?"; },
       emptyMany: function (l) { return "Uppgifterna " + l + " är fortfarande tomma. Vill du kontrollera ändå?"; },
       checkAnyway: "Kontrollera ändå", goBack: "Fortsätt svara",
-      resetAsk: "Vill du börja om? Svaren raderas från den här enheten.", resetYes: "Ja, börja om", cancel: "Avbryt"
+      resetAsk: "Vill du börja om? Svaren raderas från den här enheten.", resetYes: "Ja, börja om", cancel: "Avbryt",
+      practice: {
+        found: function (a, b) { return "Hittade " + a + "/" + b + ". Jämför själv med modellsvaret och markera."; },
+        title: "Övning", stored: "Dina svar sparas bara på den här enheten. De skickas inte någonstans.", whole: "Alla uppgifter", score: "Rätt: ",
+        noModel: "Det finns inget modellsvar här. Kontrollera i boken eller i lärarens rättning.",
+        stateRight: "Rätt", stateNot: "Inte än"
+      }
     }
   };
 
@@ -405,8 +419,8 @@
     if (!problems.length) throw new Error("no questions");
     var school = raw.s === "sv" ? "sv" : "fi";
     return {
-      school: school, parent: raw.l === "en" || raw.l === "fi" ? raw.l : "zh",
-      title: str(raw.t, 500) || TEXT[school].title, instructions: str(raw.i),
+      school: school, practice: raw.m === 1, parent: raw.l === "en" || raw.l === "fi" ? raw.l : "zh",
+      title: str(raw.t, 500) || (raw.m === 1 ? TEXT[school].practice : TEXT[school]).title, instructions: str(raw.i),
       carry: (Array.isArray(raw.k) ? raw.k : []).slice(0, 3).map(function (c) { return str(c, 200); }).filter(Boolean),
       problems: problems
     };
@@ -644,7 +658,7 @@
       el("h1", { id: "title", text: EXAM.title }),
       EXAM.instructions ? el("p", { text: EXAM.instructions }) : null,
       el("div", { class: "meta" }, [
-        el("span", { class: "pill", text: T.max + total(false) }),
+        EXAM.practice ? null : el("span", { class: "pill", text: T.max + total(false) }),
         bmax ? el("span", { class: "pill bonus", text: T.bonusMax(bmax) }) : null,
         el("span", { class: "pill", text: T.tasks(visible.length) })
       ]),
@@ -714,7 +728,7 @@
         el("span", { class: "q-num", "aria-hidden": "true", text: String(n) }),
         el("p", { class: "q-text", id: "qt" + q.i }, [el("span", { class: "sr-only", text: T.task(n) + ". " }), q.text])
       ]),
-      el("div", { class: "q-tags" }, [
+      EXAM.practice ? null : el("div", { class: "q-tags" }, [
         q.bonus ? el("span", { class: "pill bonus", text: T.bonus }) : null,
         el("span", { class: "pill", text: T.points(q.points) })
       ]),
@@ -733,8 +747,9 @@
     }
     box("", T.yours, raw.trim() ? raw : T.blank, !raw.trim());
     if (q.answer) box(" model", T.model, q.answer);
-    if (q.accept) box(" model", T.accept, q.accept);
     var s = suggest(q);
+    /* everyday practice stays short: a right answer needs no list of other right answers */
+    if (q.accept && !(EXAM.practice && s.ok)) box(" model", T.accept, q.accept);
     wrap.appendChild(el("p", { class: "hint" + (s.ok ? " ok" : ""), text: s.msg }));
 
     var stateLine = el("p", { class: "q-state", "aria-live": "polite" });
@@ -761,7 +776,7 @@
       }
       stateLine.className = "q-state" + (m == null ? "" : m === q.points ? " ok" : m === 0 ? " yet" : " part");
       stateLine.textContent = m == null ? T.markPrompt
-        : (m === q.points ? T.stateRight + T.points(m) : m === 0 ? T.stateNot : T.statePart + m + " / " + q.points + " p") + auto;
+        : (m === q.points ? T.stateRight + (EXAM.practice ? "" : T.points(m)) : m === 0 ? T.stateNot : T.statePart + m + " / " + q.points + " p") + auto;
     }
     refresh();
     wrap.appendChild(row);
@@ -821,7 +836,7 @@
        A file on disk has no address to share: its link would show the folder and user name. */
     var url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname + hashFor(ids, due, round + 1) : null;
     add(el("p", { text: T.again(shortDate(due)) }));
-    add(el("p", { text: T.soon }));
+    if (!EXAM.practice) add(el("p", { text: T.soon }));
     /* Many Android phones have no app that opens an .ics file, and only Safari hands one to the
        calendar on an iPhone. Google Calendar comes first where the file is likely to get stuck. */
     var google = googleLink(url, ids.length, due);
@@ -973,7 +988,7 @@
       try { EXAM = readExam(data); } catch (e) { EXAM = null; packed = ""; broken(); return; }
       packed = data;
       examId = hashOf(data);
-      T = TEXT[EXAM.school];
+      T = EXAM.practice ? Object.assign({}, TEXT[EXAM.school], TEXT[EXAM.school].practice) : TEXT[EXAM.school];
       Q = EXAM.problems.map(function (p, i) {
         return {
           i: i, text: p.bonus ? p.text.replace(/^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, "") : p.text,

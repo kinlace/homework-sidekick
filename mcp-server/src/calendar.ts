@@ -45,7 +45,7 @@ const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string;
     title: (n) => `🍚 Ruokapöytäkertaus: ${n} ${n === 1 ? "kysymys" : "kysymystä"} (30 s / kysymys)`,
     alarm: "Kysy lapselta tänään muutama nopea kysymys",
     next: "✓ Oikein: pidä seuraava muistutus  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
-    last: "✓ Oikein: kysy vielä kerran noin päivänä 14  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
+    last: "✓ Oikein: kysy vielä kerran noin viikon päästä  ✗ Väärin: kysy huomenna uudelleen toisin sanoin",
     early_tag: "[Päivä 1/3] ",
     last_tag: "[Päivä 7] ",
   },

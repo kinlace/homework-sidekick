@@ -430,3 +430,33 @@ describe("languages", () => {
     expect(sv).toEqual(fi);
   });
 });
+
+describe("everyday practice", () => {
+  const practice = (over = {}) => ({
+    m: 1, s: "fi", l: "en",
+    p: [q({ q: "Paljonko on jäljellä?", a: "18 euroa", c: "18; 18 €" }), q({ q: "Montako sivua viikossa?", a: "84 sivua", c: "84" }), q({ q: "Tee uudelleen vihkoon: kirja s.68 T.1", a: undefined }), q({ q: "Luettele kolme.", a: "sade; lumi; rae" })],
+    ...over,
+  });
+
+  it("has no points and no exam words, before or after the check", () => {
+    const page = openPage({ hash: link(practice()) });
+    expect(page.text).toContain("4 tehtävää");
+    const after = checked(practice(), ["18 €", "12", "tehty", "sade, lumi"]);
+    for (const text of [page.text, after.text]) expect(text).not.toMatch(/piste|koe|Koe/);
+    expect(after.text).toContain("Tarkista kirjasta tai opettajan korjauksista.");
+    const sv = openPage({ hash: link(practice({ s: "sv" })) });
+    sv.answer(1, "18"); sv.answer(2, "12"); sv.answer(3, "klart"); sv.answer(4, "sade, lumi");
+    expect(sv.text).toContain("4 uppgifter");
+    sv.press("Kontrollera svaren");
+    expect(sv.text).toContain("Kontrollera i boken eller i lärarens rättning.");
+    expect(after.text).toContain("Löytyi 2/3.");
+    expect(sv.text).toContain("Hittade 2/3.");
+    expect(sv.text).not.toMatch(/poäng|prov/i);
+  });
+
+  it("recognises a number without the unit through accept", () => {
+    const page = checked(practice(), ["18", "84 sivua", "", ""]);
+    expect(hint(page, 1)).toContain("näyttää oikealta");
+    expect(hint(page, 2)).toContain("näyttää oikealta");
+  });
+});

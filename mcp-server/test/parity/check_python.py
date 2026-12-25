@@ -9,7 +9,7 @@ Runs the skill's make_worksheet.py on every fixture in test/fixtures/sheets/*.js
 and compares the result with test/fixtures/sheets/<name>.html, or, for a sheet the
 script refuses, its error message with test/fixtures/sheets/<name>.error.
 
-Runs it with --page on every mock exam ("koe") there and compares the exam data inside the
+Runs it with --page on every sheet there that is not refused and compares the exam data inside the
 answer page with test/fixtures/pages/<name>.json. The rest of the page must be the shared
 template, byte for byte.
 
@@ -110,7 +110,7 @@ def check_pages(update: bool) -> int:
     failed = 0
     PAGES.mkdir(exist_ok=True)
     for path in sorted(SHEETS.glob("*.json")):
-        if json.loads(path.read_text(encoding="utf-8")).get("mode") != "koe" or path.with_suffix(".error").exists():
+        if path.with_suffix(".error").exists():
             continue
         got = run_page(path)
         golden = PAGES / path.name

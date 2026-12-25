@@ -33,8 +33,8 @@ function noise(n: number, seed: number): string {
 }
 
 describe("answer page data, parity with make_worksheet.py --page", () => {
-  it("has a page for every mock exam that is not refused", () => {
-    expect(Object.keys(pages).length).toBeGreaterThanOrEqual(5);
+  it("has a page for every sheet that is not refused", () => {
+    expect(Object.keys(pages).length).toBeGreaterThanOrEqual(12);
   });
   for (const path of Object.keys(pages)) {
     const name = path.replace("./fixtures/pages/", "");
@@ -73,15 +73,19 @@ describe("the answer page link", () => {
     expect(location.href.length).toBeLessThan(8_000);
   });
 
-  it("keeps practice sheets exactly as before: no page, no extra file, the same text", async () => {
-    const before = (await env.FILES.list()).keys.length;
+  it("comes with everyday practice too, marked as practice and without points", async () => {
     const result = await makeSheet(sample);
     const out = result.structuredContent!;
-    expect(Object.keys(out)).toEqual(["url", "summary", "problems", "expiresAt"]);
-    expect(result.content[0].text).toBe(
-      `Practice sheet with 3 problems, answers on a tear-off page. Printable sheet (works for 24 hours): ${out.url}`,
-    );
-    expect((await env.FILES.list()).keys.length).toBe(before + 1);
+    expect(result.content[0].text).toContain(`Printable sheet (works for 24 hours): ${out.url}`);
+    expect(result.content[0].text).toContain(`Answer page for the child: ${out.answer_page_url}`);
+    const { json } = await examBehind(out.answer_page_url!);
+    const exam = JSON.parse(json);
+    expect(exam.m).toBe(1);
+    expect(exam.p).toHaveLength(3);
+    // Points and work lines are not for everyday practice, and the trap answer is for the parent only.
+    for (const p of exam.p) expect([p.p, p.w, p.b]).toEqual([1, 1, undefined]);
+    for (const p of sample.problems as { trap_note?: string }[]) if (p.trap_note) expect(json).not.toContain(p.trap_note);
+    expect(JSON.parse((await examBehind((await makeSheet(koeZh)).structuredContent!.answer_page_url!)).json)).not.toHaveProperty("m");
   });
 
   it("stores the packed exam for 24 hours, then says in three languages that the link has expired", async () => {

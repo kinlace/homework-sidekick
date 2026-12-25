@@ -6,7 +6,7 @@ Chinese/Finnish text renders through the browser's own fonts, so no font files a
 
 Usage:
     python make_worksheet.py sheet.json -o harjoitus.html
-    python make_worksheet.py koe.json -o koe.html --page vastaussivu.html    # mock exam only
+    python make_worksheet.py koe.json -o koe.html --page vastaussivu.html    # also the page for the child
 
 --page also writes the self-check answer page: one HTML file the child opens in a browser,
 answers on the screen, compares with the model answers and marks. It needs no network.
@@ -274,7 +274,11 @@ def exam_payload(data):
 
     Call build() first: it refuses the sheets this function does not check.
     """
-    out = {"s": data.get("school_language") or "fi", "l": data.get("language") or "zh"}
+    # Everyday practice ("m": 1) has no points, and a one-line answer that the page can check:
+    # work_lines is for paper.
+    koe = data.get("mode") == "koe"
+    out = {} if koe else {"m": 1}
+    out.update(s=data.get("school_language") or "fi", l=data.get("language") or "zh")
     if data.get("title"):
         out["t"] = str(data["title"])
     if data.get("instructions"):
@@ -287,17 +291,15 @@ def exam_payload(data):
         for short, name in (("a", "answer"), ("c", "accept"), ("n", "parent_note")):
             if p.get(name):
                 q[short] = str(p[name])
-        q["p"] = points(p, i)
-        q["w"] = int(p.get("work_lines", 2))
-        if p.get("bonus"):
+        q["p"] = points(p, i) if koe else 1
+        q["w"] = int(p.get("work_lines", 2)) if koe else 1
+        if koe and p.get("bonus"):
             q["b"] = 1
         out["p"].append(q)
     return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
 def build_page(data):
-    if data.get("mode") != "koe":
-        sys.exit("--page makes the answer page of a mock exam; it needs \"mode\": \"koe\"")
     try:
         template = PAGE_TEMPLATE.read_text(encoding="utf-8")
     except OSError:
@@ -312,7 +314,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("json_path")
     ap.add_argument("-o", "--out", default="harjoitus.html")
-    ap.add_argument("--page", metavar="HTML", help="mock exam only: also write the self-check answer page here")
+    ap.add_argument("--page", metavar="HTML", help="also write the self-check answer page here")
     a = ap.parse_args()
     with open(a.json_path, encoding="utf-8") as f:
         data = json.load(f)

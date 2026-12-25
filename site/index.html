@@ -4,818 +4,241 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Homework Sidekick</title>
-<meta name="description" content="For parents of children at school in Finland: before a test, send 1–2 photos of the teacher's handout to ChatGPT or Claude and get a link (a file in Claude) to forward. Your child answers a mock exam in Finnish on a web page and checks it there; you don't mark anything. Homework photos work too.">
+<meta name="description" content="For parents of children at school in Finland: take a photo of the homework, a marked test or a Wilma message. See what it asks and how to help tonight, in your own language, and forward a short practice page your child checks alone.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Homework Sidekick">
-<meta property="og:description" content="Before each test, send 1–2 photos and forward one link. Your child does the mock exam and checks it.">
-<meta property="og:image" content="media/demo-homework.png">
+<meta property="og:description" content="Finnish homework, explained in your own language. One photo a day.">
+<meta property="og:image" content="https://parentrecap.com/homework-sidekick/media/og.png">
 <style>
-:root {
-  --bg: #f7f5f0;
-  --surface: #ffffff;
-  --surface-2: #eef2f7;
-  --text: #1c2430;
-  --muted: #5b6573;
-  --line: #dfe3ea;
-  --accent: #1f4e9c;
-  --accent-ink: #ffffff;
-  --accent-soft: #e3ebf8;
-  --warm: #b4431f;
-  --ok: #2f7d4f;
-  --code-bg: #fbfaf6;
-  --shadow: 0 1px 2px rgba(20,30,50,.06), 0 6px 20px rgba(20,30,50,.06);
-  --radius: 14px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #12161d;
-    --surface: #1a2029;
-    --surface-2: #202835;
-    --text: #e8ecf2;
-    --muted: #a3adbb;
-    --line: #2e3745;
-    --accent: #8db4f5;
-    --accent-ink: #0f1a2c;
-    --accent-soft: #22324c;
-    --warm: #f19a78;
-    --ok: #79c99a;
-    --code-bg: #161b23;
-    --shadow: none;
-  }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
-}
-a { color: var(--accent); }
-img, video { max-width: 100%; display: block; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
-section { padding: 40px 0; }
-section + section { border-top: 1px solid var(--line); }
-h1, h2, h3 { line-height: 1.3; margin: 0 0 12px; }
-h1 { font-size: 28px; letter-spacing: .01em; }
-h2 { font-size: 23px; }
-h3 { font-size: 18px; }
-p { margin: 0 0 12px; }
-.muted { color: var(--muted); }
-.small { font-size: 14px; }
-.fi { font-style: italic; }
-
-/* top bar */
-.top { padding: 14px 0; }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { font-weight: 700; text-decoration: none; color: var(--text); display: flex; align-items: center; gap: 8px; }
-.brand .dot { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); color: var(--accent-ink);
-  display: inline-grid; place-items: center; font-size: 15px; }
-.top nav a { font-size: 14px; text-decoration: none; color: var(--muted); margin-left: 14px; }
-
-/* hero */
-.hero { padding-top: 16px; border-top: none; }
-.hero-grid { display: grid; gap: 28px; }
-.eyebrow { display: inline-block; font-size: 13px; color: var(--accent); background: var(--accent-soft);
-  padding: 3px 10px; border-radius: 999px; margin-bottom: 14px; }
-.lead { font-size: 17px; color: var(--muted); }
-.cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 8px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px;
-  padding: 10px 18px; border-radius: 12px; font-size: 16px; font-weight: 600; text-decoration: none;
-  border: 1px solid transparent; cursor: pointer; font-family: inherit; }
-.btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
-.media-frame { width: 100%; max-width: 320px; margin: 0 auto; border-radius: 18px; overflow: hidden;
-  background: var(--surface-2); box-shadow: var(--shadow); aspect-ratio: 9 / 16; position: relative; }
-.media-frame img { width: 100%; height: 100%; object-fit: cover; }
-.media-frame.is-fallback { aspect-ratio: 3 / 4; }
-.media-frame.is-fallback img { object-fit: contain; background: #d4cbbd; }
-.media-caption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
-
-/* features */
-.features { display: grid; gap: 16px; margin-top: 20px; }
-.feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  overflow: hidden; box-shadow: var(--shadow); }
-.feature figure { margin: 0; background: var(--surface-2); aspect-ratio: 3 / 4; }
-.feature figure img { width: 100%; height: 100%; object-fit: cover; }
-.feature figure.missing { display: none; }
-.feature .body { padding: 16px 18px 18px; }
-.feature .num { font-size: 13px; color: var(--accent); font-weight: 700; }
-.feature p { color: var(--muted); margin: 0; }
-
-/* prompt box */
-.steps { counter-reset: s; list-style: none; padding: 0; margin: 16px 0 20px; display: grid; gap: 10px; }
-.steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 52px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 12px; }
-.steps li::before { content: counter(s); position: absolute; left: 14px; top: 12px; width: 26px; height: 26px;
-  border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 14px;
-  display: grid; place-items: center; }
-.prompt-box { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  box-shadow: var(--shadow); overflow: hidden; }
-.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
-.prompt-head span { font-size: 14px; color: var(--muted); }
-.prompt-text { margin: 0; padding: 14px 16px; max-height: 260px; overflow: auto; -webkit-overflow-scrolling: touch;
-  white-space: pre-wrap; word-break: break-word; font-family: inherit; font-size: 14px; line-height: 1.6;
-  background: var(--code-bg); -webkit-user-select: text; user-select: text; }
-.prompt-box.expanded .prompt-text { max-height: none; }
-.prompt-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px 8px 16px;
-  border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.linkbtn { background: none; border: none; color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; padding: 6px 0; }
-.copy-status { font-size: 14px; color: var(--ok); margin: 0; padding: 0 16px; }
-.copy-status:not(:empty) { padding: 10px 16px; border-bottom: 1px solid var(--line); }
-.note { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; font-size: 15px; margin-top: 16px; }
-.note.warm { background: transparent; border: 1px dashed var(--warm); }
-
+:root{--paper:#fdfcf9;--paper2:#eaf1f9;--page:#fff;--ink:#10294a;--ink2:#334a68;--muted:#54687f;--line:#d0dcea;--lamp:#f4ae3d;--accent:#0b4596;--on:#fff;--bezel:#0c1b30;--red:#c8402f;--mark:#ffe1a3;
+--sky:linear-gradient(#d9e8f8 0%,#eef3f6 58%,#fcefd8 100%);
+--night:linear-gradient(#0f2c56 0,#1c4a88 calc(100% - 130px),#6f7fb0 calc(100% - 60px),#c997a0 calc(100% - 24px),#f3bd85 100%);
+--lift:0 1px 2px rgba(16,41,74,.08),0 24px 48px -22px rgba(16,41,74,.38);
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+--serif:ui-serif,"Iowan Old Style",Palatino,Georgia,serif;
+--hand:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0f1826;--paper2:#0a111c;--page:#23344d;--ink:#e8eef6;--ink2:#c3cedc;--muted:#97a6b9;--line:#28374d;--accent:#8fbdf7;--on:#0c1b30;--bezel:#34455e;--red:#ff8b7a;--mark:#6b4d13;
+--sky:linear-gradient(#13233b,#0f1826);--night:linear-gradient(#0a1a33 0,#15345f calc(100% - 130px),#3f4c78 calc(100% - 60px),#7d6272 calc(100% - 24px),#a57e5c 100%);--lift:none;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+.wrap{max-width:1120px;margin:auto;padding-inline:20px}
+h1{font-size:clamp(36px,4.6vw,58px);line-height:1.18;font-weight:650;letter-spacing:-.01em}
+h2{font-size:clamp(27px,3vw,40px);line-height:1.28;font-weight:650}
+h3{font-size:20px;line-height:1.4;font-weight:650}
+:lang(en)>h1,:lang(en) h1,:lang(en) h2,:lang(fi) h1,:lang(fi) h2{font-family:var(--serif)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:6px}
+.nb{white-space:nowrap}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none}.brand svg{width:32px;height:32px;flex:none}
+.langs{display:flex}
+.langs button{font:500 15px var(--sans);color:var(--muted);background:none;border:0;min-height:44px;padding:0 9px;cursor:pointer;white-space:nowrap}
+.langs button[aria-pressed=true]{color:var(--ink);font-weight:650;box-shadow:inset 0 -3px var(--lamp)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 26px;border-radius:12px;font-weight:650;text-decoration:none;text-align:center;background:var(--accent);color:var(--on)}
+.btn:hover{filter:brightness(1.08)}
+.link{display:inline-flex;align-items:center;min-height:54px;color:var(--ink);font-weight:600;text-underline-offset:6px;text-decoration-color:var(--lamp);text-decoration-thickness:2px}
+.lede{font-size:19px;color:var(--ink2);max-width:27em}
+.fine{font-size:15px;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:30px}
+/* hero: one worksheet, one word */
+.hero{background:var(--sky);padding:36px 0 112px;overflow:hidden}
+.hero .wrap{display:grid;gap:60px;align-items:center}
+.hero .lede{margin-top:22px}.hero .fine{margin-top:12px}
+.sheet{position:relative;max-width:500px;width:100%;margin:auto;background:var(--page);border-radius:6px;box-shadow:var(--lift);padding:32px 28px 88px;transform:rotate(1.4deg)}
+.sheet .no{font:600 15px var(--serif);color:var(--muted)}
+.sheet .q{font:500 clamp(21px,2.4vw,27px)/1.55 var(--serif);margin-top:6px}
+mark{background:var(--mark);color:inherit;padding:2px 6px;margin:0 -2px;border-radius:5px}
+.hand{font:400 30px/1.3 var(--hand);color:var(--accent);margin-top:20px;display:flex;align-items:center;gap:18px}
+.hand svg{width:32px;height:32px;color:var(--red);flex:none}
+.gloss{position:absolute;right:0;bottom:-54px;background:var(--ink);color:var(--paper);border-radius:16px;padding:15px 22px;transform:rotate(-1.4deg);box-shadow:var(--lift);max-width:310px}
+.gloss b{display:block;font-size:22px;line-height:1.4}.gloss>span{font-size:16px;opacity:.88}
+.gloss:before{content:"";position:absolute;top:-9px;left:112px;width:20px;height:20px;background:inherit;transform:rotate(45deg);border-radius:3px}
+section{padding:84px 0}
+.moments ol{display:grid;margin-top:34px}
+.moments li{border-top:1px solid var(--line);padding:24px 0;display:grid;gap:4px;align-content:start}
+.moments .w{color:var(--accent);font-weight:650}.moments p{color:var(--ink2)}
+/* what the child opens */
+.child{background:var(--paper2)}
+.child .wrap{display:grid;gap:44px;align-items:center}
+.child .lede{margin-top:18px}
+.phone{margin:auto;width:100%;max-width:300px;border:10px solid var(--bezel);border-radius:42px;overflow:hidden;box-shadow:var(--lift);background:#f6f4ef}
+.phone img{display:block;width:100%;height:auto}
 /* install */
-.install-grid { display: grid; gap: 16px; margin-top: 16px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
-  box-shadow: var(--shadow); }
-.card ol { padding-left: 22px; margin: 10px 0 14px; }
-.card ol li { margin-bottom: 6px; }
-.kbd { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; background: var(--surface-2);
-  padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); white-space: nowrap; }
-.dl-meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
-
-/* demo */
-.demo-grid { display: grid; gap: 22px; margin-top: 16px; }
-.chat { display: grid; gap: 12px; }
-.bubble-parent { justify-self: end; max-width: 88%; background: var(--accent); color: var(--accent-ink);
-  padding: 10px 14px; border-radius: 16px 16px 4px 16px; font-size: 15px; }
-.bubble-photo { justify-self: end; width: 68%; max-width: 300px; border-radius: 12px; overflow: hidden;
-  border: 1px solid var(--line); }
-.bubble-ai { background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 16px 4px;
-  padding: 14px 14px 16px; font-size: 15px; box-shadow: var(--shadow); min-width: 0; }
-.tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0 12px; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 6px; vertical-align: top; }
-th { color: var(--muted); font-weight: 600; font-size: 13px; }
-td:first-child, th:first-child { width: 2.2em; text-align: center; }
-td:nth-child(2) { min-width: 8.6em; }
-td:nth-child(2) b { white-space: nowrap; }
-.fixcard { margin: 12px 0 0; padding: 14px; border-radius: 12px; background: var(--code-bg);
-  border: 1px solid var(--line); white-space: pre-wrap; word-break: break-word;
-  font-family: inherit; font-size: 14.5px; line-height: 1.7; }
-.fixcard.tonight { border-left: 4px solid var(--accent); }
-.fixcard.review { border-left: 4px solid var(--ok); }
-.label { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--muted);
-  margin: 16px 0 0; }
-.demo-files { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-
-/* faq */
-details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; margin-bottom: 10px; }
-summary { cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none; position: relative; padding-right: 24px; }
-summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; position: absolute; right: 0; top: 12px; font-size: 20px; color: var(--muted); }
-details[open] summary::after { content: "–"; }
-details .ans { padding-bottom: 14px; color: var(--muted); }
-details .ans p:last-child { margin-bottom: 0; }
-
-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; font-size: 14px; color: var(--muted); }
-footer a { margin-right: 16px; }
-
-@media (min-width: 720px) {
-  h1 { font-size: 40px; }
-  h2 { font-size: 28px; }
-  section { padding: 56px 0; }
-  .features { grid-template-columns: repeat(2, 1fr); }
-  .install-grid { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 960px) {
-  .hero-grid { grid-template-columns: 1.25fr 1fr; align-items: center; }
-  .features { grid-template-columns: repeat(4, 1fr); }
-  .features.no-img { grid-template-columns: repeat(2, 1fr); }
-  .demo-grid { grid-template-columns: 340px 1fr; align-items: start; }
-  .demo-left { position: sticky; top: 16px; }
-  .zero-grid .prompt-box { margin-top: 0; }
-  .zero-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; align-items: start; }
-}
-.dl-toast { position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 20px); max-width: min(92vw, 420px);
-  background: var(--text); color: var(--bg); padding: 10px 14px; border-radius: 10px; font-size: 14px;
-  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50; }
-.dl-toast.on { opacity: 1; transform: translate(-50%, 0); }
-
-.langs { display: flex; gap: 4px; flex-wrap: wrap; }
-.langs button { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: transparent; color: var(--muted); }
-.langs button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.top .wrap { flex-wrap: wrap; }
-.brand .dot { font-size: 11px; }
+.steps{display:grid;gap:24px;margin-top:34px}
+.steps li{display:grid;grid-template-columns:46px 1fr;align-items:start;gap:12px;font-size:19px;line-height:1.5}
+.steps .n{font:600 34px/1 var(--serif);color:var(--accent)}.steps .n:after{content:"";display:block;width:24px;height:3px;background:var(--lamp);margin-top:7px}
+.folds{margin-top:40px;border-bottom:1px solid var(--line)}
+details{border-top:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:62px;padding:12px 0;font-weight:600;font-size:18px;line-height:1.45}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";flex:none;width:9px;height:9px;margin:0 6px 4px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+.ans{padding:0 0 24px;color:var(--ink2);max-width:44em}.ans>*+*{margin-top:12px}
+.ans ol{list-style:decimal;padding-left:1.3em}.ans li+li{margin-top:6px}
+.faq{padding-top:0}.faq .folds{margin-top:26px}
+.end{background:var(--night);color:#fff;text-align:center;padding:92px 20px 150px}.end .btn{background:#f4ae3d;color:#10294a;margin-top:28px}
+footer{padding:30px 0 44px;font-size:15px;color:var(--muted)}footer .wrap{display:grid;gap:8px}footer a{color:inherit}footer p:first-child a{display:inline-block;padding:8px 18px 8px 0}
+.dl-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);max-width:min(90vw,420px);background:#10294a;color:#fff;border-radius:12px;padding:12px 18px;opacity:0;pointer-events:none}.dl-toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:900px){
+.hero{padding:72px 0 136px}.hero .wrap{grid-template-columns:1.18fr 1fr;gap:56px}
+.sheet{padding:34px 30px 60px}.gloss{right:-14px;bottom:-48px}.gloss:before{left:34px}
+section{padding:104px 0}
+.moments ol{grid-template-columns:repeat(3,1fr);gap:40px}.moments li{padding:22px 0 0;border-top:3px solid var(--lamp)}
+.child .wrap{grid-template-columns:1fr 1.25fr;gap:72px}
+.steps{grid-template-columns:repeat(3,1fr);gap:36px}.steps li{grid-template-columns:1fr;align-content:start}
+.faq{padding-top:0}.end{padding-block:104px 160px}}
+@media (max-width:420px){.top .wrap{gap:6px}.brand{gap:8px;white-space:nowrap}.brand .nm{font-size:15px}.langs button{padding:0 6px;font-size:14px}}
+@media (max-width:374px){.wrap{padding-inline:16px}.brand svg{width:26px;height:26px}.brand{gap:6px}.brand .nm{font-size:13px}.langs button{padding:0 3px;font-size:12.5px}}
+@media print{.end{background:none;color:inherit}}
 </style>
-<script>
-function imgMissing(img) {
-  var fig = img.closest ? img.closest('figure') : img.parentNode;
-  if (fig) fig.className += ' missing';
-  var grid = document.getElementById('features');
-  if (grid && grid.querySelectorAll('figure:not(.missing)').length === 0) grid.className += ' no-img';
-}
-</script>
 </head>
 <body>
-<div data-page="en">
-<header class="top">
-<div class="wrap">
-<a class="brand" href="#en"><span class="dot" aria-hidden="true">HS</span>Homework Sidekick</a>
-<nav><a href="#install-en">Install</a><a href="#demo-en">Example</a><a href="#faq-en">FAQ</a></nav>
-<div class="langs" role="group" aria-label="Language / 语言 / Kieli">
-<button type="button" data-set="en">English</button><button type="button" data-set="zh">中文</button><button type="button" data-set="fi">Suomi</button>
-</div>
-</div>
-</header>
+<div data-page="en" lang="en">
+<header class="top"><div class="wrap"><a class="brand" href="#en"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#10294a"/><path d="M16 19h32M16 31h20" stroke="#fdfcf9" stroke-width="5" stroke-linecap="round"/><path d="M22 45l6 6 14-14" fill="none" stroke="#f4ae3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">Homework Sidekick</span></a>
+<div class="langs" role="group" aria-label="Language / 语言 / Kieli"><button type="button" data-set="en" lang="en">English</button><button type="button" data-set="zh" lang="zh-CN">中文</button><button type="button" data-set="fi" lang="fi">Suomi</button></div></div></header>
 <main>
-<section class="hero">
-<div class="wrap hero-grid">
-<div>
-<span class="eyebrow">For parents of children at school in Finland · a few days before a test</span>
-<h1>Before each test,<br>send a photo, forward a link.</h1>
-<p class="lead">In Finland the teacher writes the test (koe), and what it covers is in a handout or a Wilma message, in Finnish. Send 1–2 photos of the handout, or of the chapter's summary page, to ChatGPT or Claude. You get a mock exam in the teacher's own words: a link in ChatGPT, a file in Claude. Forward it to your child, who answers on the page, checks the answers there and sees which questions to repeat in 3 days. You don't read Finnish aloud, and you don't mark anything.</p>
-<div class="cta-row">
-<a class="btn btn-primary" href="#install-en">Get it in ChatGPT</a>
-<a class="btn btn-ghost" href="#try-en">Try without installing</a>
-</div>
-<p class="small muted">You use the chat; your child only opens the exam page. It's free and needs no new account: it works in your own ChatGPT or Claude. You can also print the exam, and homework photos work too.</p>
-</div>
-<div>
-<div class="media-frame is-fallback"><img src="media/exam-page.png" alt="The exam page on a phone: the child's answer, the model answer and buttons to mark it right or not yet"></div>
-<p class="media-caption">What your child opens: answer, compare, mark (made-up exam)</p>
-</div>
-</div>
-</section>
-<section id="what-en">
-<div class="wrap">
-<h2>What it does</h2>
-<div class="features no-img">
-<article class="feature"><div class="body"><div class="num">01</div><h3>Send 1–2 photos, get a link</h3><p>Send the handout (<span class="fi">moniste</span>) or the chapter's summary page, or paste the test notice from Wilma. It writes 8–12 questions in Finnish from that material, using the teacher's words, with points like a real Finnish test. You get one link and a sentence to forward with it. Want paper instead? Ask for the printable version, with the answers on a tear-off page.</p></div></article>
-<article class="feature"><div class="body"><div class="num">02</div><h3>Your child answers and checks on the page</h3><p>The link opens an ordinary web page with no chat, no AI and no sign-in. Your child answers in 10–15 minutes, compares with the model answers, marks each one, and gets a list of the questions they missed, with a calendar reminder to repeat only those in 3 days.</p></div></article>
-<article class="feature"><div class="body"><div class="num">03</div><h3>Homework explained, with questions instead of answers</h3><p>Send a photo of homework or a Wilma message. It explains what the task asks and finds the real reason for a mistake: not understanding <span class="fi">jäljellä</span> (left over) is different from not knowing the sum. A card for tonight gives you questions to ask, so your child works it out.</p></div></article>
-<article class="feature"><div class="body"><div class="num">04</div><h3>Quick reviews on days 1, 3 and 7</h3><p>The review card names the exact dates, and each question takes 30 seconds at dinner. It can also make phone calendar reminders and a printable A4 sheet of similar problems.</p></div></article>
-</div>
-</div>
-</section>
-<section id="install-en">
-<div class="wrap">
-<h2>Get it in ChatGPT</h2>
-<p class="muted">Homework Sidekick is in the ChatGPT plugin directory. You can add it from the phone app, the desktop app or chatgpt.com.</p>
-<div class="install-grid">
-<div class="card">
-<h3>ChatGPT</h3>
+<div class="hero"><div class="wrap">
+<div><h1>Good at maths.<br>Lost in the Finnish.</h1>
+<p class="lede">Take a photo of the day’s homework from your child’s school in Finland. See what the task asks, where your child got stuck, and how to help tonight, in your own language.</p>
+<div class="cta"><a class="btn" href="#install-en">Get it in ChatGPT</a><a class="link" href="#try-en">Try without installing</a></div>
+<p class="fine">Free · Grades 1–9</p></div>
+<div class="sheet"><p class="no" lang="fi">Tehtävä 1</p>
+<p class="q" lang="fi">Eetulla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on <mark>jäljellä</mark>?</p>
+<p class="hand">24 + 9 = 33 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="wrong"><path d="M5 5l14 14M19 5L5 19"/></svg></p>
+<div class="gloss"><b><span lang="fi">jäljellä</span> = left over</b><span>So subtract: 24 − 9 = 15</span></div></div>
+</div></div>
+<section class="moments"><div class="wrap"><h2>Homework, corrections, tests.<br>Just take a photo.</h2>
 <ol>
-<li>Open ChatGPT and go to <b>Plugins</b> in the sidebar</li>
-<li>Search for <b>Homework Sidekick</b> and open it</li>
-<li>Tap <b>Install plugin</b></li>
-<li>In a chat, type <span class="kbd">@Homework Sidekick</span>, attach 1–2 photos of the handout (or a homework photo), and send. For a test, forward the link you get to your child</li>
+<li><span class="w">Any school day</span><h3>Understand the task</h3><p>What it asks and the words that matter. Wilma messages too.</p></li>
+<li><span class="w">When it comes back marked</span><h3>Find the real cause</h3><p>Work on one thing tonight, the one that matters most.</p></li>
+<li><span class="w">Before a test</span><h3>Practise once</h3><p>A mock exam from the teacher’s own handout.</p></li>
+</ol></div></section>
+<section class="child"><div class="wrap">
+<div class="phone"><img src="media/practice-page.png" width="750" height="1320" loading="lazy" alt="The practice page on a phone: a question in Finnish, the child’s answer, the model answer and buttons to mark it"></div>
+<div><h2>Your child practises<br>and checks alone.</h2><p class="lede">Forward one link. Three short questions after a mistake, a mock exam before a test.</p><p class="fine" style="margin-top:16px;max-width:32em">A plain web page: no chat, no AI, no sign-in. You don’t read Finnish aloud or mark anything.</p></div>
+</div></section>
+<section id="install-en"><div class="wrap"><h2>Get it in ChatGPT</h2>
+<ol class="steps">
+<li><span class="n" aria-hidden="true">1</span><p>Open <b>Plugins</b> in ChatGPT</p></li>
+<li><span class="n" aria-hidden="true">2</span><p>Find <b>Homework Sidekick</b> and tap <b>Install plugin</b></p></li>
+<li><span class="n" aria-hidden="true">3</span><p>Send a photo of tonight’s homework</p></li>
 </ol>
-<p class="small muted">Don't see Plugins? Update the ChatGPT app. The plugin is listed for Finland only, so you may not find it while you're abroad. Whether you can install and use a plugin depends on your ChatGPT plan and region. If you can't install it, <a href="#try-en">try it without installing</a>.</p>
-<details>
-<summary>Can't find it? Upload the zip instead</summary>
-<div class="ans">
-<p>This needs a computer browser: phones can't download the file or show the upload option. An uploaded copy doesn't get updates.</p>
-<a class="btn btn-ghost" href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>Download the ChatGPT plugin</a>
-<div class="dl-meta">finland-homework-coach-chatgpt-plugin.zip · about 148 KB</div>
-<ol>
-<li>Open <span class="kbd">chatgpt.com/plugins</span> in a computer browser</li>
-<li>Click <b>Add</b> and upload the zip</li>
-<li>On the plugin page, click <b>Install plugin</b></li>
-</ol>
-</div>
-</details>
-</div>
-<div class="card">
-<h3>Claude</h3>
-<a class="btn btn-ghost" href="downloads/finland-homework-coach.zip" download>Download the Claude Skill</a>
-<div class="dl-meta">finland-homework-coach.zip · about 53 KB</div>
-<ol>
-<li>In a computer browser, open Claude.ai → <b>Settings</b> → <b>Capabilities</b> and turn on <b>Code execution</b></li>
-<li>Under <b>Skills</b>, upload the zip (no need to unzip it)</li>
-<li>In a new chat, send the handout or homework photo. Here the exam page comes as a file to forward, not a link. If the questions don't show in WhatsApp, WeChat or the phone's file preview, open the file in Safari or Chrome, or print the exam instead</li>
-</ol>
-</div>
-</div>
-<div class="card" id="try-en" style="margin-top:16px;">
-<h3>Try without installing</h3>
-<p>Copy a short prompt into any chat (ChatGPT, Claude or another assistant), then send the handout or homework photo. It's in Chinese and English, and the reply comes in the language you write in.</p>
-<a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">Open the prompt</a>
-<p class="small muted" style="margin-top:10px;">Without the plugin there's no link to forward, no printable sheet and no calendar file: the exam comes as text in the chat, for you to copy onto paper. When your child is done, send a photo of it in the chat to have it marked.</p>
-</div>
-</div>
-</section>
-<section id="demo-en">
-<div class="wrap">
-<h2>An example with homework</h2>
-<p class="muted">A grade 5 maths word problem sheet, already marked in red by the teacher. The homework and the child are made up; the reply is an example, and the one you get may look a little different.</p>
-<div class="demo-grid">
-<div class="demo-left chat">
-<div class="bubble-parent">Here's today's maths homework. The teacher has marked it. What went wrong, and how do I explain it tonight?</div>
-<div class="bubble-photo"><img src="media/demo-homework.png" alt="Made-up grade 5 Finnish maths homework, 3 of 5 wrong" loading="lazy"></div>
-<p class="small muted" style="text-align:right;margin:0;">Thursday 3 December · Helsinki</p>
-</div>
-<div class="bubble-ai">
-<p>This is grade 5 word problem homework. <b>The arithmetic is fine</b> (problems 2 and 5 are right, and the addition and multiplication in problems 1 and 3 are correct too). Two of the three mistakes come from <b>misreading the Finnish wording</b>.</p>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>No.</th><th>Child wrote → should be</th><th>Reason</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>Misread: <span class="fi">jäljellä</span> means "left over", so subtract</td></tr>
-<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>Misread: <span class="fi">viikossa</span> means "in a week": 7 days, not 5 school days</td></tr>
-<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>Method: added the denominators; make them equal first</td></tr>
-</tbody>
-</table>
-</div>
-<p>The other 2 problems are right.</p>
-<p><b>Only one thing to practise this week:</b> the Finnish signal words in word problems (<span class="fi">jäljellä</span>, <span class="fi">viikossa</span>, <span class="fi">yhteensä</span>). Your child can do the sums; they didn't understand what the task was asking.</p>
-<p class="muted">Reply "more" for a full explanation of each problem.</p>
-<span class="label">Tonight's card</span>
-<pre class="fixcard tonight">🌙 Tonight's card · 5 minutes
-⭐ Worth praising: problem 2, 42 · 3 = 126, is exactly right; he understood yhteensä (in total)
-🍚 30 seconds at dinner: ask "What does jäljellä mean?" If he says "what's left", that's it
-✏️ 5 minutes at the desk: only problem 1
-· Praise: "Your addition, 24 + 9, is completely right."
-· Ask (go to the next question only if he's stuck, and count to 5 before you speak):
-① "What does this problem want to know in the end? Say it in your own words."
-② "After Eetu buys the book, does he have more money or less?"
-③ "If you have 10 euros and spend 3, how many are left?"
-· If still stuck: "jäljellä means 'left over'. 10 euros minus 3 leaves 7: that's subtraction. So what about Eetu's money?"
-· Once he's solved it: "How did you work it out? Tell me."
-🔑 Key words: jäljellä – left over · viikossa – in a week (7 days) · yhteensä – in total
-📅 Next: tomorrow, 4 December, ask review card ① at dinner</pre>
-<span class="label">Review card</span>
-<pre class="fixcard review">🗓 Review card (4, 6 and 10 December, once each at dinner)
-① Ask: "You have 30 euros and spend 12. How much is jäljellä?"
-✅ Your child says: subtract, 18 euros
-💡 If stuck, hint: jäljellä means "left over"
-② Ask: "You read 12 pages a day. How many pages viikossa?"
-✅ Your child says: 12 · 7 = 84 pages
-💡 If stuck, hint: viikko is a week. How many days is that?
-③ Ask: "What is 2/3 + 1/6? What do you do first?"
-✅ Your child says: make the denominators equal, 4/6 + 1/6 = 5/6
-💡 If stuck, hint: the bottoms are different. Can you add them straight away?</pre>
-<p class="small muted" style="margin-top:14px;">The installed version also makes these two files (same example):</p>
-<div class="demo-files">
-<a class="btn btn-ghost" href="downloads/demo-harjoitus-en.html" target="_blank" rel="noopener">A4 practice sheet (printable)</a>
-<a class="btn btn-ghost" href="downloads/demo-kertaus-en.ics" download>Review reminders .ics</a>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="faq-en">
-<div class="wrap">
-<h2>Questions</h2>
-<details><summary>Does it cost anything?</summary><div class="ans"><p>This project is free. How many photos you can send, how long a chat can be and how many questions you can ask a day depend on your ChatGPT or Claude plan; free accounts get less. Whether you can use the ChatGPT plugin or the Claude Skill, and how much, also follows their current plan rules.</p></div></details>
-<details><summary>Can my child use it on their own?</summary><div class="ans"><p>We don't recommend it: it's made for parents. ChatGPT requires users to be at least 13, with a guardian's consent for minors; Claude requires users to be 18. Children who read the answer straight away also tend to feel they've understood when they haven't. So for homework the parent reads the analysis and talks it through in the evening, and the child works in their own exercise book. The mock exam is the one thing you pass on: an ordinary web page where your child answers first and sees the model answers after. There is no chat or AI on it.</p></div></details>
-<details><summary>What does my child actually do? Do they need a phone?</summary><div class="ans">
-<p>For the mock exam, your child opens the link you forward, on any phone, tablet or computer. For everything else the phone stays with you, and your child needs a pen and a notebook:</p>
-<ul>
-<li><b>The problem at the desk</b>: your child corrects it in their own exercise book (vihko). You read the card and ask the questions out loud, one at a time; the pen stays in your child's hand.</li>
-<li><b>The "📝 For your child" line</b>: copy the Finnish sentence onto paper, or show your child the phone for a moment. They read it and write it themselves.</li>
-<li><b>The mock exam</b>: your child answers, checks and marks on the page. Open the link within 24 hours. After that the link in the chat message stops working, but the page your child has open in the browser still does, so keep that tab open or save it as a bookmark. If you prefer paper, ask for the printable version and keep the answer page yourself.</li>
-<li><b>The practice sheet</b>: an A4 file you can print at home or at the library (kirjasto). No printer? Copy the questions into the notebook.</li>
-<li><b>The review card</b>: spoken only, one question at dinner, no paper needed.</li>
-</ul>
-</div></details>
-<details><summary>Who sees the photos?</summary><div class="ans">
-<p>You send photos and text straight to ChatGPT (OpenAI) or Claude (Anthropic), and their privacy policies apply. This project can't see your photos or chats. Only when it makes a mock exam, a practice sheet or a review calendar is the text of the questions and review cards sent to our server to build it; that copy is deleted automatically after 24 hours. The opened exam page carries the questions and answers in its own link, so anyone you give that link to can open it. What your child types, and the points, stay in that browser and aren't sent anywhere. The link and the calendar reminder for the 3-day review contain the questions, the answers and the numbers of the missed questions. If your calendar syncs (iCloud or Google, for example), the reminder is copied to that service too. If you choose Google Calendar on the page, the reminder is sent to Google as soon as you tap the button. No names are needed there, and none should be written. This page has no analytics or tracking.</p>
-<p>Before uploading, we suggest covering your child's name, school and classmates' names. See the <a href="https://parentrecap.com/privacy/homework-coach/#en" target="_blank" rel="noopener">privacy policy</a>.</p>
-</div></details>
-<details><summary>Is this an official product?</summary><div class="ans"><p>No. It's an independent project, not connected with OpenAI, Anthropic, any school or the Finnish education authorities. Its suggestions are for parents' reference only. If you're unsure what the teacher expects, ask the teacher.</p></div></details>
-<details><summary>Which subjects and grades does it cover?</summary><div class="ans">
-<p>It's made for Finnish comprehensive school (peruskoulu), grades 1–9. It works best for <b>maths</b> (especially word problems) and <b>language subjects</b>: Finnish, S2 (Finnish as a second language), Swedish and English, including translation and fill-in-the-blank tasks. The mock exam also works for other subjects, such as ympäristöoppi (environmental studies), history and biology. For homework in those subjects, Homework Sidekick helps you understand the task and what the teacher asks for.</p>
-<p>It works for Finnish-language and Swedish-language schools. It answers in the language you write in. In the first grades there are usually no graded tests, so it keeps the review light.</p>
-</div></details>
-</div>
-</section>
+<div class="folds">
+<details><summary>Can’t find it?</summary><div class="ans"><p>Update the ChatGPT app first. The plugin is listed in Finland only, and whether you can install it also depends on your ChatGPT plan. If it doesn’t work, <a href="#try-en">try without installing</a>.</p><p>On a computer you can also <a href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>download the plugin</a> (zip, 153 KB), open chatgpt.com/plugins, click <b>Add</b> and upload it. An uploaded copy doesn’t update by itself.</p></div></details>
+<details><summary>I use Claude</summary><div class="ans"><ol><li>On a computer, <a href="downloads/finland-homework-coach.zip" download>download the Claude Skill</a> (zip, 55 KB)</li><li>In Claude.ai, open <b>Settings</b> → <b>Capabilities</b> and turn on <b>Code execution</b></li><li>Under <b>Skills</b>, upload the zip</li></ol><p>In Claude the practice page comes as a file to forward, not a link. If the questions don’t show, open the file in Safari or Chrome.</p></div></details>
+<details id="try-en"><summary>Try without installing</summary><div class="ans"><p><a href="try.txt" target="_blank" rel="noopener">Open the prompt</a>, copy it into ChatGPT, Claude or another assistant, then send a homework photo. The exercises come as text in the chat, without a link to forward.</p></div></details>
+</div></div></section>
+<section class="faq" id="faq-en"><div class="wrap"><h2>Questions</h2><div class="folds">
+<details><summary>Does it cost anything?</summary><div class="ans"><p>No. You use your own ChatGPT or Claude account, and its plan sets how many photos and messages you can send.</p></div></details>
+<details><summary>Can my child use it alone?</summary><div class="ans"><p>The chat is for you: ChatGPT requires users to be at least 13, and Claude 18. The page you forward is for your child. Homework itself still goes in the notebook.</p></div></details>
+<details><summary>Who sees the photos?</summary><div class="ans"><p>Photos go to ChatGPT (OpenAI) or Claude (Anthropic), under their privacy policies. We can’t see your photos or chats.</p><p>To make a practice page, a printable sheet or a calendar, the questions and answers are sent to our server and deleted after 24 hours. What your child types stays in that browser. The page’s link, and any calendar reminder made from it, contain the questions and answers.</p><p>Cover names and the school before you take the photo. <a href="https://parentrecap.com/privacy/homework-coach/#en" target="_blank" rel="noopener">Privacy policy</a></p></div></details>
+<details><summary>How long does the link work?</summary><div class="ans"><p>Open it within 24 hours. A page that is already open keeps working, so leave the tab open or bookmark it.</p></div></details>
+<details><summary>Which subjects?</summary><div class="ans"><p>Best for maths and languages: Finnish, S2, Swedish and English. Mock exams also suit subjects such as environmental studies, history and biology. Finnish- and Swedish-language schools both work.</p></div></details>
+<details><summary>Can I print it?</summary><div class="ans"><p>Yes, ask for the printable version. The answers are on a separate page. <a href="downloads/demo-harjoitus-en.html" target="_blank" rel="noopener">See an example</a></p></div></details>
+</div></div></section>
+<div class="end"><h2>Start with tonight’s homework.</h2><a class="btn" href="#install-en">Get it in ChatGPT</a></div>
 </main>
-<footer>
-<div class="wrap">
-<p><a href="https://parentrecap.com/privacy/homework-coach/#en" target="_blank" rel="noopener">Privacy policy</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">Source code on GitHub</a></p>
-<p>The rules for diagnosing mistakes and writing similar problems draw on the <a href="https://app.habiknow.cn" target="_blank" rel="noopener">Habiknow</a> method compiled by Sun Bin (<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>). Thank you.</p>
-<p>Homework Sidekick is an independent project, not connected with OpenAI, Anthropic or any school. ChatGPT is a product of OpenAI; Claude is a product of Anthropic. The homework examples on this page are made up.</p>
+<footer><div class="wrap"><p><a href="https://parentrecap.com/privacy/homework-coach/#en" target="_blank" rel="noopener">Privacy policy</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">Source code</a></p>
+<p>An independent project, not connected with OpenAI, Anthropic or any school. The examples are made up.</p><p>The method for finding mistakes draws on <a href="https://app.habiknow.cn" target="_blank" rel="noopener">Habiknow</a> by Sun Bin (<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>).</p></div></footer>
 </div>
-</footer>
-</div>
-<div data-page="zh" hidden>
-
-
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#"><span class="dot" aria-hidden="true">锦</span>辅导锦囊</a>
-    <nav><a href="#install">安装</a><a href="#demo">示例</a><a href="#faq">问答</a></nav>
-<div class="langs" role="group" aria-label="Language / 语言 / Kieli">
-<button type="button" data-set="en">English</button><button type="button" data-set="zh">中文</button><button type="button" data-set="fi">Suomi</button>
-</div>
-  </div>
-</header>
-
+<div data-page="zh" lang="zh-CN" hidden>
+<header class="top"><div class="wrap"><a class="brand" href="#zh"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#10294a"/><path d="M16 19h32M16 31h20" stroke="#fdfcf9" stroke-width="5" stroke-linecap="round"/><path d="M22 45l6 6 14-14" fill="none" stroke="#f4ae3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">辅导锦囊</span></a>
+<div class="langs" role="group" aria-label="Language / 语言 / Kieli"><button type="button" data-set="en" lang="en">English</button><button type="button" data-set="zh" lang="zh-CN">中文</button><button type="button" data-set="fi" lang="fi">Suomi</button></div></div></header>
 <main>
-<!-- 1. Hero -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <span class="eyebrow">给在芬兰的华人家长 · 考前几天用</span>
-      <h1>考前一张卷：<br>你拍张照片，孩子自己做、自己对</h1>
-      <p class="lead">芬兰的考试由老师自己出，范围写在讲义（moniste）或 Wilma 通知里，都是芬兰语。拍 1–2 张讲义或本章小结页，发给 ChatGPT 或 Claude，它照老师的原词出一份芬兰语模拟卷：在 ChatGPT 里是一个链接，在 Claude 里是一个文件。你转发给孩子，孩子在网页上做题、自己对答案，错的题 3 天后再做一遍。你不用念芬兰语，也不用批改。</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#install">在 ChatGPT 里添加</a>
-        <a class="btn btn-ghost" href="#try-zh">不安装，先试试</a>
-      </div>
-      <p class="small muted">聊天是家长用的，孩子只打开答题网页。不收费，不用注册新账号，用你自己的 ChatGPT 或 Claude。想要纸质卷也能打印，平时的作业照片也能发。</p>
-    </div>
-    <div>
-      <div class="media-frame is-fallback"><img src="media/exam-page.png" alt="手机上的答题网页：孩子的答案、标准答案，还有自己标对错的按钮"></div>
-      <p class="media-caption">孩子打开的就是这个网页：自己做、自己对（虚构的卷子）</p>
-    </div>
-  </div>
-</section>
-
-<!-- 2. Features -->
-<section id="what">
-  <div class="wrap">
-    <h2>能帮你做什么</h2>
-    <div class="features no-img" id="features">
-      <article class="feature">
-        <div class="body">
-          <div class="num">01</div>
-          <h3>拍 1–2 张照片，拿到一个链接</h3>
-          <p>拍讲义（<span class="fi">moniste</span>）或本章小结页，也可以直接贴 Wilma 上的考试通知。它按这些材料出 8–12 道芬兰语题，用老师原来的说法，像芬兰老师的卷子一样每题标分。你会拿到一个链接和一句可以一起转发的话。想要纸质卷，跟它说要打印版，答案在单独一页上，可以撕下来。</p>
-        </div>
-      </article>
-      <article class="feature">
-        <div class="body">
-          <div class="num">02</div>
-          <h3>孩子在网页上做，自己对答案</h3>
-          <p>链接打开是一个普通网页，没有聊天，没有 AI，也不用登录。孩子 10–15 分钟做完，对照标准答案自己标对错，就能看到哪几题没做对，还能设一个日历提醒，3 天后只把这几题再做一遍。</p>
-        </div>
-      </article>
-      <article class="feature">
-        <div class="body">
-          <div class="num">03</div>
-          <h3>平时作业：讲清题目，问问题不给答案</h3>
-          <p>拍作业或 Wilma 消息，用中文讲清要孩子做什么，分清"没读懂 <span class="fi">jäljellä</span>（剩下）这个词"和"不会算"。最后给一张今晚的辅导卡，一级一级往下问，让孩子自己想出来。</p>
-        </div>
-      </article>
-      <article class="feature">
-        <div class="body">
-          <div class="num">04</div>
-          <h3>第 1、3、7 天口头复习</h3>
-          <p>复习卡写好具体日期，晚饭时问 30 秒。还能生成手机日历提醒，和可打印的 A4 同类题练习纸。</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- 4. Install -->
-<section id="install">
-  <div class="wrap">
-    <h2>在 ChatGPT 里添加</h2>
-    <p class="muted">辅导锦囊已经在 ChatGPT 的插件目录里，名字叫 Homework Sidekick。手机 App、电脑 App 和网页版都能添加。</p>
-    <div class="install-grid">
-      <div class="card" id="chatgpt">
-        <h3>ChatGPT</h3>
-        <ol>
-          <li>打开 ChatGPT，在侧边栏点 <b>Plugins</b>（插件）</li>
-          <li>搜索 <b>Homework Sidekick</b>，点进去</li>
-          <li>点 <b>Install plugin</b></li>
-          <li>在对话框输入 <span class="kbd">@Homework Sidekick</span>，附上 1–2 张讲义照片（或作业照片），发送。要考试的话，把它给的链接转发给孩子</li>
-        </ol>
-        <p class="small muted">侧边栏里找不到 Plugins，先把 ChatGPT App 更新到最新版。插件目前只在芬兰上架，人在国外时可能搜不到。能不能安装、能用多少，以你的 ChatGPT 套餐和所在地区为准。装不上的话，可以<a href="#try-zh">不安装，先试试</a>。</p>
-        <details>
-          <summary>搜不到？改用上传 zip</summary>
-          <div class="ans">
-            <p>这一步需要电脑浏览器（手机和微信里下载不了 zip，也找不到上传入口）。上传的副本不会自动更新。</p>
-            <a class="btn btn-ghost" href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>下载 ChatGPT 插件包</a>
-            <div class="dl-meta">finland-homework-coach-chatgpt-plugin.zip · 约 148 KB</div>
-            <ol>
-              <li>在电脑浏览器打开 <span class="kbd">chatgpt.com/plugins</span></li>
-              <li>点 <b>Add</b>，上传刚下载的 zip</li>
-              <li>在插件页点 <b>Install plugin</b></li>
-            </ol>
-          </div>
-        </details>
-      </div>
-      <div class="card" id="claude">
-        <h3>Claude</h3>
-        <a class="btn btn-ghost" href="downloads/finland-homework-coach.zip" download>下载 Claude Skill 包</a>
-        <div class="dl-meta">finland-homework-coach.zip · 约 53 KB</div>
-        <ol>
-          <li>在电脑浏览器打开 Claude.ai → <b>设置</b> → <b>Capabilities（功能）</b>，打开 <b>代码执行</b>（Code execution）</li>
-          <li>在 <b>Skills</b> 里上传这个 zip（不用解压）</li>
-          <li>新建对话，发讲义或作业照片。这里的答题页是一个文件，不是链接，把文件转发给孩子。如果在微信、WhatsApp 或手机的文件预览里看不到题目，就用 Safari 或 Chrome 打开，或者改用打印版</li>
-        </ol>
-      </div>
-    </div>
-    <div class="card" id="try-zh" style="margin-top:16px;">
-      <h3>不安装，先试试</h3>
-      <p>把一段提示词复制到任何聊天里（ChatGPT、Claude 或别的助手都行），再发讲义或作业照片。提示词有中文和英文两版。</p>
-      <a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">打开提示词</a>
-      <p class="small muted" style="margin-top:10px;">不装插件就没有能转发的链接，没有可打印的卷子文件，也没有日历提醒：模拟卷直接写在聊天里，需要你抄到纸上，孩子做完再拍照发回聊天里批改。</p>
-    </div>
-  </div>
-</section>
-
-<!-- 5. Demo -->
-<section id="demo">
-  <div class="wrap">
-    <h2>看一个作业的例子</h2>
-    <p class="muted">5 年级数学应用题，老师已用红笔批改。作业和孩子都是虚构的，回复是示例，你实际收到的格式可能会有些不同。</p>
-    <div class="demo-grid">
-      <div class="demo-left chat">
-        <div class="bubble-parent">这是孩子今天的数学作业，老师批改了，帮我看看错在哪、今晚怎么讲。</div>
-        <div class="bubble-photo"><img src="media/demo-homework.png" alt="虚构的 5 年级芬兰语数学作业，5 题错 3 题" loading="lazy"></div>
-        <p class="small muted" style="text-align:right;margin:0;">周四 12/3 · 赫尔辛基</p>
-      </div>
-      <div class="bubble-ai">
-        <p>这是 5 年级的应用题作业。<b>计算能力没问题</b>（第 2、5 题都对，第 1、3 题的加法乘法本身也算对了），3 处错里有 2 处是<b>读不懂芬兰语题干</b>。</p>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>题</th><th>孩子写的 → 应该是</th><th>错因</th></tr></thead>
-            <tbody>
-              <tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>没读懂题：<span class="fi">jäljellä</span> 是"剩下"，应该用减法</td></tr>
-              <tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>没读懂题：<span class="fi">viikossa</span> 是"一周里"，一周 7 天，不是 5 个上学日</td></tr>
-              <tr><td>4</td><td>4/12 → <b>7/8</b></td><td>概念没弄清：分母直接相加了，要先通分</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>其余 2 题都对。</p>
-        <p><b>这周只补一个点：</b>应用题里的芬兰语信号词（<span class="fi">jäljellä</span>、<span class="fi">viikossa</span>、<span class="fi">yhteensä</span>）。孩子不是不会算，是没读懂题在问什么。</p>
-        <p class="muted">想看每一题的完整讲解，回复"展开"。</p>
-
-        <span class="label">今日辅导卡</span>
-<pre class="fixcard tonight">🌙 今日辅导卡 · 5 分钟
-⭐ 值得夸的一点：第 2 题 42 · 3 = 126 完全对，yhteensä（一共）他读懂了
-🍚 饭桌 30 秒：问"jäljellä 是什么意思？"，孩子说出"剩下的"就过关
-✏️ 书桌 5 分钟：只看第 1 题
-   · 夸："你的加法 24 + 9 算得一点没错。"
-   · 问（答不出再往下问，每问一句数到 5 再开口）：
-     ① "这题最后想知道什么？用中文说说。"
-     ② "Eetu 买了书以后，钱是变多了还是变少了？"
-     ③ "如果有 10 欧，花掉 3 欧，还剩几欧？"
-   · 兜底："jäljellä 是'剩下'。10 欧花掉 3 欧剩 7 欧，用的是减法。那 Eetu 的钱呢？"
-   · 做出来后："你是怎么想的？讲给我听。"
-🔑 关键词：jäljellä – 剩下 · viikossa – 一周里（7 天）· yhteensä – 一共
-📅 下一步：明天 12/4 晚饭时问复习卡 ①</pre>
-
-        <span class="label">复习卡</span>
-<pre class="fixcard review">🗓 复习卡（12/4 · 12/6 · 12/10，晚饭时各问一次）
-① 问："你有 30 欧，花了 12 欧，jäljellä 是多少？"
-   ✅ 孩子说出：用减法，18 欧
-   💡 答不上来就提示：jäljellä 是"剩下"
-② 问："每天读 12 页，viikossa 读几页？"
-   ✅ 孩子说出：12 · 7 = 84 页
-   💡 答不上来就提示：viikko 是一周，一周有几天？
-③ 问："2/3 + 1/6 等于多少？第一步做什么？"
-   ✅ 孩子说出：先通分，4/6 + 1/6 = 5/6
-   💡 答不上来就提示：分母不一样，能直接加吗？</pre>
-
-        <p class="small muted" style="margin-top:14px;">安装版还会生成下面这两个文件（同一个例子）：</p>
-        <div class="demo-files">
-          <a class="btn btn-ghost" href="downloads/demo-harjoitus-zh.html" target="_blank" rel="noopener">A4 同类题练习纸（可打印）</a>
-          <a class="btn btn-ghost" href="downloads/demo-kertaus-zh.ics" download>复习提醒 .ics</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 6. FAQ -->
-<section id="faq">
-  <div class="wrap">
-    <h2>常见问题</h2>
-    <details>
-      <summary>要钱吗？</summary>
-      <div class="ans"><p>这个项目不收费。发照片、对话长度、每天能问几次，按 ChatGPT 或 Claude 自己的套餐限制来，免费账号的额度比较少。插件版（ChatGPT）和 Skill 版（Claude）能不能用、能用多少，也以它们当前的套餐规则为准。</p></div>
-    </details>
-    <details>
-      <summary>孩子能自己用吗？</summary>
-      <div class="ans"><p>不建议，它是为家长设计的。ChatGPT 要求用户满 13 岁，未成年需要监护人同意；Claude 要求满 18 岁。另外，孩子直接看答案容易产生"听懂了"的假象。所以平时的作业由家长看分析，晚上口头讲给孩子，孩子还是在自己的作业本上做。只有模拟卷是转发给孩子的：那是一个普通网页，先做题，做完才看到标准答案，里面没有聊天，也没有 AI。</p></div>
-    </details>
-    <details>
-      <summary>孩子具体怎么做？要用手机吗？</summary>
-      <div class="ans">
-        <p>做模拟卷时，孩子用手机、平板或电脑打开你转发的链接就行。其他时候手机在家长手里，孩子手里只有笔和本子：</p>
-        <ul>
-          <li><b>书桌那道题</b>：孩子在自己的作业本（vihko）上改。家长看着辅导卡，口头一句句问，笔一直在孩子手里。</li>
-          <li><b>「📝 给孩子看」那一行</b>：家长把那句芬兰语抄在纸上，或者把手机给孩子看一眼，孩子自己读、自己写。</li>
-          <li><b>模拟卷</b>：孩子在网页上做题、对答案、标对错。链接要在 24 小时内打开。过了 24 小时，聊天里的那个链接就打不开了，但浏览器里已经打开的页面还能用，所以别关掉那个页面，或者存成书签。想在纸上做，就要一份打印版，答案页家长自己留着。</li>
-          <li><b>同类题练习纸</b>：插件版会生成 A4 文件，可以在家打印，也可以去图书馆（kirjasto）打印。没有打印机时，把题目抄到本子上就行。</li>
-          <li><b>复习卡</b>：完全是口头的，晚饭时问一句，不用纸。</li>
-        </ul>
-      </div>
-    </details>
-    <details>
-      <summary>照片会被谁看到？</summary>
-      <div class="ans">
-        <p>照片和文字是你直接发给 ChatGPT（OpenAI）或 Claude（Anthropic）的，按它们各自的隐私政策处理。这个项目看不到你发的照片和对话。只有生成模拟卷、练习纸或复习日历时，题目和复习卡的文字会发到我们的服务器，那一份 24 小时后自动删除，不需要也不应该写孩子的名字。打开后的答题页把题目和答案都带在自己的网址里，拿到这个网址的人都能打开。孩子填的答案和分数只留在那个浏览器里，不会发到任何地方。3 天后重做的链接和日历提醒里带着题目、答案和没做对的题号；如果你的日历会同步（例如 iCloud 或 Google），提醒也会存到那个日历服务里。如果在网页上选 Google 日历，一点按钮，提醒内容就会发给 Google。本页面没有统计或追踪代码。</p>
-        <p>建议上传前遮住孩子的姓名、学校和同学的名字。详见 <a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a>。</p>
-      </div>
-    </details>
-    <details>
-      <summary>是官方产品吗？</summary>
-      <div class="ans"><p>不是。这是一个独立的项目，和 OpenAI、Anthropic、任何学校或芬兰教育部门都没有关系。它的建议仅供家长参考，对老师的要求有疑问时，请直接问老师。</p></div>
-    </details>
-    <details>
-      <summary>支持哪些科目和年级？</summary>
-      <div class="ans">
-        <p>主要面向芬兰综合学校（peruskoulu）1–9 年级。目前效果最好的是<b>数学</b>（尤其是应用题）和<b>语言课</b>：芬兰语、S2（芬兰语作为第二语言）、瑞典语、英语，包括翻译和填空题。模拟卷也适合其他科目，如 ympäristöoppi（环境课）、历史、生物。这些科目的平时作业，辅导锦囊也能帮你看懂题目和老师的要求。</p>
-        <p>芬兰语学校和瑞典语学校都可以。家长语言默认中文，也可以用其他语言。小学低年级通常没有分数制考试，它不会按国内的强度安排复习。</p>
-      </div>
-    </details>
-  </div>
-</section>
+<div class="hero"><div class="wrap">
+<div><h1>会算，<br>就是没看懂题。</h1>
+<p class="lede">芬兰学校的作业，每天拍一张。题目在问什么、孩子卡在哪、今晚怎么帮，用中文告诉你。</p>
+<div class="cta"><a class="btn" href="#install-zh">在 ChatGPT 里添加</a><a class="link" href="#try-zh">不安装，先试试</a></div>
+<p class="fine">免费，适合 1–9 年级</p></div>
+<div class="sheet"><p class="no" lang="fi">Tehtävä 1</p>
+<p class="q" lang="fi">Eetulla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on <mark>jäljellä</mark>?</p>
+<p class="hand">24 + 9 = 33 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="错"><path d="M5 5l14 14M19 5L5 19"/></svg></p>
+<div class="gloss"><b><span lang="fi">jäljellä</span> 是“剩下”</b><span>所以要用减法：24 − 9 = 15</span></div></div>
+</div></div>
+<section class="moments"><div class="wrap"><h2><span class="nb">写作业、改错、</span><span class="nb">考试前，</span><span class="nb">都拍一张。</span></h2>
+<ol>
+<li><span class="w">平时写作业</span><h3>看懂题目</h3><p>题目和 Wilma 通知，都用中文讲清楚。</p></li>
+<li><span class="w">批改完发回来</span><h3>找到错因</h3><p>今晚只补最要紧的一处。</p></li>
+<li><span class="w">考试前</span><h3>先做一遍</h3><p>照老师的讲义，出一份模拟卷。</p></li>
+</ol></div></section>
+<section class="child"><div class="wrap">
+<div class="phone"><img src="media/practice-page.png" width="750" height="1320" loading="lazy" alt="手机上的练习页：一道芬兰语题、孩子的答案、参考答案，和标对错的按钮"></div>
+<div><h2><span class="nb">孩子自己练，</span><span class="nb">自己对答案。</span></h2><p class="lede">你只要转发一个链接。作业有错，练三道小题；考试前，做一份模拟卷。</p><p class="fine" style="margin-top:16px;max-width:32em">打开就是普通网页，没有聊天和 AI，也不用登录。你不用念芬兰语，也不用批改。</p></div>
+</div></section>
+<section id="install-zh"><div class="wrap"><h2>在 ChatGPT 里添加</h2>
+<ol class="steps">
+<li><span class="n" aria-hidden="true">1</span><p>在 ChatGPT 里打开 <b>Plugins</b>（插件）</p></li>
+<li><span class="n" aria-hidden="true">2</span><p>搜索 <b>Homework Sidekick</b>，点 <b>Install plugin</b></p></li>
+<li><span class="n" aria-hidden="true">3</span><p>把今晚的作业拍一张，发过去</p></li>
+</ol>
+<div class="folds">
+<details><summary>找不到插件？</summary><div class="ans"><p>先更新 ChatGPT。插件目前只在芬兰上架，能不能安装也看你的 ChatGPT 套餐。装不上，也可以<a href="#try-zh">不安装直接试</a>。</p><p>用电脑也可以<a href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>下载插件</a>（zip，153 KB），打开 chatgpt.com/plugins，点 <b>Add</b> 上传。这样装的不会自动更新。</p></div></details>
+<details><summary>我用 Claude</summary><div class="ans"><ol><li>用电脑<a href="downloads/finland-homework-coach.zip" download>下载 Claude Skill</a>（zip，55 KB）</li><li>打开 Claude.ai 的 <b>Settings</b> → <b>Capabilities</b>，开启 <b>Code execution</b></li><li>在 <b>Skills</b> 里上传这个 zip</li></ol><p>在 Claude 里，练习页是一个可以转发的文件，没有链接。打开后看不到题目，就换 Safari 或 Chrome 打开。</p></div></details>
+<details id="try-zh"><summary>不安装，先试试</summary><div class="ans"><p><a href="try.txt" target="_blank" rel="noopener">打开提示词</a>，复制到 ChatGPT、Claude 或别的 AI 助手里，再发作业照片。练习题会直接写在聊天里，没有可以转发的链接。</p></div></details>
+</div></div></section>
+<section class="faq" id="faq-zh"><div class="wrap"><h2>常见问题</h2><div class="folds">
+<details><summary>收费吗？</summary><div class="ans"><p>不收费。用的是你自己的 ChatGPT 或 Claude 账号，能发多少照片和消息，看你的套餐。</p></div></details>
+<details><summary>孩子能自己用吗？</summary><div class="ans"><p>聊天是给家长用的：ChatGPT 要求满 13 岁，Claude 要求满 18 岁。你转发的练习页是给孩子做的。作业本身还是写在作业本上。</p></div></details>
+<details><summary>照片谁能看到？</summary><div class="ans"><p>照片直接发给 ChatGPT（OpenAI）或 Claude（Anthropic），按它们的隐私政策处理。我们看不到你的照片和聊天。</p><p>生成练习页、打印版或日历时，题目和答案会发到我们的服务器，24 小时后自动删除。孩子填的答案只留在那个浏览器里。练习页的链接，和从那里设的日历提醒，都带着题目和答案。</p><p>拍照前，先遮住名字和学校。<a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a></p></div></details>
+<details><summary>链接多久有效？</summary><div class="ans"><p>请在 24 小时内打开。已经打开的页面以后还能用，别关掉，或者存成书签。</p></div></details>
+<details><summary>适合哪些科目？</summary><div class="ans"><p>最适合数学和语言课：芬兰语、S2、瑞典语、英语。模拟卷也适合环境课、历史、生物这些科目。芬兰语学校和瑞典语学校都能用。</p></div></details>
+<details><summary>能打印吗？</summary><div class="ans"><p>能，跟它说要打印版。答案单独一页。<a href="downloads/demo-harjoitus-zh.html" target="_blank" rel="noopener">看一份示例</a></p></div></details>
+</div></div></section>
+<div class="end"><h2>从今晚的作业开始。</h2><a class="btn" href="#install-zh">在 ChatGPT 里添加</a></div>
 </main>
-
-<footer>
-  <div class="wrap">
-    <p><a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">开源代码 · GitHub</a></p>
-    <p>错因诊断和变式出题的规则参考了孙彬（<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>）整理的<a href="https://app.habiknow.cn" target="_blank" rel="noopener">勤知</a>方法，在此致谢。</p>
-    <p>辅导锦囊。独立项目，与 OpenAI、Anthropic 及任何学校无关。ChatGPT 是 OpenAI 的产品，Claude 是 Anthropic 的产品。页面上的作业示例是虚构的。</p>
-  </div>
-</footer>
-
+<footer><div class="wrap"><p><a href="https://parentrecap.com/privacy/homework-coach/#zh" target="_blank" rel="noopener">隐私说明</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">源代码</a></p>
+<p>独立的项目，和 OpenAI、Anthropic 以及任何学校都没有关系。页面上的例子是虚构的。</p><p>判断错因的方法参考了孙彬（<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>）整理的 <a href="https://app.habiknow.cn" target="_blank" rel="noopener">Habiknow</a>。</p></div></footer>
 </div>
-<div data-page="fi" hidden>
-<header class="top">
-<div class="wrap">
-<a class="brand" href="#fi"><span class="dot" aria-hidden="true">HS</span>Homework Sidekick</a>
-<nav><a href="#install-fi">Asennus</a><a href="#demo-fi">Esimerkki</a><a href="#faq-fi">Kysymyksiä</a></nav>
-<div class="langs" role="group" aria-label="Language / 语言 / Kieli">
-<button type="button" data-set="en">English</button><button type="button" data-set="zh">中文</button><button type="button" data-set="fi">Suomi</button>
-</div>
-</div>
-</header>
+<div data-page="fi" lang="fi" hidden>
+<header class="top"><div class="wrap"><a class="brand" href="#fi"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#10294a"/><path d="M16 19h32M16 31h20" stroke="#fdfcf9" stroke-width="5" stroke-linecap="round"/><path d="M22 45l6 6 14-14" fill="none" stroke="#f4ae3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nm">Homework Sidekick</span></a>
+<div class="langs" role="group" aria-label="Language / 语言 / Kieli"><button type="button" data-set="en" lang="en">English</button><button type="button" data-set="zh" lang="zh-CN">中文</button><button type="button" data-set="fi" lang="fi">Suomi</button></div></div></header>
 <main>
-<section class="hero">
-<div class="wrap hero-grid">
-<div>
-<span class="eyebrow">Vanhemmille, joiden lapsi käy koulua Suomessa · muutama päivä ennen koetta</span>
-<h1>Ennen jokaista koetta:<br>lähetä kuva, anna linkki lapselle.</h1>
-<p class="lead">Opettaja laatii kokeen itse, ja koealue on monisteessa tai Wilma-viestissä. Lähetä 1–2 kuvaa monisteesta tai luvun tiivistelmäsivusta ChatGPT:lle tai Claudelle. Saat suomenkielisen harjoituskokeen, jossa on opettajan omat sanat: ChatGPT:ssä linkkinä, Claudessa tiedostona. Lähetä se lapselle: hän vastaa sivulla, tarkistaa vastaukset itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea suomea ääneen eikä tarkistaa mitään. Avuksi varsinkin, jos kotona puhutaan muuta kuin suomea.</p>
-<div class="cta-row">
-<a class="btn btn-primary" href="#install-fi">Lisää ChatGPT:hen</a>
-<a class="btn btn-ghost" href="#try-fi">Kokeile asentamatta</a>
-</div>
-<p class="small muted">Vanhempi käyttää keskustelua, lapsi avaa vain koesivun. Ilmainen, eikä uutta tiliä tarvita: toimii omassa ChatGPT:ssäsi tai Claudessasi. Kokeen voi myös tulostaa, ja läksyjen kuvatkin käyvät.</p>
-</div>
-<div>
-<div class="media-frame is-fallback"><img src="media/exam-page.png" alt="Koesivu puhelimessa: lapsen vastaus, mallivastaus ja napit, joilla vastaus merkitään"></div>
-<p class="media-caption">Tämän sivun lapsi avaa (keksitty koe)</p>
-</div>
-</div>
-</section>
-<section id="what-fi">
-<div class="wrap">
-<h2>Mitä se tekee</h2>
-<div class="features no-img">
-<article class="feature"><div class="body"><div class="num">01</div><h3>Lähetä 1–2 kuvaa, saat linkin</h3><p>Lähetä kuva monisteesta tai luvun tiivistelmäsivusta, tai kopioi Wilman koeilmoitus. Saat 8–12 tehtävää suomeksi, opettajan sanoin ja pisteytettyinä kuin oikeassa kokeessa. Saat yhden linkin ja lauseen, jonka voit lähettää sen mukana. Haluatko kokeen paperilla? Pyydä tulostettava versio, jossa vastaukset ovat erillisellä sivulla.</p></div></article>
-<article class="feature"><div class="body"><div class="num">02</div><h3>Lapsi vastaa ja tarkistaa sivulla</h3><p>Linkistä avautuu tavallinen verkkosivu: ei keskustelua, ei tekoälyä, ei kirjautumista. Lapsi vastaa 10–15 minuutissa, vertaa mallivastauksiin ja merkitsee, mikä meni oikein. Lopuksi hän näkee, mitkä tehtävät menivät väärin, ja voi lisätä kalenteriin muistutuksen kerrata vain ne kolmen päivän päästä.</p></div></article>
-<article class="feature"><div class="body"><div class="num">03</div><h3>Apua läksyihin: kysymyksiä, ei valmiita vastauksia</h3><p>Lähetä kuva läksystä tai Wilma-viestistä, niin näet, mitä tehtävässä kysytään ja mihin lapsi oikeasti kompastui: jäikö sana <span class="fi">jäljellä</span> ymmärtämättä, vai menikö lasku väärin? Illan kortissa on kysymyksiä, joiden avulla lapsi löytää vastauksen itse.</p></div></article>
-<article class="feature"><div class="body"><div class="num">04</div><h3>Lyhyt kertaus 1, 3 ja 7 päivän päästä</h3><p>Kertauskortissa on valmiit päivämäärät, ja yksi kysymys vie ruokapöydässä puoli minuuttia. Lisäksi saat muistutukset puhelimen kalenteriin ja tulostettavan A4-harjoitussivun samanlaisista tehtävistä.</p></div></article>
-</div>
-</div>
-</section>
-<section id="install-fi">
-<div class="wrap">
-<h2>Lisää ChatGPT:hen</h2>
-<p class="muted">Homework Sidekick on ChatGPT:n laajennushakemistossa. Sen voi lisätä puhelinsovelluksessa, tietokonesovelluksessa tai osoitteessa chatgpt.com.</p>
-<div class="install-grid">
-<div class="card">
-<h3>ChatGPT</h3>
+<div class="hero"><div class="wrap">
+<div><h1>Matikka sujuu,<br>suomi ei vielä.</h1>
+<p class="lede">Ota kuva päivän läksystä. Näet omalla kielelläsi, mitä tehtävässä kysytään, mihin lapsi jäi jumiin ja miten autat tänä iltana.</p>
+<div class="cta"><a class="btn" href="#install-fi">Lisää ChatGPT:hen</a><a class="link" href="#try-fi">Kokeile asentamatta</a></div>
+<p class="fine">Ilmainen · Luokat 1–9</p></div>
+<div class="sheet"><p class="no" lang="fi">Tehtävä 1</p>
+<p class="q" lang="fi">Eetulla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on <mark>jäljellä</mark>?</p>
+<p class="hand">24 + 9 = 33 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" role="img" aria-label="väärin"><path d="M5 5l14 14M19 5L5 19"/></svg></p>
+<div class="gloss"><b>jäljellä = se, mikä jää</b><span>Siis vähennetään: 24 − 9 = 15</span></div></div>
+</div></div>
+<section class="moments"><div class="wrap"><h2>Läksyt, korjaukset, kokeet.<br>Yksi kuva riittää.</h2>
 <ol>
-<li>Avaa ChatGPT ja valitse sivupalkista <b>Plugins</b></li>
-<li>Hae <b>Homework Sidekick</b> ja avaa se</li>
-<li>Valitse <b>Install plugin</b></li>
-<li>Kirjoita keskusteluun <span class="kbd">@Homework Sidekick</span>, liitä 1–2 kuvaa monisteesta (tai kuva läksystä) ja lähetä. Ennen koetta lähetä saamasi linkki lapselle</li>
+<li><span class="w">Tavallisena koulupäivänä</span><h3>Ymmärrä tehtävä</h3><p>Mitä pitää tehdä ja mitkä sanat ovat tärkeitä. Myös Wilma-viestit.</p></li>
+<li><span class="w">Kun tehtävät on tarkistettu</span><h3>Löydä virheen syy</h3><p>Harjoitelkaa illalla vain tärkeintä kohtaa.</p></li>
+<li><span class="w">Ennen koetta</span><h3>Harjoitelkaa kerran</h3><p>Harjoituskoe opettajan omasta monisteesta.</p></li>
+</ol></div></section>
+<section class="child"><div class="wrap">
+<div class="phone"><img src="media/practice-page.png" width="750" height="1320" loading="lazy" alt="Harjoitussivu puhelimessa: tehtävä, lapsen vastaus, mallivastaus ja napit, joilla vastaus merkitään"></div>
+<div><h2>Lapsi harjoittelee<br>ja tarkistaa itse.</h2><p class="lede">Lähetä lapselle yksi linkki. Virheen jälkeen kolme lyhyttä tehtävää, ennen koetta harjoituskoe.</p><p class="fine" style="margin-top:16px;max-width:32em">Tavallinen verkkosivu: ei keskustelua, ei tekoälyä, ei kirjautumista. Sinun ei tarvitse lukea ääneen eikä tarkistaa vastauksia.</p></div>
+</div></section>
+<section id="install-fi"><div class="wrap"><h2>Lisää ChatGPT:hen</h2>
+<ol class="steps">
+<li><span class="n" aria-hidden="true">1</span><p>Avaa ChatGPT:ssä <b>Plugins</b></p></li>
+<li><span class="n" aria-hidden="true">2</span><p>Etsi <b>Homework Sidekick</b> ja paina <b>Install plugin</b></p></li>
+<li><span class="n" aria-hidden="true">3</span><p>Lähetä kuva illan läksystä</p></li>
 </ol>
-<p class="small muted">Eikö Plugins näy? Päivitä ChatGPT-sovellus. Laajennus on saatavilla vain Suomessa, joten ulkomailla et ehkä löydä sitä. Se, voitko asentaa ja käyttää laajennusta, riippuu ChatGPT-tilauksestasi ja alueestasi. Jos asennus ei onnistu, <a href="#try-fi">kokeile asentamatta</a>.</p>
-<details>
-<summary>Etkö löydä sitä? Asenna zip-tiedostosta</summary>
-<div class="ans">
-<p>Tähän tarvitaan tietokoneen selain: puhelimella tiedostoa ei voi ladata eikä latausvaihtoehtoa näy. Ladattu kopio ei päivity.</p>
-<a class="btn btn-ghost" href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>Lataa ChatGPT-laajennus</a>
-<div class="dl-meta">finland-homework-coach-chatgpt-plugin.zip · noin 148 kt</div>
-<ol>
-<li>Avaa <span class="kbd">chatgpt.com/plugins</span> tietokoneen selaimessa</li>
-<li>Valitse <b>Add</b> ja lisää zip-tiedosto</li>
-<li>Valitse laajennuksen sivulla <b>Install plugin</b></li>
-</ol>
-</div>
-</details>
-</div>
-<div class="card">
-<h3>Claude</h3>
-<a class="btn btn-ghost" href="downloads/finland-homework-coach.zip" download>Lataa Claude-taito (Skill)</a>
-<div class="dl-meta">finland-homework-coach.zip · noin 53 kt</div>
-<ol>
-<li>Avaa Claude.ai tietokoneen selaimessa → <b>Settings</b> → <b>Capabilities</b> ja laita <b>Code execution</b> päälle</li>
-<li>Lisää zip-tiedosto <b>Skills</b>-kohdassa (sitä ei tarvitse purkaa)</li>
-<li>Lähetä uudessa keskustelussa kuva monisteesta tai läksystä. Täällä saat koesivun tiedostona, jonka voit lähettää lapselle, et linkkinä. Jos tehtävät eivät näy WhatsAppissa, WeChatissa tai puhelimen esikatselussa, avaa tiedosto Safarilla tai Chromella tai tulosta koe</li>
-</ol>
-</div>
-</div>
-<div class="card" id="try-fi" style="margin-top:16px;">
-<h3>Kokeile asentamatta</h3>
-<p>Kopioi lyhyt kehote mihin tahansa keskusteluun (ChatGPT, Claude tai jokin muu avustaja) ja lähetä sitten kuva monisteesta tai läksystä. Kehote on kiinaksi ja englanniksi, ja vastaus tulee sillä kielellä, jolla kirjoitat.</p>
-<a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">Avaa kehote</a>
-<p class="small muted" style="margin-top:10px;">Ilman laajennusta et saa lapselle lähetettävää linkkiä, tulostettavaa tiedostoa etkä kalenteritiedostoa: koe tulee tekstinä keskusteluun, ja kopioit sen paperille. Kun lapsi on tehnyt kokeen, lähetä siitä kuva samaan keskusteluun, niin se tarkistetaan.</p>
-</div>
-</div>
-</section>
-<section id="demo-fi">
-<div class="wrap">
-<h2>Esimerkki läksystä</h2>
-<p class="muted">5. luokan sanallisia matikan tehtäviä, jotka opettaja on jo korjannut punaisella. Läksy ja lapsi ovat keksittyjä, ja vastaus on esimerkki, joten saamasi vastaus voi näyttää hieman erilaiselta.</p>
-<div class="demo-grid">
-<div class="demo-left chat">
-<div class="bubble-parent">Tässä lapsen tämän päivän matikan läksy, opettaja on korjannut sen. Mikä meni pieleen, ja miten selitän sen illalla?</div>
-<div class="bubble-photo"><img src="media/demo-homework.png" alt="Keksitty 5. luokan matematiikan läksy, 3 tehtävää viidestä väärin" loading="lazy"></div>
-<p class="small muted" style="text-align:right;margin:0;">Torstai 3.12. · Helsinki</p>
-</div>
-<div class="bubble-ai">
-<p>Tämä on 5. luokan sanallisten tehtävien läksy. <b>Laskutaito on kunnossa</b>: tehtävät 2 ja 5 ovat oikein, ja tehtävissä 1 ja 3 itse laskut on laskettu oikein. Kolmesta virheestä kahdessa <b>lapsi ei ymmärtänyt, mitä kysyttiin</b>.</p>
-<div class="tbl-wrap">
-<table>
-<thead><tr><th>Teht.</th><th>Lapsi kirjoitti → pitäisi olla</th><th>Syy</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>Tehtävä ymmärretty väärin: <span class="fi">jäljellä</span> = mitä jää, eli vähennetään</td></tr>
-<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>Tehtävä ymmärretty väärin: <span class="fi">viikossa</span>, eli viikossa on 7 päivää, ei 5 koulupäivää</td></tr>
-<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>Laskutapa: nimittäjät laskettiin yhteen, vaikka ensin pitää laventaa samannimisiksi</td></tr>
-</tbody>
-</table>
-</div>
-<p>Muut kaksi tehtävää ovat oikein.</p>
-<p><b>Tällä viikolla harjoitellaan vain yhtä asiaa:</b> sanallisten tehtävien vihjesanoja (<span class="fi">jäljellä</span>, <span class="fi">viikossa</span>, <span class="fi">yhteensä</span>). Lapsi osaa laskea, mutta ei ymmärtänyt, mitä kysyttiin.</p>
-<p class="muted">Vastaa "lisää", niin saat tarkemman selityksen jokaisesta tehtävästä.</p>
-<span class="label">Illan kortti</span>
-<pre class="fixcard tonight">🌙 Illan kortti · 5 minuuttia
-⭐ Kehuttavaa: tehtävä 2 (42 · 3 = 126) on täysin oikein, ja sana yhteensä on ymmärretty oikein
-🍚 Ruokapöydässä (30 s): kysy "Mitä jäljellä tarkoittaa?" Jos lapsi sanoo "se, mikä jää", se riittää
-✏️ Kirjoituspöydän ääressä (5 min): vain tehtävä 1
-· Kehu: "Laskit 24 + 9 ihan oikein."
-· Kysy (siirry seuraavaan kysymykseen vain, jos lapsi jää jumiin, ja laske mielessäsi viiteen ennen kuin sanot mitään):
-① "Mitä tehtävässä lopulta kysytään? Kerro omin sanoin."
-② "Kun Eetu ostaa kirjan, onko hänellä enemmän vai vähemmän rahaa?"
-③ "Jos sinulla on 10 euroa ja käytät 3 euroa, paljonko jää?"
-· Jos lapsi on yhä jumissa: "Jäljellä tarkoittaa sitä, mikä jää. 10 euroa miinus 3 euroa on 7 euroa, eli tässä vähennetään. Entä Eetun rahat?"
-· Kun lapsi keksii ratkaisun: "Miten keksit sen? Kerro minulle."
-🔑 Avainsanat: jäljellä · viikossa (7 päivää) · yhteensä
-📅 Seuraavaksi: huomenna 4.12. kysy ruokapöydässä kertauskortin kysymys ①</pre>
-<span class="label">Kertauskortti</span>
-<pre class="fixcard review">🗓 Kertauskortti (4.12., 6.12. ja 10.12., yksi kysymys ruokapöydässä)
-① Kysy: "Sinulla on 30 euroa ja käytät 12. Paljonko on jäljellä?"
-✅ Lapsi vastaa: vähennyslasku, 18 euroa
-💡 Jos lapsi ei tiedä: jäljellä on se, mikä jää
-② Kysy: "Luet 12 sivua päivässä. Montako sivua luet viikossa?"
-✅ Lapsi vastaa: 12 · 7 = 84 sivua
-💡 Jos lapsi ei tiedä: montako päivää viikossa on?
-③ Kysy: "Paljonko on 2/3 + 1/6? Mitä teet ensin?"
-✅ Lapsi vastaa: lavennetaan, 4/6 + 1/6 = 5/6
-💡 Jos lapsi ei tiedä: nimittäjät ovat erilaiset. Voiko murtoluvut laskea suoraan yhteen?</pre>
-<p class="small muted" style="margin-top:14px;">Asennettu laajennus tekee samasta esimerkistä myös nämä kaksi tiedostoa:</p>
-<div class="demo-files">
-<a class="btn btn-ghost" href="downloads/demo-harjoitus-fi.html" target="_blank" rel="noopener">A4-harjoitussivu (tulostettava)</a>
-<a class="btn btn-ghost" href="downloads/demo-kertaus-fi.ics" download>Kertausmuistutukset .ics</a>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section id="faq-fi">
-<div class="wrap">
-<h2>Usein kysyttyä</h2>
-<details><summary>Maksaako se?</summary><div class="ans"><p>Homework Sidekick on ilmainen. ChatGPT:n tai Clauden tilauksesi ratkaisee, kuinka monta kuvaa voit lähettää, kuinka pitkä keskustelu voi olla ja montako kysymystä päivässä voit kysyä. Ilmaistileillä rajat ovat pienempiä. Laajennusten ja taitojen käyttöön sovelletaan lisäksi ChatGPT:n ja Clauden omia ehtoja.</p></div></details>
-<details><summary>Voiko lapsi käyttää sitä itse?</summary><div class="ans"><p>Ei kannata, koska se on tehty vanhemmille. ChatGPT:n käyttäjän pitää olla vähintään 13-vuotias, ja alaikäinen tarvitsee huoltajan luvan. Clauden käyttäjän pitää olla täysi-ikäinen. Kun lapsi lukee valmiin vastauksen, hänestä tuntuu helposti, että hän ymmärsi, vaikka ei ymmärtänyt. Siksi läksyissä vanhempi lukee analyysin ja käy asian illalla läpi lapsen kanssa puhumalla, ja lapsi tekee tehtävät vihkoon. Vain harjoituskoe lähetetään lapselle: se on tavallinen verkkosivu, jolla lapsi vastaa ensin ja näkee mallivastaukset vasta sen jälkeen. Sivulla ei ole keskustelua eikä tekoälyä.</p></div></details>
-<details><summary>Mitä lapsi käytännössä tekee? Tarvitseeko hän puhelinta?</summary><div class="ans">
-<p>Harjoituskoetta varten lapsi avaa lähettämäsi linkin puhelimella, tabletilla tai tietokoneella. Muuten puhelin pysyy sinulla, ja lapsi tarvitsee vain kynän ja vihon:</p>
-<ul>
-<li><b>Kirjoituspöydän tehtävä</b>: lapsi korjaa tehtävän omaan vihkoonsa. Sinä luet kysymykset kortista ääneen yksi kerrallaan, ja kynä pysyy lapsella.</li>
-<li><b>"📝 Lapselle"-rivi</b>: kirjoita lause paperille tai näytä se hetken puhelimesta. Lapsi lukee sen ja kirjoittaa itse.</li>
-<li><b>Harjoituskoe</b>: lapsi vastaa, tarkistaa ja merkitsee tulokset sivulla. Avaa linkki 24 tunnin kuluessa. Sen jälkeen viestissä oleva linkki ei enää toimi, mutta selaimessa jo avattu sivu toimii, joten jätä se auki tai tallenna se kirjanmerkiksi. Jos haluat kokeen paperilla, pyydä tulostettava versio ja pidä vastaussivu itselläsi.</li>
-<li><b>Harjoitussivu</b>: A4-sivu, jonka voi tulostaa kotona tai kirjastossa. Jos tulostinta ei ole, kirjoita tehtävät vihkoon.</li>
-<li><b>Kertauskortti</b>: yksi suullinen kysymys ruokapöydässä, paperia ei tarvita.</li>
-</ul>
-</div></details>
-<details><summary>Kuka näkee kuvat?</summary><div class="ans">
-<p>Kuvat ja tekstit menevät suoraan ChatGPT:lle (OpenAI) tai Claudelle (Anthropic), ja niitä koskevat näiden palvelujen tietosuojakäytännöt. Me emme näe kuviasi emmekä keskustelujasi. Vain kun laajennus tekee harjoituskokeen, harjoitussivun tai kertauskalenterin, tehtävien ja kertauskortin teksti lähetetään palvelimellemme, ja tämä kopio poistuu automaattisesti 24 tunnin kuluttua. Avatun koesivun linkki sisältää tehtävät ja vastaukset, joten jokainen, jolle annat linkin, voi avata sen. Lapsen kirjoittamat vastaukset ja pisteet jäävät siihen selaimeen, eikä niitä lähetetä minnekään. Kertauslinkki ja kalenterimuistutus sisältävät tehtävät, vastaukset ja kerrattavien tehtävien numerot. Jos kalenterisi synkronoituu (esimerkiksi iCloudiin tai Googleen), muistutus tallentuu myös siihen palveluun. Jos valitset sivulla Google-kalenterin, muistutus lähetetään Googlelle heti, kun painat nappia. Nimiä ei tarvita, joten älä kirjoita niitä. Tällä sivulla ei ole analytiikkaa eikä seurantaa.</p>
-<p>Peitä lapsen nimi, koulu ja luokkakavereiden nimet ennen kuin lähetät kuvan. Lue lisää <a href="https://parentrecap.com/privacy/homework-coach/#fi" target="_blank" rel="noopener">tietosuojaselosteesta</a>.</p>
-</div></details>
-<details><summary>Onko tämä virallinen tuote?</summary><div class="ans"><p>Ei. Homework Sidekick on itsenäinen projekti, eikä sillä ole yhteyttä OpenAI:hin, Anthropiciin, kouluihin tai opetusviranomaisiin. Ehdotukset ovat vain vanhempien avuksi. Jos et tiedä, mitä opettaja odottaa, kysy opettajalta.</p></div></details>
-<details><summary>Mitä aineita ja luokka-asteita se tukee?</summary><div class="ans">
-<p>Se on tehty peruskoulun 1.–9. luokille. Parhaiten se toimii <b>matematiikassa</b> (varsinkin sanallisissa tehtävissä) ja <b>kielissä</b>: suomi, S2, ruotsi ja englanti, myös käännös- ja aukkotehtävissä. Harjoituskoe sopii myös muihin aineisiin, kuten ympäristöoppiin, historiaan ja biologiaan. Näiden aineiden läksyissä Homework Sidekick auttaa ymmärtämään tehtävän ja opettajan ohjeet.</p>
-<p>Se sopii sekä suomen- että ruotsinkielisiin kouluihin ja vastaa samalla kielellä, jolla kirjoitat. Ensimmäisillä luokilla ei yleensä ole numeroarvosteltuja kokeita, joten kertaus pidetään kevyenä.</p>
-</div></details>
-</div>
-</section>
+<div class="folds">
+<details><summary>Etkö löydä sitä?</summary><div class="ans"><p>Päivitä ensin ChatGPT-sovellus. Laajennus on tarjolla vain Suomessa, ja asentaminen riippuu myös ChatGPT-tilauksestasi. Jos se ei onnistu, <a href="#try-fi">kokeile asentamatta</a>.</p><p>Tietokoneella voit myös <a href="downloads/finland-homework-coach-chatgpt-plugin.zip" download>ladata laajennuksen</a> (zip, 153 kt), avata sivun chatgpt.com/plugins, valita <b>Add</b> ja lähettää tiedoston. Näin asennettu versio ei päivity itsestään.</p></div></details>
+<details><summary>Käytän Claudea</summary><div class="ans"><ol><li><a href="downloads/finland-homework-coach.zip" download>Lataa Claude-taito</a> tietokoneella (zip, 55 kt)</li><li>Avaa Claude.ai:ssa <b>Settings</b> → <b>Capabilities</b> ja ota käyttöön <b>Code execution</b></li><li>Lähetä zip-tiedosto kohdassa <b>Skills</b></li></ol><p>Claudessa harjoitussivu on tiedosto, jonka voit lähettää lapselle, ei linkki. Jos tehtävät eivät näy, avaa tiedosto Safarissa tai Chromessa.</p></div></details>
+<details id="try-fi"><summary>Kokeile asentamatta</summary><div class="ans"><p><a href="try.txt" target="_blank" rel="noopener">Avaa ohjeteksti</a> (englanniksi ja kiinaksi), kopioi se ChatGPT:hen, Claudeen tai muuhun tekoälyavustajaan ja lähetä kuva läksystä. Tehtävät tulevat tekstinä keskusteluun, ilman lähetettävää linkkiä.</p></div></details>
+</div></div></section>
+<section class="faq" id="faq-fi"><div class="wrap"><h2>Usein kysyttyä</h2><div class="folds">
+<details><summary>Maksaako se?</summary><div class="ans"><p>Ei. Käytät omaa ChatGPT- tai Claude-tiliäsi, ja tilauksesi ratkaisee, kuinka monta kuvaa ja viestiä voit lähettää.</p></div></details>
+<details><summary>Voiko lapsi käyttää sitä itse?</summary><div class="ans"><p>Keskustelu on vanhemmalle: ChatGPT:n käyttäjän pitää olla vähintään 13-vuotias ja Clauden 18-vuotias. Lapsi käyttää sivua, jonka lähetät hänelle. Läksyt hän tekee edelleen vihkoon.</p></div></details>
+<details><summary>Kuka näkee kuvat?</summary><div class="ans"><p>Kuvat menevät ChatGPT:lle (OpenAI) tai Claudelle (Anthropic), ja niitä koskevat näiden palvelujen tietosuojakäytännöt. Me emme näe kuviasi emmekä keskustelujasi.</p><p>Kun teet harjoitussivun, tulostettavan sivun tai kalenterin, tehtävät ja vastaukset lähetetään palvelimellemme ja poistetaan 24 tunnin kuluttua. Lapsen vastaukset jäävät hänen selaimeensa. Sivun linkki ja siitä tehty kalenterimuistutus sisältävät tehtävät ja vastaukset.</p><p>Peitä nimet ja koulu ennen kuvan ottamista. <a href="https://parentrecap.com/privacy/homework-coach/#fi" target="_blank" rel="noopener">Tietosuojaseloste</a></p></div></details>
+<details><summary>Kuinka kauan linkki toimii?</summary><div class="ans"><p>Avaa se 24 tunnin kuluessa. Jo avattu sivu toimii senkin jälkeen, joten jätä se auki tai tallenna kirjanmerkiksi.</p></div></details>
+<details><summary>Mihin aineisiin se sopii?</summary><div class="ans"><p>Parhaiten matematiikkaan ja kieliin: suomi, S2, ruotsi ja englanti. Harjoituskoe sopii myös esimerkiksi ympäristöoppiin, historiaan ja biologiaan. Koulu voi olla suomen- tai ruotsinkielinen.</p></div></details>
+<details><summary>Voiko tehtävät tulostaa?</summary><div class="ans"><p>Voi, pyydä tulostettava versio. Vastaukset ovat erillisellä sivulla. <a href="downloads/demo-harjoitus-fi.html" target="_blank" rel="noopener">Katso esimerkki</a></p></div></details>
+</div></div></section>
+<div class="end"><h2>Aloita illan läksyistä.</h2><a class="btn" href="#install-fi">Lisää ChatGPT:hen</a></div>
 </main>
-<footer>
-<div class="wrap">
-<p><a href="https://parentrecap.com/privacy/homework-coach/#fi" target="_blank" rel="noopener">Tietosuojaseloste</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">Lähdekoodi GitHubissa</a></p>
-<p>Virheiden tunnistamisen ja harjoitustehtävien säännöt pohjautuvat Sun Binin (<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>) kokoamaan <a href="https://app.habiknow.cn" target="_blank" rel="noopener">Habiknow</a>-menetelmään. Kiitos!</p>
-<p>Homework Sidekick on itsenäinen projekti, eikä sillä ole yhteyttä OpenAI:hin, Anthropiciin tai kouluihin. ChatGPT on OpenAI:n tuote; Claude on Anthropicin tuote. Sivun läksyesimerkit ovat keksittyjä.</p>
-</div>
-</footer>
+<footer><div class="wrap"><p><a href="https://parentrecap.com/privacy/homework-coach/#fi" target="_blank" rel="noopener">Tietosuojaseloste</a><a href="https://github.com/kinlace/homework-sidekick" target="_blank" rel="noopener">Lähdekoodi</a></p>
+<p>Itsenäinen projekti, jolla ei ole yhteyttä OpenAI:hin, Anthropiciin tai kouluihin. Esimerkit ovat keksittyjä.</p><p>Virheiden syiden tunnistaminen pohjautuu Sun Binin (<a href="https://github.com/Pliman" target="_blank" rel="noopener">@Pliman</a>) kokoamaan <a href="https://app.habiknow.cn" target="_blank" rel="noopener">Habiknow</a>-menetelmään.</p></div></footer>
 </div>
 <script>
 (function () {
@@ -858,23 +281,22 @@ function imgMissing(img) {
     var x = (location.hash || "").slice(1);
     if (langs.indexOf(x) >= 0) { show(x); return; }
     var m = /-(en|zh|fi)$/.exec(x);
-    if (m) { show(m[1]); var t = document.getElementById(x); if (t) t.scrollIntoView(); }
+    if (m) { show(m[1]); var t = document.getElementById(x); if (t) { if (t.tagName === "DETAILS") t.open = true; t.scrollIntoView(); } }
   }
   follow();
   window.addEventListener("hashchange", follow);
+  // A second click on the same link changes no hash, so open its fold here too.
+  document.querySelectorAll('a[href^="#try-"]').forEach(function (a) { a.addEventListener("click", function () { setTimeout(follow); }); });
 })();
 </script>
 <script>
 {
-  // 在 claude.ai 的 artifact 页面里，普通下载链接会被沙盒拦下，要走平台的 downloads 能力。
-  // 在别处托管（或本地打开）时，window.claude 不存在，链接照常下载。
-  // artifact 不能当页面文件托管 .zip/.ics：zip 存成 asset（/_blob/…），ics 存成 .txt。每次发新版安装包要重新上传并更新这里。
+  // Inside a claude.ai artifact the sandbox blocks plain download links, so use its downloads
+  // capability. Anywhere else window.claude is missing and the links work as usual.
+  // Upload the zips again and update these addresses with every new version.
   const VIEWER_SRC = {
     'finland-homework-coach-chatgpt-plugin.zip': '/_blob/84a65ab0ca2a57d61ecc3975ed1b3cdd',
-    'finland-homework-coach.zip': '/_blob/0958877cd332d85a5365eb1b47a08634',
-    'demo-kertaus-zh.ics': 'downloads/demo-kertaus-zh.ics.txt',
-'demo-kertaus-en.ics': 'downloads/demo-kertaus-en.ics.txt',
-'demo-kertaus-fi.ics': 'downloads/demo-kertaus-fi.ics.txt'
+    'finland-homework-coach.zip': '/_blob/0958877cd332d85a5365eb1b47a08634'
   };
   let downloads = null;
   const inViewer = !!(window.claude && typeof window.claude.use === 'function');
