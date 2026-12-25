@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Homework Sidekick</title>
-<meta name="description" content="For parents of children at school in Finland: before a test, send 1–2 photos of the teacher's handout to ChatGPT or Claude and get a link to forward. Your child answers a mock exam in Finnish on a web page and checks it there; you don't mark anything. Homework photos work too.">
+<meta name="description" content="For parents of children at school in Finland: before a test, send 1–2 photos of the teacher's handout to ChatGPT or Claude and get a link (a file in Claude) to forward. Your child answers a mock exam in Finnish on a web page and checks it there; you don't mark anything. Homework photos work too.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:title" content="Homework Sidekick">
 <meta property="og:description" content="Before each test, send 1–2 photos and forward one link. Your child does the mock exam and checks it.">
@@ -90,13 +90,10 @@ p { margin: 0 0 12px; }
 .btn-ghost { background: transparent; color: var(--accent); border-color: var(--accent); }
 .media-frame { width: 100%; max-width: 320px; margin: 0 auto; border-radius: 18px; overflow: hidden;
   background: var(--surface-2); box-shadow: var(--shadow); aspect-ratio: 9 / 16; position: relative; }
-.media-frame img, .media-frame video { width: 100%; height: 100%; object-fit: cover; }
+.media-frame img { width: 100%; height: 100%; object-fit: cover; }
 .media-frame.is-fallback { aspect-ratio: 3 / 4; }
 .media-frame.is-fallback img { object-fit: contain; background: #d4cbbd; }
 .media-caption { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
-.media-frame video { display: none; background: #000; }
-.media-frame.has-video video { display: block; }
-.media-frame.has-video img { display: none; }
 
 /* features */
 .features { display: grid; gap: 16px; margin-top: 20px; }
@@ -234,7 +231,7 @@ function imgMissing(img) {
 <div>
 <span class="eyebrow">For parents of children at school in Finland · a few days before a test</span>
 <h1>Before each test,<br>send a photo, forward a link.</h1>
-<p class="lead">In Finland the teacher writes the test (koe), and what it covers is in a handout or a Wilma message, in Finnish. Send 1–2 photos of the handout, or of the chapter's summary page, to ChatGPT or Claude. You get a link to a mock exam in the teacher's own words. Forward it to your child, who answers on the page, checks the answers there and sees which questions to repeat in 3 days. You don't read Finnish aloud, and you don't mark anything.</p>
+<p class="lead">In Finland the teacher writes the test (koe), and what it covers is in a handout or a Wilma message, in Finnish. Send 1–2 photos of the handout, or of the chapter's summary page, to ChatGPT or Claude. You get a mock exam in the teacher's own words: a link in ChatGPT, a file in Claude. Forward it to your child, who answers on the page, checks the answers there and sees which questions to repeat in 3 days. You don't read Finnish aloud, and you don't mark anything.</p>
 <div class="cta-row">
 <a class="btn btn-primary" href="#install-en">Get it in ChatGPT</a>
 <a class="btn btn-ghost" href="#try-en">Try without installing</a>
@@ -242,8 +239,8 @@ function imgMissing(img) {
 <p class="small muted">You use the chat; your child only opens the exam page. It's free and needs no new account: it works in your own ChatGPT or Claude. You can also print the exam, and homework photos work too.</p>
 </div>
 <div>
-<div class="media-frame is-fallback"><img src="media/demo-homework.png" alt="Example: a marked Finnish maths worksheet"></div>
-<p class="media-caption">Example homework (made up)</p>
+<div class="media-frame is-fallback"><img src="media/exam-page.png" alt="The exam page on a phone: the child's answer, the model answer and buttons to mark it right or not yet"></div>
+<p class="media-caption">What your child opens: answer, compare, mark (made-up exam)</p>
 </div>
 </div>
 </section>
@@ -271,7 +268,7 @@ function imgMissing(img) {
 <li>Tap <b>Install plugin</b></li>
 <li>In a chat, type <span class="kbd">@Homework Sidekick</span>, attach 1–2 photos of the handout (or a homework photo), and send. For a test, forward the link you get to your child</li>
 </ol>
-<p class="small muted">Don't see Plugins? Update the ChatGPT app. The plugin is listed for Finland only, so you may not find it while you're abroad. Whether you can install and use a plugin depends on your ChatGPT plan and region.</p>
+<p class="small muted">Don't see Plugins? Update the ChatGPT app. The plugin is listed for Finland only, so you may not find it while you're abroad. Whether you can install and use a plugin depends on your ChatGPT plan and region. If you can't install it, <a href="#try-en">try it without installing</a>.</p>
 <details>
 <summary>Can't find it? Upload the zip instead</summary>
 <div class="ans">
@@ -301,14 +298,14 @@ function imgMissing(img) {
 <h3>Try without installing</h3>
 <p>Copy a short prompt into any chat (ChatGPT, Claude or another assistant), then send the handout or homework photo. It's in Chinese and English, and the reply comes in the language you write in.</p>
 <a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">Open the prompt</a>
-<p class="small muted" style="margin-top:10px;">Without the plugin there's no link to forward, no printable sheet and no calendar file: the exam comes as text in the chat, for you to copy onto paper, and you check it with the answers in the chat.</p>
+<p class="small muted" style="margin-top:10px;">Without the plugin there's no link to forward, no printable sheet and no calendar file: the exam comes as text in the chat, for you to copy onto paper. When your child is done, send a photo of it in the chat to have it marked.</p>
 </div>
 </div>
 </section>
 <section id="demo-en">
 <div class="wrap">
 <h2>An example with homework</h2>
-<p class="muted">A grade 5 maths word problem sheet, already marked in red by the teacher. The homework and the child are made up; the reply follows the plugin's format.</p>
+<p class="muted">A grade 5 maths word problem sheet, already marked in red by the teacher. The homework and the child are made up; the reply is an example, and the one you get may look a little different.</p>
 <div class="demo-grid">
 <div class="demo-left chat">
 <div class="bubble-parent">Here's today's maths homework. The teacher has marked it. What went wrong, and how do I explain it tonight?</div>
@@ -321,9 +318,9 @@ function imgMissing(img) {
 <table>
 <thead><tr><th>No.</th><th>Child wrote → should be</th><th>Reason</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>R1 <span class="fi">jäljellä</span> means "left over", so subtract</td></tr>
-<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>R1 <span class="fi">viikossa</span> means "in a week": 7 days, not 5 school days</td></tr>
-<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>R3 added the denominators; make them equal first</td></tr>
+<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>Misread: <span class="fi">jäljellä</span> means "left over", so subtract</td></tr>
+<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>Misread: <span class="fi">viikossa</span> means "in a week": 7 days, not 5 school days</td></tr>
+<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>Method: added the denominators; make them equal first</td></tr>
 </tbody>
 </table>
 </div>
@@ -374,7 +371,7 @@ function imgMissing(img) {
 <ul>
 <li><b>The problem at the desk</b>: your child corrects it in their own exercise book (vihko). You read the card and ask the questions out loud, one at a time; the pen stays in your child's hand.</li>
 <li><b>The "📝 For your child" line</b>: copy the Finnish sentence onto paper, or show your child the phone for a moment. They read it and write it themselves.</li>
-<li><b>The mock exam</b>: your child answers, checks and marks on the page. Open the link within 24 hours; the opened page keeps working after that. If you prefer paper, ask for the printable version and keep the answer page yourself.</li>
+<li><b>The mock exam</b>: your child answers, checks and marks on the page. Open the link within 24 hours. After that the link in the chat message stops working, but the page your child has open in the browser still does, so keep that tab open or save it as a bookmark. If you prefer paper, ask for the printable version and keep the answer page yourself.</li>
 <li><b>The practice sheet</b>: an A4 file you can print at home or at the library (kirjasto). No printer? Copy the questions into the notebook.</li>
 <li><b>The review card</b>: spoken only, one question at dinner, no paper needed.</li>
 </ul>
@@ -385,7 +382,7 @@ function imgMissing(img) {
 </div></details>
 <details><summary>Is this an official product?</summary><div class="ans"><p>No. It's an independent project, not connected with OpenAI, Anthropic, any school or the Finnish education authorities. Its suggestions are for parents' reference only. If you're unsure what the teacher expects, ask the teacher.</p></div></details>
 <details><summary>Which subjects and grades does it cover?</summary><div class="ans">
-<p>It's made for Finnish comprehensive school (peruskoulu), grades 1–9. It works best for <b>maths</b> (especially word problems) and <b>language subjects</b>: Finnish, S2 (Finnish as a second language), Swedish and English, including translation and fill-in-the-blank tasks. For other subjects, such as ympäristöoppi (environmental studies), it still helps you understand the task and what the teacher asks for.</p>
+<p>It's made for Finnish comprehensive school (peruskoulu), grades 1–9. It works best for <b>maths</b> (especially word problems) and <b>language subjects</b>: Finnish, S2 (Finnish as a second language), Swedish and English, including translation and fill-in-the-blank tasks. The mock exam also works for other subjects, such as ympäristöoppi (environmental studies), history and biology. For homework in those subjects, Homework Sidekick helps you understand the task and what the teacher asks for.</p>
 <p>It works for Finnish-language and Swedish-language schools. It answers in the language you write in. In the first grades there are usually no graded tests, so it keeps the review light.</p>
 </div></details>
 </div>
@@ -419,7 +416,7 @@ function imgMissing(img) {
     <div>
       <span class="eyebrow">给在芬兰的华人家长 · 考前几天用</span>
       <h1>考前一张卷：<br>你拍张照片，孩子自己做、自己对</h1>
-      <p class="lead">芬兰的考试由老师自己出，范围写在讲义（moniste）或 Wilma 通知里，都是芬兰语。拍 1–2 张讲义或本章小结页，发给 ChatGPT 或 Claude，它照老师的原词出一份芬兰语模拟卷，给你一个链接。你转发给孩子，孩子在网页上做题、自己对答案，错的题 3 天后再做一遍。你不用念芬兰语，也不用批改。</p>
+      <p class="lead">芬兰的考试由老师自己出，范围写在讲义（moniste）或 Wilma 通知里，都是芬兰语。拍 1–2 张讲义或本章小结页，发给 ChatGPT 或 Claude，它照老师的原词出一份芬兰语模拟卷：在 ChatGPT 里是一个链接，在 Claude 里是一个文件。你转发给孩子，孩子在网页上做题、自己对答案，错的题 3 天后再做一遍。你不用念芬兰语，也不用批改。</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#install">在 ChatGPT 里添加</a>
         <a class="btn btn-ghost" href="#try-zh">不安装，先试试</a>
@@ -427,15 +424,8 @@ function imgMissing(img) {
       <p class="small muted">聊天是家长用的，孩子只打开答题网页。不收费，不用注册新账号，用你自己的 ChatGPT 或 Claude。想要纸质卷也能打印，平时的作业照片也能发。</p>
     </div>
     <div>
-      <div class="media-frame is-fallback" id="heroMedia">
-        <img id="heroPoster" src="media/promo-poster.png" alt="示例：一张批改过的芬兰语数学作业"
-             onerror="this.onerror=null;this.src='media/demo-homework.png';">
-        <video id="heroVideo" controls playsinline webkit-playsinline preload="metadata"
-               poster="media/promo-poster.png">
-          <source src="media/promo.mp4" type="video/mp4">
-        </video>
-      </div>
-      <p class="media-caption" id="heroCaption">示例作业（虚构）</p>
+      <div class="media-frame is-fallback"><img src="media/exam-page.png" alt="手机上的答题网页：孩子的答案、标准答案，还有自己标对错的按钮"></div>
+      <p class="media-caption">孩子打开的就是这个网页：自己做、自己对（虚构的卷子）</p>
     </div>
   </div>
 </section>
@@ -491,7 +481,7 @@ function imgMissing(img) {
           <li>点 <b>Install plugin</b></li>
           <li>在对话框输入 <span class="kbd">@Homework Sidekick</span>，附上 1–2 张讲义照片（或作业照片），发送。要考试的话，把它给的链接转发给孩子</li>
         </ol>
-        <p class="small muted">侧边栏里找不到 Plugins，先把 ChatGPT App 更新到最新版。插件目前只在芬兰上架，人在国外时可能搜不到。能不能安装、能用多少，以你的 ChatGPT 套餐和所在地区为准。</p>
+        <p class="small muted">侧边栏里找不到 Plugins，先把 ChatGPT App 更新到最新版。插件目前只在芬兰上架，人在国外时可能搜不到。能不能安装、能用多少，以你的 ChatGPT 套餐和所在地区为准。装不上的话，可以<a href="#try-zh">不安装，先试试</a>。</p>
         <details>
           <summary>搜不到？改用上传 zip</summary>
           <div class="ans">
@@ -521,7 +511,7 @@ function imgMissing(img) {
       <h3>不安装，先试试</h3>
       <p>把一段提示词复制到任何聊天里（ChatGPT、Claude 或别的助手都行），再发讲义或作业照片。提示词有中文和英文两版。</p>
       <a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">打开提示词</a>
-      <p class="small muted" style="margin-top:10px;">不装插件就没有能转发的链接，没有可打印的卷子文件，也没有日历提醒：模拟卷直接写在聊天里，需要你抄到纸上，再按聊天里的答案对。</p>
+      <p class="small muted" style="margin-top:10px;">不装插件就没有能转发的链接，没有可打印的卷子文件，也没有日历提醒：模拟卷直接写在聊天里，需要你抄到纸上，孩子做完再拍照发回聊天里批改。</p>
     </div>
   </div>
 </section>
@@ -530,7 +520,7 @@ function imgMissing(img) {
 <section id="demo">
   <div class="wrap">
     <h2>看一个作业的例子</h2>
-    <p class="muted">5 年级数学应用题，老师已用红笔批改。作业和孩子都是虚构的，回复是按插件版的格式整理的。</p>
+    <p class="muted">5 年级数学应用题，老师已用红笔批改。作业和孩子都是虚构的，回复是示例，你实际收到的格式可能会有些不同。</p>
     <div class="demo-grid">
       <div class="demo-left chat">
         <div class="bubble-parent">这是孩子今天的数学作业，老师批改了，帮我看看错在哪、今晚怎么讲。</div>
@@ -543,9 +533,9 @@ function imgMissing(img) {
           <table>
             <thead><tr><th>题</th><th>孩子写的 → 应该是</th><th>错因</th></tr></thead>
             <tbody>
-              <tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>R1 <span class="fi">jäljellä</span> 是"剩下"，应该用减法</td></tr>
-              <tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>R1 <span class="fi">viikossa</span> 是"一周里"，一周 7 天，不是 5 个上学日</td></tr>
-              <tr><td>4</td><td>4/12 → <b>7/8</b></td><td>R3 分母直接相加了，要先通分</td></tr>
+              <tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>没读懂题：<span class="fi">jäljellä</span> 是"剩下"，应该用减法</td></tr>
+              <tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>没读懂题：<span class="fi">viikossa</span> 是"一周里"，一周 7 天，不是 5 个上学日</td></tr>
+              <tr><td>4</td><td>4/12 → <b>7/8</b></td><td>概念没弄清：分母直接相加了，要先通分</td></tr>
             </tbody>
           </table>
         </div>
@@ -609,7 +599,7 @@ function imgMissing(img) {
         <ul>
           <li><b>书桌那道题</b>：孩子在自己的作业本（vihko）上改。家长看着辅导卡，口头一句句问，笔一直在孩子手里。</li>
           <li><b>「📝 给孩子看」那一行</b>：家长把那句芬兰语抄在纸上，或者把手机给孩子看一眼，孩子自己读、自己写。</li>
-          <li><b>模拟卷</b>：孩子在网页上做题、对答案、标对错。链接要在 24 小时内打开，打开过的页面以后还能用。想在纸上做，就要一份打印版，答案页家长自己留着。</li>
+          <li><b>模拟卷</b>：孩子在网页上做题、对答案、标对错。链接要在 24 小时内打开。过了 24 小时，聊天里的那个链接就打不开了，但浏览器里已经打开的页面还能用，所以别关掉那个页面，或者存成书签。想在纸上做，就要一份打印版，答案页家长自己留着。</li>
           <li><b>同类题练习纸</b>：插件版会生成 A4 文件，可以在家打印，也可以去图书馆（kirjasto）打印。没有打印机时，把题目抄到本子上就行。</li>
           <li><b>复习卡</b>：完全是口头的，晚饭时问一句，不用纸。</li>
         </ul>
@@ -624,12 +614,12 @@ function imgMissing(img) {
     </details>
     <details>
       <summary>是官方产品吗？</summary>
-      <div class="ans"><p>不是。这是一个独立的个人项目，和 OpenAI、Anthropic、任何学校或芬兰教育部门都没有关系。它的建议仅供家长参考，对老师的要求有疑问时，请直接问老师。</p></div>
+      <div class="ans"><p>不是。这是一个独立的项目，和 OpenAI、Anthropic、任何学校或芬兰教育部门都没有关系。它的建议仅供家长参考，对老师的要求有疑问时，请直接问老师。</p></div>
     </details>
     <details>
       <summary>支持哪些科目和年级？</summary>
       <div class="ans">
-        <p>主要面向芬兰综合学校（peruskoulu）1–9 年级。目前效果最好的是<b>数学</b>（尤其是应用题）和<b>语言课</b>：芬兰语、S2（芬兰语作为第二语言）、瑞典语、英语，包括翻译和填空题。其他科目（如 ympäristöoppi 环境课）也能帮你看懂题目和老师的要求。</p>
+        <p>主要面向芬兰综合学校（peruskoulu）1–9 年级。目前效果最好的是<b>数学</b>（尤其是应用题）和<b>语言课</b>：芬兰语、S2（芬兰语作为第二语言）、瑞典语、英语，包括翻译和填空题。模拟卷也适合其他科目，如 ympäristöoppi（环境课）、历史、生物。这些科目的平时作业，辅导锦囊也能帮你看懂题目和老师的要求。</p>
         <p>芬兰语学校和瑞典语学校都可以。家长语言默认中文，也可以用其他语言。小学低年级通常没有分数制考试，它不会按国内的强度安排复习。</p>
       </div>
     </details>
@@ -662,7 +652,7 @@ function imgMissing(img) {
 <div>
 <span class="eyebrow">Vanhemmille, joiden lapsi käy koulua Suomessa · muutama päivä ennen koetta</span>
 <h1>Ennen jokaista koetta:<br>lähetä kuva, anna linkki lapselle.</h1>
-<p class="lead">Opettaja laatii kokeen itse, ja koealue on monisteessa tai Wilma-viestissä. Lähetä 1–2 kuvaa monisteesta tai luvun tiivistelmäsivusta ChatGPT:lle tai Claudelle. Saat linkin suomenkieliseen harjoituskokeeseen, jossa on opettajan omat sanat. Lähetä linkki lapselle: hän vastaa sivulla, tarkistaa vastaukset itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea suomea ääneen eikä tarkistaa mitään. Avuksi varsinkin, jos kotona puhutaan muuta kuin suomea.</p>
+<p class="lead">Opettaja laatii kokeen itse, ja koealue on monisteessa tai Wilma-viestissä. Lähetä 1–2 kuvaa monisteesta tai luvun tiivistelmäsivusta ChatGPT:lle tai Claudelle. Saat suomenkielisen harjoituskokeen, jossa on opettajan omat sanat: ChatGPT:ssä linkkinä, Claudessa tiedostona. Lähetä se lapselle: hän vastaa sivulla, tarkistaa vastaukset itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea suomea ääneen eikä tarkistaa mitään. Avuksi varsinkin, jos kotona puhutaan muuta kuin suomea.</p>
 <div class="cta-row">
 <a class="btn btn-primary" href="#install-fi">Lisää ChatGPT:hen</a>
 <a class="btn btn-ghost" href="#try-fi">Kokeile asentamatta</a>
@@ -670,8 +660,8 @@ function imgMissing(img) {
 <p class="small muted">Vanhempi käyttää keskustelua, lapsi avaa vain koesivun. Ilmainen, eikä uutta tiliä tarvita: toimii omassa ChatGPT:ssäsi tai Claudessasi. Kokeen voi myös tulostaa, ja läksyjen kuvatkin käyvät.</p>
 </div>
 <div>
-<div class="media-frame is-fallback"><img src="media/demo-homework.png" alt="Esimerkki: opettajan korjaama matematiikan tehtäväsivu"></div>
-<p class="media-caption">Esimerkkiläksy (keksitty)</p>
+<div class="media-frame is-fallback"><img src="media/exam-page.png" alt="Koesivu puhelimessa: lapsen vastaus, mallivastaus ja napit, joilla vastaus merkitään"></div>
+<p class="media-caption">Tämän sivun lapsi avaa (keksitty koe)</p>
 </div>
 </div>
 </section>
@@ -699,7 +689,7 @@ function imgMissing(img) {
 <li>Valitse <b>Install plugin</b></li>
 <li>Kirjoita keskusteluun <span class="kbd">@Homework Sidekick</span>, liitä 1–2 kuvaa monisteesta (tai kuva läksystä) ja lähetä. Ennen koetta lähetä saamasi linkki lapselle</li>
 </ol>
-<p class="small muted">Eikö Plugins näy? Päivitä ChatGPT-sovellus. Laajennus on saatavilla vain Suomessa, joten ulkomailla et ehkä löydä sitä. Se, voitko asentaa ja käyttää laajennusta, riippuu ChatGPT-tilauksestasi ja alueestasi.</p>
+<p class="small muted">Eikö Plugins näy? Päivitä ChatGPT-sovellus. Laajennus on saatavilla vain Suomessa, joten ulkomailla et ehkä löydä sitä. Se, voitko asentaa ja käyttää laajennusta, riippuu ChatGPT-tilauksestasi ja alueestasi. Jos asennus ei onnistu, <a href="#try-fi">kokeile asentamatta</a>.</p>
 <details>
 <summary>Etkö löydä sitä? Asenna zip-tiedostosta</summary>
 <div class="ans">
@@ -729,14 +719,14 @@ function imgMissing(img) {
 <h3>Kokeile asentamatta</h3>
 <p>Kopioi lyhyt kehote mihin tahansa keskusteluun (ChatGPT, Claude tai jokin muu avustaja) ja lähetä sitten kuva monisteesta tai läksystä. Kehote on kiinaksi ja englanniksi, ja vastaus tulee sillä kielellä, jolla kirjoitat.</p>
 <a class="btn btn-ghost" href="try.txt" target="_blank" rel="noopener">Avaa kehote</a>
-<p class="small muted" style="margin-top:10px;">Ilman laajennusta et saa lapselle lähetettävää linkkiä, tulostettavaa tiedostoa etkä kalenteritiedostoa: koe tulee tekstinä keskusteluun, kopioit sen paperille ja tarkistat sen keskustelussa olevien vastausten avulla.</p>
+<p class="small muted" style="margin-top:10px;">Ilman laajennusta et saa lapselle lähetettävää linkkiä, tulostettavaa tiedostoa etkä kalenteritiedostoa: koe tulee tekstinä keskusteluun, ja kopioit sen paperille. Kun lapsi on tehnyt kokeen, lähetä siitä kuva samaan keskusteluun, niin se tarkistetaan.</p>
 </div>
 </div>
 </section>
 <section id="demo-fi">
 <div class="wrap">
 <h2>Esimerkki läksystä</h2>
-<p class="muted">5. luokan sanallisia matikan tehtäviä, jotka opettaja on jo korjannut punaisella. Läksy ja lapsi ovat keksittyjä, ja vastaus on samanlainen kuin laajennuksen antama vastaus.</p>
+<p class="muted">5. luokan sanallisia matikan tehtäviä, jotka opettaja on jo korjannut punaisella. Läksy ja lapsi ovat keksittyjä, ja vastaus on esimerkki, joten saamasi vastaus voi näyttää hieman erilaiselta.</p>
 <div class="demo-grid">
 <div class="demo-left chat">
 <div class="bubble-parent">Tässä lapsen tämän päivän matikan läksy, opettaja on korjannut sen. Mikä meni pieleen, ja miten selitän sen illalla?</div>
@@ -749,9 +739,9 @@ function imgMissing(img) {
 <table>
 <thead><tr><th>Teht.</th><th>Lapsi kirjoitti → pitäisi olla</th><th>Syy</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>R1 <span class="fi">jäljellä</span> = mitä jää, eli vähennetään</td></tr>
-<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>R1 <span class="fi">viikossa</span>: viikossa on 7 päivää, ei 5 koulupäivää</td></tr>
-<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>R3 nimittäjät laskettiin yhteen, vaikka ensin pitää laventaa samannimisiksi</td></tr>
+<tr><td>1</td><td>24 + 9 = 33 → <b>24 − 9 = 15</b></td><td>Tehtävä ymmärretty väärin: <span class="fi">jäljellä</span> = mitä jää, eli vähennetään</td></tr>
+<tr><td>3</td><td>15 · 5 → <b>15 · 7 = 105</b></td><td>Tehtävä ymmärretty väärin: <span class="fi">viikossa</span>, eli viikossa on 7 päivää, ei 5 koulupäivää</td></tr>
+<tr><td>4</td><td>4/12 → <b>7/8</b></td><td>Laskutapa: nimittäjät laskettiin yhteen, vaikka ensin pitää laventaa samannimisiksi</td></tr>
 </tbody>
 </table>
 </div>
@@ -802,7 +792,7 @@ function imgMissing(img) {
 <ul>
 <li><b>Kirjoituspöydän tehtävä</b>: lapsi korjaa tehtävän omaan vihkoonsa. Sinä luet kysymykset kortista ääneen yksi kerrallaan, ja kynä pysyy lapsella.</li>
 <li><b>"📝 Lapselle"-rivi</b>: kirjoita lause paperille tai näytä se hetken puhelimesta. Lapsi lukee sen ja kirjoittaa itse.</li>
-<li><b>Harjoituskoe</b>: lapsi vastaa, tarkistaa ja merkitsee tulokset sivulla. Avaa linkki 24 tunnin kuluessa; avattu sivu toimii sen jälkeenkin. Jos haluat kokeen paperilla, pyydä tulostettava versio ja pidä vastaussivu itselläsi.</li>
+<li><b>Harjoituskoe</b>: lapsi vastaa, tarkistaa ja merkitsee tulokset sivulla. Avaa linkki 24 tunnin kuluessa. Sen jälkeen viestissä oleva linkki ei enää toimi, mutta selaimessa jo avattu sivu toimii, joten jätä se auki tai tallenna se kirjanmerkiksi. Jos haluat kokeen paperilla, pyydä tulostettava versio ja pidä vastaussivu itselläsi.</li>
 <li><b>Harjoitussivu</b>: A4-sivu, jonka voi tulostaa kotona tai kirjastossa. Jos tulostinta ei ole, kirjoita tehtävät vihkoon.</li>
 <li><b>Kertauskortti</b>: yksi suullinen kysymys ruokapöydässä, paperia ei tarvita.</li>
 </ul>
@@ -813,8 +803,8 @@ function imgMissing(img) {
 </div></details>
 <details><summary>Onko tämä virallinen tuote?</summary><div class="ans"><p>Ei. Homework Sidekick on itsenäinen projekti, eikä sillä ole yhteyttä OpenAI:hin, Anthropiciin, kouluihin tai opetusviranomaisiin. Ehdotukset ovat vain vanhempien avuksi. Jos et tiedä, mitä opettaja odottaa, kysy opettajalta.</p></div></details>
 <details><summary>Mitä aineita ja luokka-asteita se tukee?</summary><div class="ans">
-<p>Se on tehty peruskoulun 1.–9. luokille. Parhaiten se toimii <b>matematiikassa</b> (varsinkin sanallisissa tehtävissä) ja <b>kielissä</b>: suomi, S2, ruotsi ja englanti, myös käännös- ja aukkotehtävissä. Muissa aineissa, kuten ympäristöopissa, se auttaa ymmärtämään tehtävän ja opettajan ohjeet.</p>
-<p>Se sopii sekä suomen- että ruotsinkielisiin kouluihin ja vastaa samalla kielellä, jolla kirjoitat. Alaluokilla ei yleensä ole numeroarvosteltuja kokeita, joten kertaus pidetään kevyenä.</p>
+<p>Se on tehty peruskoulun 1.–9. luokille. Parhaiten se toimii <b>matematiikassa</b> (varsinkin sanallisissa tehtävissä) ja <b>kielissä</b>: suomi, S2, ruotsi ja englanti, myös käännös- ja aukkotehtävissä. Harjoituskoe sopii myös muihin aineisiin, kuten ympäristöoppiin, historiaan ja biologiaan. Näiden aineiden läksyissä Homework Sidekick auttaa ymmärtämään tehtävän ja opettajan ohjeet.</p>
+<p>Se sopii sekä suomen- että ruotsinkielisiin kouluihin ja vastaa samalla kielellä, jolla kirjoitat. Ensimmäisillä luokilla ei yleensä ole numeroarvosteltuja kokeita, joten kertaus pidetään kevyenä.</p>
 </div></details>
 </div>
 </section>
@@ -872,39 +862,6 @@ function imgMissing(img) {
   }
   follow();
   window.addEventListener("hashchange", follow);
-})();
-</script>
-<script>
-(function () {
-  // ---- hero video: show only when media/promo.mp4 actually loads ----
-  var frame = document.getElementById('heroMedia');
-  var video = document.getElementById('heroVideo');
-  var poster = document.getElementById('heroPoster');
-  var caption = document.getElementById('heroCaption');
-  var shown = false;
-  function showVideo() {
-    if (shown) return; shown = true;
-    frame.className = 'media-frame has-video';
-    caption.textContent = '40 秒看懂怎么用';
-  }
-  function noPosterSwap() {
-    // if the poster image fell back to the demo homework, keep the video poster consistent
-    if (poster.src.indexOf('demo-homework') !== -1) video.setAttribute('poster', 'media/demo-homework.png');
-  }
-  poster.addEventListener('load', function () {
-    noPosterSwap();
-    if (poster.src.indexOf('promo-poster') !== -1) caption.textContent = '宣传片封面';
-  });
-  noPosterSwap();
-  video.addEventListener('loadedmetadata', showVideo);
-  // Some in-app browsers (WeChat iOS) never preload metadata; on http(s) ask the server instead.
-  if (/^https?:/.test(location.protocol) && window.fetch) {
-    fetch('media/promo.mp4', { method: 'HEAD' }).then(function (r) {
-      var type = r.headers.get('content-type') || '';
-      if (r.ok && type.indexOf('html') === -1) showVideo();
-    }).catch(function () {});
-  }
-
 })();
 </script>
 <script>

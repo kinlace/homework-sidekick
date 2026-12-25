@@ -25,12 +25,12 @@ cd site && python3 -m http.server 8000
 | `downloads/finland-homework-coach.zip` | Claude Skill 包，从 `dist/` 复制。 |
 | `downloads/demo-harjoitus-{zh,en,fi}.html` | 示例 A4 变式小卷（虚构），每种语言一份，用 `make_worksheet.py` 按 `language` 生成，示例区的按钮链接到它。 |
 | `downloads/demo-kertaus-{zh,en,fi}.ics` | 示例复习提醒（12/4、12/6、12/10），每种语言一份，用 `make_review_ics.py --language` 生成。 |
-| `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。示例区使用，同时是视频缺失时的封面兜底。 |
+| `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。示例区使用。 |
+| `media/exam-page.png` | 首屏图：真实答题网页的截图，卷子是 `examples/sample-koe.json`（虚构），三种语言共用。答题网页改版后要重新截。 |
 
 ## 还是占位的东西
 
 - **媒体文件**（另一个 agent 在做，放到 `media/` 下这些文件名即可，不用改代码）：
-  - `promo.mp4`（1080×1920 竖版，约 40 秒）和 `promo-poster.png`。缺视频时，首屏显示封面图；封面图也缺时，显示 `demo-homework.png`，说明文字是"示例作业（虚构）"。视频能加载时才替换成播放器。
   - `img-1.png` … `img-4.png`（1080×1440）。缺哪张就隐藏哪张的图片框，卡片只留文字；四张都缺时改成两列纯文字卡片。只缺一部分时卡片高度会不齐，四张到齐后就整齐了。
 - **网址**：页面里没有写死域名；`og:image` 用的是相对路径，微信分享卡片要显示图片的话，发布时最好改成完整的 https 地址。
 - **下载大小**：按钮下写的"约 20 KB / 约 19 KB"是当前版本，zip 更新后要手动改。
@@ -39,7 +39,6 @@ cd site && python3 -m http.server 8000
 
 - 微信内置浏览器一般不能下载 zip，所以页面写明首次安装要用电脑浏览器。
 - "复制"按钮先用 `document.execCommand('copy')`（微信里可用），再试 Clipboard API；都不行时会展开全文并全选，提示家长长按拷贝。没在真实的微信 iOS / Android 上测过。
-- 微信 iOS 可能不预加载视频元数据。在 http(s) 下页面会用 HEAD 请求确认 `promo.mp4` 存在后再显示播放器；在 file:// 下只靠 `loadedmetadata` 事件。
 
 ## 在 claude.ai artifact 上的下载（2026-12-04）
 artifact 的沙盒 iframe 不允许 `<a download>`，页面声明了 `downloads` + `assets` 能力，由页尾脚本调用 `downloads.save()`。
