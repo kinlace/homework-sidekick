@@ -1,6 +1,6 @@
 # Homework Sidekick
 
-A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework, for any school day. The parent sends a photo. The skill explains the task in the parent's language and finds the real cause of each mistake: did the child not understand the Finnish, or not know the subject?
+A skill for immigrant parents in Finland who can't read their child's Finnish or Swedish homework, for any school day. The parent sends a photo. The skill explains the task in the parent's language and suggests the likely cause of each mistake: did the child not understand the Finnish, or not know the subject?
 
 When something went wrong, the parent gets a short card for tonight and one link to forward. The child opens it as a plain web page, does 3 similar problems in the school's language, checks the answers there, and gets a list of missed questions to repeat in 3 days. Before a test, 1–2 photos (the teacher's handout or the chapter summary page) or the pasted Wilma exam notice give a mock exam the same way. The parent doesn't read Finnish aloud or mark anything. Everything can also be printed, and the homework itself stays in the notebook.
 

@@ -1,7 +1,7 @@
 {
   "name": "finland-homework-coach",
   "version": "0.10.0",
-  "description": "Helps immigrant parents in Finland with everyday Finnish or Swedish homework: explains the task in their own language, finds the real cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews.",
+  "description": "Helps immigrant parents in Finland with everyday Finnish or Swedish homework: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews.",
   "author": {
     "name": "Zhao Hanbo"
   },
