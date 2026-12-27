@@ -172,6 +172,7 @@
       adult: "Aikuiselle",
       missing: "Vastaus puuttuu.",
       compare: "Vertaa itse mallivastaukseen ja merkitse.",
+      compareWhy: "Kirjoititko myös syyn? Syy voi olla eri kuin mallivastauksessa, kunhan se sopii kysymykseen.",
       compareOwn: "Vertaa itse: onko sinun vastauksessasi samat asiat kuin mallivastauksessa?",
       allFound: "Ehdotus: kaikki kohdat löytyivät. Tarkista vielä itse.",
       found: function (a, b) { return "Löytyi " + a + "/" + b + ". Merkitse pisteet itse napeilla + ja −."; },
@@ -233,6 +234,7 @@
       adult: "För en vuxen",
       missing: "Svaret saknas.",
       compare: "Jämför själv med modellsvaret och markera.",
+      compareWhy: "Skrev du också en orsak? Det får vara en annan orsak än i modellsvaret, om den passar frågan.",
       compareOwn: "Jämför själv: finns samma saker i ditt svar som i modellsvaret?",
       allFound: "Förslag: alla punkter hittades. Kontrollera själv också.",
       found: function (a, b) { return "Hittade " + a + "/" + b + ". Ge poängen själv med knapparna + och −."; },
@@ -570,6 +572,7 @@
     var raw = String(state.answers[q.i] || ""), a = norm(raw);
     if (!raw.trim()) return { pts: 0, msg: T.missing, ok: false };
     if (!q.answer) return { pts: null, msg: T.noModel, ok: false };
+    if (/(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])/i.test(q.text)) return { pts: null, msg: T.compareWhy, ok: false };
     if (q.explain) return { pts: null, msg: T.compareOwn, ok: false };
     /* points are pre-filled only for an exact match, or a list with every item of the answer
        found and nothing else in it: nobody checks the marks, so a doubt goes to the child */
@@ -707,7 +710,7 @@
     if (state.checked) body.appendChild(renderCheck(q));
     else {
       var input, val = String(state.answers[q.i] || "");
-      if (q.lines >= 2 || q.explain) {
+      if (q.lines >= 2 || q.explain || q.answer.length > 40) {   /* room for a whole sentence */
         input = el("textarea", { id: id, rows: String(Math.max(3, q.lines + 1)), autocomplete: "off", spellcheck: "false" });
       } else {
         input = el("input", { id: id, type: "text", class: q.lines === 0 ? "short" : null, autocomplete: "off", autocapitalize: "off", spellcheck: "false", enterkeyhint: "next" });
@@ -995,7 +998,7 @@
         return {
           i: i, text: p.bonus ? p.text.replace(/^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, "") : p.text,
           answer: p.answer, accept: p.accept, note: p.note, points: p.points, bonus: p.bonus, lines: p.lines,
-          explain: /^(selitä|perustele|förklara|motivera)|omin sanoin|med egna ord/i.test(p.text) || p.lines >= 3
+          explain: /(^|[.?!:]\s+)(selitä|förklara)(?![a-zåäö])|(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])|omin sanoin|med egna ord/i.test(p.text) || p.lines >= 3
         };
       });
     }

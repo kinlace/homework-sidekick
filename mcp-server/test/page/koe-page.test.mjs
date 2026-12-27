@@ -121,6 +121,31 @@ describe("hostile text", () => {
   });
 });
 
+describe("questions that ask for a reason", () => {
+  const asks = (p, over) => openPage({ hash: link(exam([q(p)], over)) });
+  const tag = (page) => [...page.question(1).all()].find((n) => ["input", "textarea"].includes(n.tag ?? n.tagName?.toLowerCase())).tag;
+  it("give room for a sentence, also when the instruction comes last", () => {
+    for (const text of ["Tarvitaanko kypärää? Perustele vastauksesi.", "Perustele.", "Behövs hjälm? Motivera ditt svar.", "Miksi? Selitä omin sanoin."]) {
+      expect(tag(asks({ q: text, a: "Kyllä, koska" })), text).toBe("textarea");
+    }
+    expect(tag(asks({ q: "Miksi jää kelluu?", a: "Jää on kevyempää kuin vesi, joten se jää pinnalle." }))).toBe("textarea");
+    expect(tag(asks({ q: "Paljonko on 3 + 4?", a: "7" }))).toBe("input");
+    expect(tag(asks({ q: "Vertaa lukuja. Kumpi on suurempi, 0,5 vai 0,05?", a: "0,5" }))).toBe("input");
+  });
+  it("ask the child whether the reason is there, and never mark it for them", () => {
+    const p = { q: "Tarvitaanko kypärää? Perustele vastauksesi.", a: "Kyllä, koska se suojaa päätä." };
+    for (const answer of ["Kyllä.", p.a]) {
+      const page = checked(exam([q(p)]), [answer]);
+      expect(hint(page, 1)).toContain("Kirjoititko myös syyn?");
+      expect([...page.question(1).all()].some((n) => n.attrs["aria-pressed"] === "true")).toBe(false);
+    }
+    const sv = openPage({ hash: link(exam([q({ q: "Behövs hjälm? Motivera ditt svar.", a: "Ja" })], { s: "sv" })) });
+    sv.answer(1, "Ja");
+    sv.press("Kontrollera svaren");
+    expect(hint(sv, 1)).toContain("Skrev du också en orsak?");
+  });
+});
+
 describe("suggested points", () => {
   const say = (p, a) => {
     const page = checked(exam([q(p)]), [a]);
