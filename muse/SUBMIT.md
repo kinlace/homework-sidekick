@@ -8,7 +8,7 @@
 
 - **Name**: Homework Sidekick
 - **Website**: https://parentrecap.com/homework-sidekick/
-- **Icon (512×512)**: `store/logo-512.png`（打开的作业本加对勾，没有文字）
+- **Icon (512×512)**: `store/logo-512.png`（「」框住一个荧光词，没有文字；矢量图是 `store/src/logo.svg`）
 - **Short description**: Finnish homework help for parents in Finland: printable practice sheets and phone calendar review reminders.
 - **Description**:
 

@@ -27,6 +27,7 @@ cd site && python3 -m http.server 8000
 | `downloads/demo-kertaus-{zh,en,fi}.ics` | 示例复习提醒（12/4、12/6、12/10），每种语言一份，用 `make_review_ics.py --language` 生成。 |
 | `media/demo-homework.png` | 虚构作业"照片"，从 `demo/` 复制。页面已不用。 |
 | `media/practice-page.png` | 真实练习网页的截图（虚构题目），三种语言共用。练习网页改版后要重新截。 |
+| `media/favicon.svg` | 浏览器标签页图标，也是页眉的 logo（小尺寸画法）。大图在 `store/src/logo.svg`。 |
 | `media/og.png` | 分享链接时显示的图（1200×630），英文首屏。首屏改了要重新截。 |
 
 ## 还是占位的东西
