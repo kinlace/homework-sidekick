@@ -78,8 +78,8 @@ const EXPIRED_HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linkki on vanhentunut</title>
 <style>
-body { margin: 0; padding: 16px 14px; background: #f6f4ef; color: #1f2a30; font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 652px; margin: 0 auto; padding: 16px; background: #fff; border: 1px solid #dcd8cf; border-radius: 14px; }
+body { margin: 0; padding: 16px 14px; background: #fdfcf9; color: #10294a; font: 18px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 652px; margin: 0 auto; padding: 16px; background: #fff; border: 1px solid #d0dcea; border-radius: 14px; }
 h1 { font-size: 1.45rem; line-height: 1.25; margin: 0 0 8px; }
 p { margin: 0 0 12px; }
 </style>
