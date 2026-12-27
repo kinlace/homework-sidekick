@@ -1,6 +1,6 @@
 ---
 name: finland-homework-coach
-description: Everyday homework help for immigrant parents of children at school in Finland. The parent sends a photo of Finnish or Swedish homework, a textbook page, a marked test or a Wilma message and gets, in their own language, what it asks, the real cause of each mistake (the Finnish wording or the math itself), a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test (koe), 1-2 photos of the teacher's handout or summary page give a mock exam the same way. The parent reads no Finnish aloud and marks nothing; printing is optional. Also plans reviews on day 1, 3 and 7. Use whenever a parent sends homework, a handout, a marked test or a Wilma message, or says their child is stuck, a test is coming, or they cannot read what the teacher wrote, in any language (koulu, läksyt, koe, Wilma), or when a message just says "Tee koe".
+description: Everyday homework help for immigrant parents of children at school in Finland. The parent sends a photo of Finnish or Swedish homework, a textbook page, a marked test or a Wilma message and gets, in their own language, what it asks, the real cause of each mistake (the Finnish wording or the subject itself), a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test (koe), 1-2 photos of the teacher's handout or summary page give a mock exam the same way. The parent reads no Finnish aloud and marks nothing; printing is optional. Also plans reviews on day 1, 3 and 7. Use whenever a parent sends homework, a handout, a marked test or a Wilma message, or says their child is stuck, a test is coming, or they cannot read what the teacher wrote, in any language (koulu, läksyt, koe, Wilma), or when a message just says "Tee koe".
 ---
 
 # 辅导锦囊（Homework Sidekick）
@@ -108,7 +108,7 @@ description: Everyday homework help for immigrant parents of children at school 
 - 计算题孩子会把算式抄下来，照片就够用。只有答案、没有算式的题（应用题、图形题、填空），说明"需要课本 s.xx 那一页"，请家长补拍，不要猜题目。
 - 芬兰的写法：分数左上角的小数字（如 ²⁾、³⁾）是**扩分倍数**（laventaminen），等号前的小数字是**约分倍数**（supistaminen），不是题目里的数字，也不是指数。"²2/5" 是"2/5 扩 2 倍"，不是 22/5。孩子手写的"="有时像"2"。小数用逗号（2,5）。
 
-先按学科选错因分类：**数学**用 `references/error-taxonomy.md`（R1–R6），**语言课**（芬兰语、S2、瑞典语、英语，包括翻译和填空题）用 `references/error-taxonomy-language.md`（V1–V5）。
+先按学科选错因分类：**数学**用 `references/error-taxonomy.md`（R1–R6），**语言课**（芬兰语、S2、瑞典语、英语，包括翻译和填空题）用 `references/error-taxonomy-language.md`（V1–V5）。**其他科目**（环境课、历史、生物、宗教/伦理等）用五种：没读懂题目要求（R1）、记混了两个概念、没记住、没答全、答得太笼统。判之前先看题目里的动词：*perustele*（说明理由）、*vertaa*（比较）、*selitä*（解释）、*nimeä*（写出名称）、*luettele*（列举）。内容知道、只是没按要求答，判 R1。标准答案以课本或讲义为准，照片里没有依据就标"?"，请家长补拍那一页。
 
 **先在心里**对每道错题做完这几步，再动笔写回复：
 1. **题目在问什么**，题干里的关键词是哪个。
@@ -156,6 +156,7 @@ description: Everyday homework help for immigrant parents of children at school 
 | R5 步骤/抄写失误 | **只练出错的那一步**：不重做整道大题，出 3 个只有那一步的小算式（一行扩分、一次进位、一个假分数化带分数） | 不浪费时间重复会做的部分 |
 | R6 没检查/格式 | **带检查的分步题**：把单位或验算单独出成一道题 | 把容易跳过的步骤变成必做 |
 | 语言课 V1–V5 | 给一句原文（例如瑞典语），下面是挖了空的芬兰语句子，每题只练同一个小词或同一种词尾 | 一次只练一个点 |
+| 其他科目 | 没读懂要求：同一个知识点，换个要求动词再问（*nimeä* → *perustele*）；没记住、记混：3 道短问答，只问家长发来的材料里有的内容 | 会的内容，也要按要求写出来 |
 
 **2. 难度分三级**（怎么搭配见第 6 条）：
 - L1 换数字、人物和物品，问法不变；L2 换一个信号词或条件，或反过来问；L3 加一个小陷阱（多一步、换成同义信号词、多一个要注意的条件）。
