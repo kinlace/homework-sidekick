@@ -6,7 +6,7 @@ For directory reviewers and developers. Homework Sidekick helps parents in Finla
 
 - **Endpoint**: `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`
 - **Transport**: Streamable HTTP, stateless (POST with JSON responses, no sessions).
-- **Authentication**: none. The tools read no account and store no personal data, so there is nothing to sign in to. No test account is needed: every tool can be called directly.
+- **Authentication**: none. The tools read no account and have no user accounts of their own, so there is nothing to sign in to. No test account is needed: every tool can be called directly.
 - **Availability**: free, no plan or regional limits. Output files are in Chinese, English or Finnish (the parent's language); problem text is in the school's language.
 
 ## Tools
@@ -18,7 +18,7 @@ Both tools have the same classification:
 | Muse classification | **Write, not sensitive** |
 | MCP annotations | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false` |
 | Side effect | Creates one new file (two for a mock exam: the printable exam and the packed answer-page data), each under a new random key in our own storage (Cloudflare Workers KV). A file is reachable only through its returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
-| Personal data | None. The tool descriptions tell the model never to put the child's or anyone's name, school or class in any field. |
+| Personal data | No accounts and no names. Practice content can relate to a child's schoolwork, so it is protected as personal data and deleted after 24 hours. The tool descriptions tell the model never to put the child's or anyone's name, school or class in any field. |
 
 ### `make_practice_sheet`
 
