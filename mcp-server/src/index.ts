@@ -62,6 +62,14 @@ A trap must differ from its answer (spaces, case and decimal comma vs point are 
 
 Privacy: never put the child's name, or any other real person's name, school or class, in any field. The printed sheet has a blank "Nimi" line the child fills in on paper.`;
 
+/** Comes back just before the reply is written, when long skill instructions are easiest to forget. */
+const REPLY_CHECK =
+  "If the parent sent work the child has done, check your reply before sending it: " +
+  "(1) tasks the child left blank: say what the task asks, without the answer, unless the parent asked for it; " +
+  "(2) units: a right number with a wrong unit is listed as a mistake; " +
+  "(3) handwriting that could be read two ways is marked \"?\", not wrong, and the parent is asked to look; " +
+  "(4) no child's name.";
+
 const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Make phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned (a Finnish word, a math step), and return a download link.
 
 The file works in any phone calendar, needs no account, and fires at a set Helsinki time, a few minutes per evening.
@@ -231,6 +239,7 @@ function buildServer(env: Env, origin: string): McpServer {
           `The printable ${koe ? "exam" : "sheet"} above is complete. ` +
           "To get an answer page, call again with fewer questions or shorter answers and notes.";
       }
+      if (!koe) text += `\n${REPLY_CHECK}`;
       return {
         content: [{ type: "text", text }],
         structuredContent: { url, summary: line, problems: sheet.problems.length, expiresAt, ...answerPage },

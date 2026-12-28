@@ -88,6 +88,12 @@ describe("the answer page link", () => {
     expect(JSON.parse((await examBehind((await makeSheet(koeZh)).structuredContent!.answer_page_url!)).json)).not.toHaveProperty("m");
   });
 
+  it("ends everyday practice, not the mock exam, with the checks for the reply", async () => {
+    const practice = (await makeSheet(sample)).content[0].text;
+    for (const part of ["left blank", "wrong unit", "handwriting", "no child's name"]) expect(practice).toContain(part);
+    expect((await makeSheet(koeZh)).content[0].text).not.toContain("check your reply");
+  });
+
   it("stores the packed exam for 24 hours, then says in three languages that the link has expired", async () => {
     const before = Math.floor(Date.now() / 1000);
     const link = (await makeSheet(koeZh)).structuredContent!.answer_page_url!;
