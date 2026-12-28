@@ -14,9 +14,13 @@ export interface Env {
   RATE_LIMITER: RateLimit;
   /** OpenAI's domain-verification token for the plugin directory, set with `wrangler secret put`. */
   OPENAI_APPS_CHALLENGE?: string;
+  /** Muse's token for verifying the server's host, set the same way. */
+  MUSE_CHALLENGE?: string;
 }
 
 const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
+/** Muse asks for a file named after the token, holding "muse-challenge=<token>". */
+const MUSE_CHALLENGE_PATH = "/.well-known/muse-challenge/";
 
 const CALENDAR_PATH = "/calendar/";
 const SHEET_PATH = "/sheet/";
@@ -319,6 +323,12 @@ export default {
     const readable = request.method === "GET" || request.method === "HEAD";
     if (readable && pathname === OPENAI_CHALLENGE_PATH && env.OPENAI_APPS_CHALLENGE) {
       return new Response(env.OPENAI_APPS_CHALLENGE.trim(), {
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    const museToken = env.MUSE_CHALLENGE?.trim();
+    if (readable && museToken && pathname === MUSE_CHALLENGE_PATH + museToken) {
+      return new Response(`muse-challenge=${museToken}`, {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
       });
     }

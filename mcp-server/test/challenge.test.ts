@@ -18,3 +18,21 @@ describe("OpenAI domain verification", () => {
     expect(await res.text()).toBe("abc123");
   });
 });
+
+describe("Muse host verification", () => {
+  const MUSE_PATH = "/.well-known/muse-challenge/";
+  const museEnv = { ...env, MUSE_CHALLENGE: "abc123\n" };
+
+  it("is not found while no token is set", async () => {
+    expect((await workerFetch(`${ORIGIN}${MUSE_PATH}abc123`)).status).toBe(404);
+    expect((await workerFetch(`${ORIGIN}${MUSE_PATH}`)).status).toBe(404);
+  });
+
+  it("serves the file only at the token's own path", async () => {
+    const res = await worker.fetch(new Request(`${ORIGIN}${MUSE_PATH}abc123`), museEnv);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+    expect(await res.text()).toBe("muse-challenge=abc123");
+    expect((await worker.fetch(new Request(`${ORIGIN}${MUSE_PATH}other`), museEnv)).status).toBe(404);
+  });
+});

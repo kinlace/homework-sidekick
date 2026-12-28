@@ -5,6 +5,7 @@ declare namespace Cloudflare {
     USAGE: KVNamespace;
     RATE_LIMITER: RateLimit;
     OPENAI_APPS_CHALLENGE?: string;
+    MUSE_CHALLENGE?: string;
   }
   interface GlobalProps {
     mainModule: typeof import("../src/index");
