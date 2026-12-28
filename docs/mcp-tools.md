@@ -75,4 +75,4 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 
 ## Data
 
-The server stores only the generated files (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: VigorMinds Oy (business ID 3375193-5), Espoo, Finland. Contact: https://parentrecap.com/contact/.
+The server stores only the generated files (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: HaLu Ventures OÜ (registry code 14590353), Tallinn, Estonia. Contact: https://parentrecap.com/contact/.

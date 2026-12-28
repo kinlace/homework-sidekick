@@ -7,7 +7,7 @@ Without a listing, a parent can ask Muse to create a private custom connector to
 ## Step 1: Overview
 
 - **Connector name**: Homework Sidekick
-- **Company or developer**: VigorMinds Oy
+- **Company or developer**: HaLu Ventures OÜ
 - **Product website**: https://parentrecap.com/homework-sidekick/
 - **Example prompts**:
   1. "My son got this Finnish math word problem wrong. Explain it to me and make three similar problems I can send him."
