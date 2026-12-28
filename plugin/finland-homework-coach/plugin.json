@@ -108,7 +108,7 @@
         "countries": [
           "FI"
         ],
-        "release_notes": "Better practice problems. The 3 problems for the child now always use new situations, and the question no longer gives away the answer or the reason. Questions that ask for a reason have a larger answer box and remind the child to check that a reason was written. Mistakes are described in plain words instead of internal codes such as R1. No new tools, data or permissions.",
+        "release_notes": "Works without a photo too. When a parent can't upload more photos that day, the assistant now asks for the text instead: typed, or copied from the photo on the phone. It also asks for fewer retakes: one clear photo of the whole page is enough, and a word or two that can't be read can be typed. The skill description says more clearly when to use it. No new tools, data or permissions.",
         "translations": {
           "zh-CN": {
             "subtitle": "孩子的芬兰语作业，拍一张就能看懂",

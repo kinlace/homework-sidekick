@@ -1,6 +1,6 @@
 # 提交到 Meta Muse 连接器目录
 
-入口：https://platform.muse.ai → Submit a connector（要用 Zhao 的 Meta 账户登录）。审核规则：https://platform.muse.ai/docs 。Muse 用户不能自己按网址添加连接器，只能走这个目录。
+入口：https://platform.muse.ai → Submit a connector（要用 Zhao 的 Meta 账户登录）。审核规则：https://platform.muse.ai/docs 。Users can also ask Muse to create a private custom connector to the server, without a directory review.
 
 下面的表单字段是根据第三方文章整理的（Meta 没公开表单本身），以登录后实际看到的为准；没列到的字段先空着，告诉 Claude 再补。表单里的内容一律英文。
 
