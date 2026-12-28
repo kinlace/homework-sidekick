@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "homework-sidekick": {
+      "type": "http",
+      "url": "https://homework-sidekick-mcp.parentrecap.workers.dev/mcp"
+    }
+  }
+}
