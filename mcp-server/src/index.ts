@@ -222,7 +222,7 @@ function buildServer(env: Env, origin: string): McpServer {
         answerPage.answer_page_url = `${origin}${PAGE_LINK_PATH}${pageKey}`;
         text +=
           `\nAnswer page for the child: ${answerPage.answer_page_url}` +
-          "\nGive the parent the answer page link first and ask them to forward it to the child. It is a plain web page: " +
+          "\nGive the parent the answer page link first and ask them to forward it to the child and nobody else: anyone with the link can read it. It is a plain web page: " +
           "the child answers, checks and marks there. It must be opened within 24 hours; the opened page keeps working after that. " +
           `The printable ${koe ? "exam" : "sheet"} includes the answers, so it is for the parent, if the family wants paper.`;
       } else {
@@ -286,8 +286,11 @@ const SHEET: FileKind = {
   disposition: 'inline; filename="harjoitus.html"',
 };
 
+/** The keys randomKey() makes. Anything else can't be a file, and KV throws on a key that is too long. */
+const FILE_KEY = /^[A-Za-z0-9_-]{32}$/;
+
 async function handleFile(key: string, kind: FileKind, env: Env): Promise<Response> {
-  const body = key ? await env.FILES.get(key) : null;
+  const body = FILE_KEY.test(key) ? await env.FILES.get(key) : null;
   // The namespace also holds packed exams, which are for handlePageLink only.
   if (body === null || PACKED_EXAM.test(body)) return new Response(`Not found. ${kind.what} links work for 24 hours.\n`, { status: 404 });
   return new Response(body, {
@@ -302,7 +305,7 @@ async function handleFile(key: string, kind: FileKind, env: Env): Promise<Respon
 
 /** Sends the short link on to the answer page. The exam goes in the fragment, which browsers keep to themselves. */
 async function handlePageLink(key: string, origin: string, env: Env): Promise<Response> {
-  const packed = key ? await env.FILES.get(key) : null;
+  const packed = FILE_KEY.test(key) ? await env.FILES.get(key) : null;
   // The namespace also holds sheets and calendars: only a packed exam may go into the link.
   if (packed === null || !PACKED_EXAM.test(packed)) return expiredPage();
   return new Response(null, {
@@ -316,32 +319,58 @@ async function handlePageLink(key: string, origin: string, env: Env): Promise<Re
   });
 }
 
+async function route(request: Request, env: Env): Promise<Response> {
+  const { pathname, origin } = new URL(request.url);
+  if (pathname === "/mcp") return handleMcp(request, env);
+  const readable = request.method === "GET" || request.method === "HEAD";
+  if (readable && pathname === OPENAI_CHALLENGE_PATH && env.OPENAI_APPS_CHALLENGE) {
+    return new Response(env.OPENAI_APPS_CHALLENGE.trim(), {
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  const museToken = env.MUSE_CHALLENGE?.trim();
+  if (readable && museToken && pathname === MUSE_CHALLENGE_PATH + museToken) {
+    return new Response(`muse-challenge=${museToken}`, {
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+  if (readable && pathname.startsWith(CALENDAR_PATH)) {
+    return handleFile(pathname.slice(CALENDAR_PATH.length), CALENDAR, env);
+  }
+  if (readable && pathname.startsWith(SHEET_PATH)) {
+    return handleFile(pathname.slice(SHEET_PATH.length), SHEET, env);
+  }
+  if (readable && pathname === PAGE_PATH) return new Response(PAGE_HTML, { headers: await pageHeaders() });
+  if (readable && pathname.startsWith(PAGE_LINK_PATH)) {
+    return handlePageLink(pathname.slice(PAGE_LINK_PATH.length), origin, env);
+  }
+  return new Response("Not found\n", { status: 404 });
+}
+
+/** True for `wrangler dev` on this machine, the one place plain HTTP is allowed. */
+const isLocal = (hostname: string) => hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+
+/** Plain HTTP: links move to HTTPS, tool calls are refused, because their content has already crossed the network unencrypted. */
+function httpsOnly(request: Request, url: URL): Response {
+  if (request.method !== "GET" && request.method !== "HEAD") return jsonRpcError(403, "HTTPS is required.");
+  url.protocol = "https:";
+  return new Response(null, { status: 308, headers: { Location: url.href } });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const { pathname, origin } = new URL(request.url);
-    if (pathname === "/mcp") return handleMcp(request, env);
-    const readable = request.method === "GET" || request.method === "HEAD";
-    if (readable && pathname === OPENAI_CHALLENGE_PATH && env.OPENAI_APPS_CHALLENGE) {
-      return new Response(env.OPENAI_APPS_CHALLENGE.trim(), {
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-      });
+    const url = new URL(request.url);
+    if (url.protocol === "http:" && !isLocal(url.hostname)) return httpsOnly(request, url);
+    let response: Response;
+    try {
+      response = await route(request, env);
+    } catch {
+      // The error itself is not logged: its message could quote what was sent.
+      console.error("unhandled error");
+      response = new Response("Something went wrong. Please try again.\n", { status: 500 });
     }
-    const museToken = env.MUSE_CHALLENGE?.trim();
-    if (readable && museToken && pathname === MUSE_CHALLENGE_PATH + museToken) {
-      return new Response(`muse-challenge=${museToken}`, {
-        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
-      });
-    }
-    if (readable && pathname.startsWith(CALENDAR_PATH)) {
-      return handleFile(pathname.slice(CALENDAR_PATH.length), CALENDAR, env);
-    }
-    if (readable && pathname.startsWith(SHEET_PATH)) {
-      return handleFile(pathname.slice(SHEET_PATH.length), SHEET, env);
-    }
-    if (readable && pathname === PAGE_PATH) return new Response(PAGE_HTML, { headers: await pageHeaders() });
-    if (readable && pathname.startsWith(PAGE_LINK_PATH)) {
-      return handlePageLink(pathname.slice(PAGE_LINK_PATH.length), origin, env);
-    }
-    return new Response("Not found\n", { status: 404 });
+    const secured = new Response(response.body, response);
+    secured.headers.set("Strict-Transport-Security", "max-age=31536000");
+    return secured;
   },
 } satisfies ExportedHandler<Env>;

@@ -84,6 +84,9 @@ describe("items per call", () => {
 
 describe("rate limit per client", () => {
   it(`refuses requests past ${RATE_LIMIT} a minute from one address, and not from another`, async () => {
+    // The local limiter counts per clock minute, so start early enough in one to finish inside it.
+    const left = 60_000 - (Date.now() % 60_000);
+    if (left < 20_000) await new Promise((done) => setTimeout(done, left + 100));
     const ip = randomIp();
     const body = toolCall({ cards: cards(1), start: "2026-12-02" });
     const statuses: number[] = [];
@@ -103,7 +106,7 @@ describe("rate limit per client", () => {
 
     // Another family is not affected.
     expect((await post(randomIp(), body)).status).toBe(200);
-  });
+  }, 40_000);
 
   it("does not store or count the client address anywhere", async () => {
     const ip = "10.99.88.77";

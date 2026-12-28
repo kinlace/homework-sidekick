@@ -108,7 +108,7 @@ npm run dev              # local server at http://localhost:8787/mcp
 
 ### Deploy
 
-Deployed at `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`, on the maintainers' Cloudflare account (free plan, workers.dev subdomain `parentrecap`). The KV namespace ids in `wrangler.jsonc` belong to that account. To deploy a change, log in (step 1) and run `npm run deploy`. To set it up on a new account:
+Deployed at `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`, on the publisher's Cloudflare account (free plan, workers.dev subdomain `parentrecap`). The KV namespace ids in `wrangler.jsonc` belong to that account. To deploy a change, log in (step 1) and run `npm run deploy`. To set it up on a new account:
 
 1. Log in: `cd mcp-server && npx wrangler login`.
 2. Create the KV namespace for files: `npx wrangler kv namespace create FILES`. Copy the `id` it prints into `kv_namespaces` in `wrangler.jsonc`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
