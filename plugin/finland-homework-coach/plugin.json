@@ -108,7 +108,7 @@
         "countries": [
           "FI"
         ],
-        "release_notes": "Works without a photo too. When a parent can't upload more photos that day, the assistant now asks for the text instead: typed, or copied from the photo on the phone. It also asks for fewer retakes: one clear photo of the whole page is enough, and a word or two that can't be read can be typed. The skill description says more clearly when to use it. No new tools, data or permissions.",
+        "release_notes": "More careful reading of homework photos. Before marking an answer wrong, the assistant compares the handwriting with the same digit elsewhere on the page and asks the parent when it can't be sure. It also checks units, and it doesn't list answers to tasks the child hasn't done yet. Replies never use a child's name. No new tools, data or permissions.",
         "translations": {
           "zh-CN": {
             "subtitle": "孩子的芬兰语作业，拍一张就能看懂",
