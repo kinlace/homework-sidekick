@@ -1,6 +1,6 @@
 # Submitting to the Muse connector directory
 
-Form: https://platform.muse.ai/submission (steps: Overview, Technical specs, Review). Rules: https://platform.muse.ai/docs and https://platform.muse.ai/policies. The Overview fields below match the form as seen on 28 December 2026; the later steps have not been seen yet. The publisher fills in the personal details, accepts the terms and submits.
+Form: https://platform.muse.ai/submission (steps: Overview, Technical specs, Review). Rules: https://platform.muse.ai/docs and https://platform.muse.ai/policies. The fields below match the form as seen on 28 December 2026. The publisher fills in the personal details, accepts the terms and submits.
 
 Without a listing, a parent can ask Muse to create a private custom connector to the server.
 
@@ -29,13 +29,24 @@ Without a listing, a parent can ask Muse to create a private custom connector to
   >
   > Beyond the browser: we know of no website that turns a homework mistake the parent has just discussed with Muse into a matching practice sheet and review reminders. The files have a fixed, tested layout and need no account.
 
-## Step 2: Technical specs (prepared, form not seen yet)
+## Step 2: Technical specs
 
-- **Type**: existing MCP server, Streamable HTTP
-- **Endpoint**: https://homework-sidekick-mcp.parentrecap.workers.dev/mcp
-- **Documentation**: https://github.com/kinlace/homework-sidekick/blob/main/docs/mcp-tools.md
-- **Authentication**: none; no test account is needed
-- **Tools**: `make_practice_sheet` and `make_review_calendar`, both Write, not sensitive. Each only creates new files under a random key, deleted after 24 hours.
+- **Connection type**: Existing MCP
+- **Hosted MCP endpoint**: https://homework-sidekick-mcp.parentrecap.workers.dev/mcp
+- **API or MCP documentation**: https://github.com/kinlace/homework-sidekick/blob/main/docs/mcp-tools.md
+- **Access requirements**:
+
+  > No account, sign-in, API key or paid plan is needed, so no test account is required. Transport: Streamable HTTP.
+  >
+  > Intended for adults: parents with a child in a Finnish or Swedish-language school in Finland. There is no technical regional restriction. Parent-facing text in the generated files is available in Chinese, English and Finnish.
+  >
+  > Limits: 60 requests a minute per client IP; request body up to 64 KiB; up to 30 problems or 30 review cards per call. Generated links expire after 24 hours.
+  >
+  > Two tools, make_practice_sheet and make_review_calendar. Both are Write, not sensitive: each only creates new temporary files.
+
+## Step 3: Review
+
+Three confirmations for the publisher: authorized to submit, no guarantee of approval, and the Muse Connector Terms. Then "Submit for review".
 
 ## If a reviewer asks about minors
 
