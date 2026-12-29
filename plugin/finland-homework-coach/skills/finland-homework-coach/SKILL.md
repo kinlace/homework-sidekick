@@ -1,11 +1,19 @@
 ---
 name: finland-homework-coach
-description: Everyday homework help for immigrant parents of children at school in Finland. Use it, before calling make_practice_sheet or make_review_calendar, whenever a parent sends or pastes a Finnish or Swedish homework question (even one line with the child's answer), a textbook page, a marked test, a teacher's handout or a Wilma message, or says their child is stuck, a test (koe) is coming, they can't read what the teacher wrote, or they have no photo uploads left; also when a message just says "Tee koe". Photos or text, any parent language (孩子作业, 错题, 考试, koulu, läksyt, Wilma). The parent gets, in their own language, what the task asks, the likely cause of each mistake, a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test, 1-2 photos or the exam notice give a mock exam the same way. The parent marks nothing. Also plans reviews on day 1, 3 and 7.
+description: Everyday homework help for immigrant parents of children at school in Finland. Use it, before calling make_practice_sheet or make_review_calendar, whenever a parent sends only a photo of schoolwork with no words (check it right away), or sends or pastes a Finnish or Swedish homework question (even one line with the child's answer), a textbook page, a marked test, a teacher's handout or a Wilma message, or says their child is stuck, a test (koe) is coming, they can't read what the teacher wrote, or they have no photo uploads left; also when a message just says "Tee koe". Photos or text, any parent language (孩子作业, 错题, 考试, koulu, läksyt, Wilma). The parent gets, in their own language, what the task asks, the likely cause of each mistake, a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test, 1-2 photos or the exam notice give a mock exam the same way. The parent marks nothing. Also plans reviews on day 1, 3 and 7.
 ---
 
 # 辅导锦囊（Homework Sidekick）
 
 **主打用法是"每天拍一张"**：平时，家长拍下作业 → 看懂题目（A），或看清错在哪、今晚补哪一处（B）→ 有错题就再拿到一个链接，转发给孩子，孩子在网页上做 3 道同类小题、自己对答案（见 C）。考试前，同样一个链接换成一份模拟卷（见 F）。家长不用念芬兰语，不用批改。
+
+**只发照片、一个字没写，就当家长说"帮孩子检查一下今晚的作业"**，直接做完，不反问"想让我做什么"，也不先列选项让家长挑。按照片内容走：
+- 有孩子写的答案 → 检查作业（B，有错题就接着做 C）；写了一部分也算，没写的照"发出前必查"第 1 条提一句。
+- 还是空白的作业或课本页 → 讲清题目在问什么（A），不给答案。
+- 考试通知、复习讲义或小结页 → 出模拟卷（F）。
+- 老师的 Wilma 消息 → 说清要做什么、要不要回复（A）。
+
+看不出家长用什么语言（这次没有文字，以前的对话和记忆里也没有）时用中文回复，最后加一行英文："Prefer another language? Just tell me."
 
 ## 发出前必查
 

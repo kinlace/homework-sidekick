@@ -200,6 +200,6 @@ describe("tool listing", () => {
     const tool = tools.find((t) => t.name === "make_practice_sheet")!;
     expect(tool.outputSchema!.required).toEqual(["url", "summary", "problems", "expiresAt"]);
     expect(tool.outputSchema!.properties).toHaveProperty("answer_page_url");
-    expect(tool.description).toMatch(/answer_page_url is the one to give first/);
+    expect(tool.description).toMatch(/answer_page_url: the web page for the child, the main link/);
   });
 });

@@ -29,7 +29,7 @@ describe("make_review_calendar over MCP", () => {
     await client.close();
     const tool = tools.find((t) => t.name === "make_review_calendar")!;
     expect(tool).toBeDefined();
-    expect(tool.description).toMatch(/never put the child's name/i);
+    expect(tool.description).toMatch(/leave the child's name, .* out of every field/i);
     expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["cards", "language", "start", "time"]);
   });
 

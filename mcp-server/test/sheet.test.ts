@@ -17,8 +17,8 @@ describe("make_practice_sheet over MCP", () => {
     await client.close();
     const tool = tools.find((t) => t.name === "make_practice_sheet")!;
     expect(tool).toBeDefined();
-    expect(tool.description).toMatch(/never put the child's name/i);
-    expect(tool.description).toMatch(/trap must differ from its answer/i);
+    expect(tool.description).toMatch(/leave the child's name, .* out of every field/i);
+    expect(JSON.stringify(tool.inputSchema)).toMatch(/trap must differ from its answer/i);
     expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "school_language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "problems"]);
     expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });

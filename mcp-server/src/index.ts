@@ -34,33 +34,15 @@ const MAX_FIELD = 500;
 
 const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language), on any school day and before tests. After homework with mistakes, call make_practice_sheet with about 3 similar problems and give the parent one link to forward to the child: answer_page_url. Before a test, ask the parent only for 1 or 2 photos (the teacher's handout, or the chapter summary page) or the pasted Wilma exam notice, call it with mode "koe" for a mock exam, and give that link the same way. The link is a plain web page where the child answers, checks and marks; it is not part of this chat, and the child never needs to use this assistant. Do not ask the parent to read Finnish aloud or to mark anything, and offer the printable version only as an option. Use make_review_calendar when the parent wants reminders to review a topic over the next week. Every link must be opened within 24 hours; an answer page that has been opened keeps working after that. Never put the child's name or any other person's name in a tool call.`;
 
-const MAKE_PRACTICE_SHEET_DESCRIPTION = `Make practice problems for a child in a Finnish or Swedish school as a web page the parent forwards to the child, who answers and self-checks there, plus a printable A4 version with the answers on a separate tear-off page. Two modes: everyday practice (default, about 3 problems, for example after a mistake in a Finnish math word problem) and a mock exam before a test (mode "koe").
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Makes practice problems for a child in a Finnish or Swedish school. Returns a link to a web page that the parent forwards to the child, who answers and self-checks there, and a link to a printable A4 version with the answers on a separate page.
 
-When to call: after you have found the child's mistakes in homework or a marked test and written similar problems; when the parent asks for practice or a sheet to print; or when a test is coming and the parent has sent material for a mock exam (see below). One call per sheet. Do not write the page's or the sheet's HTML yourself.
+Use it when homework or a marked test has mistakes (about 3 similar problems), when the parent asks for practice, or before a test (mode "koe": 8 to 12 questions from the teacher's handout, the chapter summary page or the exam notice).
 
-What it returns: two links. answer_page_url is the one to give first, and normally the only one: copy it exactly and add one short sentence in the family's language that they can forward with it. It is a plain web page: the child answers on the screen, compares with the model answers, marks the answers, and gets the list of missed questions with a link and a calendar reminder to repeat them in 3 days. The parent does not read Finnish aloud or mark anything. Never tell the child to use this chat. url is the printable A4 version with the answers, for the parent: mention it in one short closing line, or give it when asked. If the parent asked for paper, give url first and tell them to print it on A4 or save it as PDF. If answer_page_url is missing, the sheet was too long for a link: the text result says what to do.
+Returns:
+- answer_page_url: the web page for the child, the main link to give the parent. It opens within 24 hours of being made, and keeps working once opened. Answers typed there stay in that browser.
+- url: the printable version, for parents who want paper. Works for 24 hours.
 
-The link must be opened within 24 hours; the opened page and its review link keep working after that. What the child types and the marks stay in that browser, so this server and this chat never see them. The review link and the calendar reminder hold the questions, the answers and the numbers of the missed questions, so a synced calendar copies them to its calendar service. If the parent chooses to say which questions were missed, make_review_calendar can plan reviews. The web page shows carry_over at the top and parent_note under a closed heading for an adult, which the child can open; keywords, level, trap and work lines are only on paper.
-
-What to pass (the same JSON as the skill's sheet.json):
-- title: shown to the child, in the school's language, e.g. "Harjoitus – murtoluvut". Default "Harjoitus" ("Övning" for a Swedish school).
-- subtitle: optional note for the parent, printed on the answer page only.
-- date: optional, e.g. "2026-12-02". Left out, the sheet has a blank date line.
-- language: the parent's language: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en".
-- school_language: the school's language for the words the tool writes on the child's pages: "fi" (default) or "sv" for a Swedish-language school.
-- keywords: optional pairs [school word, translation in the parent's language], e.g. [["jäljellä", "left over"]].
-- carry_over: leave it out unless the parent told you about mistakes from an earlier practice round; a mistake found in this chat is not one, and neither is a tip for these problems. Up to 3 short reminders for the child (each 80 characters or fewer), in the school's language, e.g. ["Lue koko tehtävä ennen kuin lasket", "Tarkista yksikkö"]. Say what to do, never the operation, the formula or the answer: not "jäljellä = vähennyslasku". Error codes (R1–R6, V1–V5) and the parent's language stay in the chat. More than 3, a longer one, Chinese characters or an error code is refused.
-- problems: 1 to 30. text = the problem in the school's language: a new situation, not the original question again, and nothing in it that gives away the answer or the reason the child should write. answer = the correct answer, and accept = other answers that also count: write both in the school's language and keep them short, because the child reads them when checking. Separate the items of a list, and the alternatives in accept, with semicolons: for "18 euroa" pass accept "18; 18 €". parent_note = hint for the parent. For paper only: level = optional label like "L1", work_lines = blank lines to work on (default 4; 0 for "redo this in your notebook"), trap = the answer the child's old mistake would give, with trap_note saying which mistake.
-
-Mock exam (mode "koe"): when a test is coming. Ask the parent for 1 or 2 photos only, the teacher's handout (moniste) or the chapter summary page (Kertaus, Tiivistelmä, Sammanfattning), not the whole book, or the pasted Wilma exam notice. Write 8 to 12 questions only from that material, in the school's language with the material's own words, mixing short answers, fill-ins, lists and one or two "Selitä omin sanoin" questions, no two with the same answer. If a notice gives only topics, write basic questions on those topics and tell the parent that a photo of the summary page would make the exam closer to the real one. Then also pass:
-- mode: "koe".
-- instructions: optional line for the child, e.g. "Vastaa kysymyksiin katsomatta monistetta."
-- for each problem: points (whole number 1–20, default 1; a list of three items is 3), and bonus: true for an extra question that is not counted in the maximum.
-The mock exam shows each question's points and the maximum, without keywords or levels; work_lines defaults to 2. The printed answer key has a marking note (mark by meaning, no points off for spelling).
-
-A trap must differ from its answer (spaces, case and decimal comma vs point are ignored). If they are equal the tool refuses the whole sheet and names the problem: change that problem's numbers so the old mistake gives a different result, then call again.
-
-Privacy: never put the child's name, or any other real person's name, school or class, in any field. The printed sheet has a blank "Nimi" line the child fills in on paper.`;
+Leave the child's name, other people's names, the school and the class out of every field.`;
 
 /** Comes back just before the reply is written, when long skill instructions are easiest to forget. */
 const REPLY_CHECK =
@@ -75,21 +57,11 @@ const REPLY_CHECK =
   "(4) the table lists only answers you are sure are wrong; " +
   "(5) no child's name.";
 
-const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Make phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned (a Finnish word, a math step), and return a download link.
+const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Makes phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned. Returns a download link that works for 24 hours.
 
-The file works in any phone calendar, needs no account, and fires at a set Helsinki time, a few minutes per evening.
+Use it when the parent wants reminders for review cards. One call covers all of today's cards. Each evening has at most three cards, as a 10-minute event at the given Helsinki time; extra cards move to the next evening. The file works in any phone calendar and needs no account.
 
-When to call: after you have given the parent the review cards for topics the child got wrong or just learned, and the parent wants reminders. One call covers all of today's cards.
-
-What it does: each card is scheduled on day 1, 3 and 7 after the start day, at most three cards per evening (extra cards move to the next evening), as a 10-minute event at the given Helsinki time, correct across daylight-saving changes. Each reminder ends with a line telling the parent what to do next: on day 1 and day 3, right means keep the next reminder; on day 7, right means ask once more around day 14 (no reminder is made for it); wrong always means ask again tomorrow in a different way. The link works for 24 hours, then the file is deleted. Give the parent the link and tell them to open it on their phone to add the reminders to their calendar.
-
-What to pass:
-- cards: the same review cards you showed the parent. topic = the word or skill (e.g. "jäljellä = left over"), ask = the question the parent asks at dinner, key = what a good answer says. Write them in the parent's language, short.
-- language: the parent's language for the reminders: "zh" (Chinese), "en" (English) or "fi" (Finnish). Use the language you are talking to the parent in; if it is none of these, use "en". Write the cards in the same language.
-- start: the day the topic was corrected, YYYY-MM-DD. Leave it out for today in Helsinki.
-- time: reminder time HH:MM, 24-hour, Helsinki. Leave it out for 18:30.
-
-Privacy: never put the child's name, or any other person's name, school or class, in any field. Write "the child" or leave it out.`;
+Leave the child's name, other people's names, the school and the class out of every field.`;
 
 const languageSchema = z.enum(LANGUAGES)
   .describe('The parent\'s language: "zh" Chinese, "en" English, "fi" Finnish. The file\'s own words use it.');
@@ -102,17 +74,17 @@ const cardSchema = z.object({
 
 const problemSchema = z.object({
   level: z.string().max(20).optional().describe('Optional difficulty label, e.g. "L1".'),
-  text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language. No real names."),
+  text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language: a new situation, without the answer or the reason the child should write. No real names."),
   parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Not on the child's printed page; the web page has it under a closed heading for an adult."),
   answer: z.string().max(MAX_FIELD).optional().describe("The correct answer, in the school's language and short: the web page shows it to the child when checking. On paper it is on the answer page only."),
   work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
     .describe("Blank lines to work on. Default 4; 0 for a redo in the notebook."),
   trap: z.string().max(MAX_FIELD).optional()
-    .describe("The answer the child's old mistake would give. Must differ from answer. Answer page only."),
+    .describe("The answer the child's old mistake would give. A trap must differ from its answer, otherwise the sheet is refused. Answer page only."),
   trap_note: z.string().max(MAX_FIELD).optional().describe("Which mistake the trap answer shows. Answer page only."),
   points: z.number().int().min(1).max(MAX_POINTS).optional()
     .describe('Mock exam only: points for this question, default 1 (a list of three items is 3).'),
-  accept: z.string().max(MAX_FIELD).optional().describe("Other answers that also count, in the school's language, separated by semicolons, e.g. \"18; 18 €\". On the web page and a printed mock exam, shown with the answer."),
+  accept: z.string().max(MAX_FIELD).optional().describe("Other answers that also count, in the school's language, separated by semicolons, e.g. \"18; 18 €\". The items of a list answer are separated the same way. On the web page and a printed mock exam, shown with the answer."),
   bonus: z.boolean().optional().describe("Mock exam only: an extra question, not counted in the maximum."),
 });
 
@@ -187,7 +159,7 @@ function buildServer(env: Env, origin: string): McpServer {
         school_language: z.enum(SCHOOL_LANGUAGES).optional()
           .describe('The school\'s language for the child\'s page: "fi" (default) or "sv".'),
         mode: z.enum(["harjoitus", "koe"]).optional()
-          .describe('"harjoitus" (default): everyday practice, usually 3 problems. "koe": mock exam with points, from the teacher\'s handout. Both give a web page the child answers on.'),
+          .describe('"harjoitus" (default): everyday practice, usually 3 problems. "koe": mock exam with points, 8 to 12 questions in the words of the teacher\'s handout. Both give a web page the child answers on.'),
         instructions: z.string().max(MAX_FIELD).optional().describe("A line for the child above the questions, on the web page and on a printed mock exam."),
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
         subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
@@ -197,7 +169,7 @@ function buildServer(env: Env, origin: string): McpServer {
         // Loose on purpose: the sheet itself refuses more than MAX_CARRY items or longer ones,
         // with the same message as make_worksheet.py.
         carry_over: z.array(z.string().max(MAX_FIELD)).max(MAX_KEYWORDS).optional()
-          .describe(`Only when there was an earlier practice round: reminders about its mistakes, in the school's language, never the operation or the answer, no error codes: at most ${MAX_CARRY} short strings, ${MAX_CARRY_CHARS} characters each. Child's page.`),
+          .describe(`Reminders about mistakes from an earlier practice round, in the school's language, e.g. "Tarkista yksikkö". Left out when there was no earlier round. Without the operation, the answer or error codes: at most ${MAX_CARRY} short strings, ${MAX_CARRY_CHARS} characters each. Child's page.`),
         problems: z.array(problemSchema).min(1, "Pass at least one problem.")
           .max(MAX_PROBLEMS, `Too many problems: at most ${MAX_PROBLEMS} per call. Make a second sheet for the rest.`).describe("Practice problems, 1 to 30."),
       },
