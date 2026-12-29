@@ -66,10 +66,13 @@ Privacy: never put the child's name, or any other real person's name, school or 
 const REPLY_CHECK =
   "If the parent sent work the child has done, check your reply before sending it: " +
   "(1) tasks the child left blank: say they are not done yet and what they ask, without the answer, unless the parent asked for it; " +
-  "(2) units: look again at each blank with no unit printed after it, where the child has to write the unit. Read the letters the child wrote; " +
-  "a right number with a wrong unit (cm where ml was asked, dm where l was asked) is a mistake and goes in the table, and letters you can't read are marked \"?\"; " +
-  "(3) handwriting that could be read two ways, or zeros that look rubbed out, are marked \"?\", not wrong, and the parent is asked to look; " +
-  "(4) the table lists only wrong and \"?\" answers; " +
+  "(2) units: look again at each blank with no unit printed after it, where the child has to write the unit. " +
+  "A right number with a wrong unit (cm where ml was asked, dm where l was asked) is a mistake and goes in the table. " +
+  "Whether or not you could read them, add one line after the table asking the parent to look at those units, " +
+  "naming the right unit for each blank the child filled in, and don't call these blanks correct unless you read the unit; " +
+  "(3) handwriting that could be read two ways, or zeros that look rubbed out, is not a mistake: keep it out of the table and " +
+  "put at most 3 such blanks in one line after it, with the right answer, asking the parent to look and to remind the child to write clearly; " +
+  "(4) the table lists only answers you are sure are wrong; " +
   "(5) no child's name.";
 
 const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Make phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned (a Finnish word, a math step), and return a download link.

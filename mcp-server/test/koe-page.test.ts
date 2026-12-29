@@ -90,7 +90,7 @@ describe("the answer page link", () => {
 
   it("ends everyday practice, not the mock exam, with the checks for the reply", async () => {
     const practice = (await makeSheet(sample)).content[0].text;
-    for (const part of ["left blank", "wrong unit", "no unit printed", "handwriting", "no child's name"]) expect(practice).toContain(part);
+    for (const part of ["left blank", "wrong unit", "no unit printed", "right unit for each blank", "handwriting", "no child's name"]) expect(practice).toContain(part);
     expect((await makeSheet(koeZh)).content[0].text).not.toContain("check your reply");
   });
 
