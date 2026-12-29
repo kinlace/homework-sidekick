@@ -74,7 +74,7 @@ const cardSchema = z.object({
 
 const problemSchema = z.object({
   level: z.string().max(20).optional().describe('Optional difficulty label, e.g. "L1".'),
-  text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language: a new situation, without the answer or the reason the child should write. No real names."),
+  text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language: a new situation, without the answer or the reason the child should write. Speaks to the child ('Sinulla on 30 euroa') instead of naming a person."),
   parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Not on the child's printed page; the web page has it under a closed heading for an adult."),
   answer: z.string().max(MAX_FIELD).optional().describe("The correct answer, in the school's language and short: the web page shows it to the child when checking. On paper it is on the answer page only."),
   work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
