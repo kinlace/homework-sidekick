@@ -65,7 +65,7 @@ Leave the child's name, other people's names, the school and the class out of ev
 
 const languageCode = z.string().max(20).regex(LANGUAGE_CODE, 'Pass a language code such as "en", "uk" or "de".');
 const languageSchema = languageCode
-  .describe('The parent\'s language as a code, any language, e.g. "zh", "en", "uk", "ar". The file\'s own few words are in Chinese, English or Finnish, in English for the others.');
+  .describe('The parent\'s language as a code, any language, e.g. "zh", "en", "uk", "ar". Text for the parent is written in it, so one call normally holds two languages: this one and the homework\'s. The file\'s own few words are in Chinese, English or Finnish, in English for the others.');
 
 const cardSchema = z.object({
   topic: z.string().min(1).max(MAX_FIELD).describe('The word or skill being reviewed, e.g. "jäljellä = left over". No names.'),
@@ -76,14 +76,14 @@ const cardSchema = z.object({
 const problemSchema = z.object({
   level: z.string().max(20).optional().describe('Optional difficulty label, e.g. "L1".'),
   text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language: a new situation, without the answer or the reason the child should write. Speaks to the child ('Sinulla on 30 euroa') instead of naming a person."),
-  parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Not on the child's printed page; the web page has it under a closed heading for an adult."),
+  parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent, in the parent's language (`language`). Not on the child's printed page; the web page has it under a closed heading for an adult."),
   answer: z.string().max(MAX_FIELD).optional().describe("The correct answer, in the school's language and short: the web page shows it to the child when checking. On paper it is on the answer page only."),
   hint: z.string().max(MAX_FIELD).optional().describe("Everyday practice, web page only: one short guiding question for the child, in the school's language, e.g. \"Onko rahaa ostoksen jälkeen enemmän vai vähemmän?\". Shown after the first check when the answer is not recognised, before one more try and before the answer. Points to the word or step to look at again, never to the answer. At most 160 characters."),
   work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
     .describe("Blank lines to work on. Default 4; 0 for a redo in the notebook."),
   trap: z.string().max(MAX_FIELD).optional()
     .describe("The answer the child's old mistake would give. A trap must differ from its answer, otherwise the sheet is refused. Answer page only."),
-  trap_note: z.string().max(MAX_FIELD).optional().describe("Which mistake the trap answer shows. Answer page only."),
+  trap_note: z.string().max(MAX_FIELD).optional().describe("For the parent, in the parent's language (`language`): which mistake the trap answer shows. Answer page only."),
   points: z.number().int().min(1).max(MAX_POINTS).optional()
     .describe('Mock exam only: points for this question, default 1 (a list of three items is 3).'),
   accept: z.string().max(MAX_FIELD).optional().describe("Other answers that also count, in the school's language, separated by semicolons, e.g. \"18; 18 €\". The items of a list answer are separated the same way. On the web page and a printed mock exam, shown with the answer."),
@@ -166,10 +166,10 @@ function buildServer(env: Env, origin: string): McpServer {
           .describe('"harjoitus" (default): everyday practice, usually 3 problems. "koe": mock exam with points, 8 to 12 questions in the words of the teacher\'s handout. Both give a web page the child answers on.'),
         instructions: z.string().max(MAX_FIELD).optional().describe("A line for the child above the questions, on the web page and on a printed mock exam."),
         title: z.string().max(MAX_FIELD).optional().describe("Shown to the child, school language. Default \"Harjoitus\"."),
-        subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, answer page only."),
+        subtitle: z.string().max(MAX_FIELD).optional().describe("Note for the parent, in the parent's language (`language`), answer page only."),
         date: z.string().max(40).optional().describe("Date printed on the sheet, e.g. 2026-12-02."),
         keywords: z.array(z.array(z.string().max(MAX_FIELD)).length(2)).max(MAX_KEYWORDS).optional()
-          .describe('Pairs [school word, translation], e.g. [["jäljellä", "left over"]].'),
+          .describe('Pairs [school word, translation into the parent\'s language], e.g. [["jäljellä", "left over"]].'),
         // Loose on purpose: the sheet itself refuses more than MAX_CARRY items or longer ones,
         // with the same message as make_worksheet.py.
         carry_over: z.array(z.string().max(MAX_FIELD)).max(MAX_KEYWORDS).optional()
