@@ -3,6 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
 import { helsinkiToday, LANGUAGE_CODE, makeReviewCalendar, summary } from "./calendar";
+import { choicesEnabled, registerChoices } from "./choices";
 import { expiredPage, packExam, pageHeaders, PACKED_EXAM, PAGE_HTML } from "./koe-page";
 import { allowed, FILE_TTL_SECONDS, jsonRpcError, MAX_CARDS, MAX_PAGE_DATA_CHARS, MAX_PROBLEMS, rateLimited, readCappedBody, tooLarge } from "./limits";
 import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SheetError, sheetSummary } from "./sheet";
@@ -16,6 +17,8 @@ export interface Env {
   OPENAI_APPS_CHALLENGE?: string;
   /** Muse's token for verifying the server's host, set the same way. */
   MUSE_CHALLENGE?: string;
+  /** "1" adds the prototype choice buttons (src/choices.ts). Set only in the `proto` environment. */
+  PROTOTYPE_CHOICES?: string;
 }
 
 const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
@@ -232,6 +235,8 @@ function buildServer(env: Env, origin: string): McpServer {
       };
     },
   );
+
+  if (choicesEnabled(env)) registerChoices(server, origin);
 
   return server;
 }

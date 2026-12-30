@@ -19,5 +19,18 @@
   ],
   "workers_dev": true,
   // Console logs only. Invocation logs would record each request's metadata, including the client IP.
-  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
+  // Prototype only (src/choices.ts): `npx wrangler deploy --env proto`. A separate Worker with its
+  // own storage. Bindings are not inherited from above. The KV ids are left out on purpose:
+  // Wrangler then creates new namespaces for this Worker. Never paste the ids from above here.
+  "env": {
+    "proto": {
+      "name": "homework-sidekick-proto",
+      "vars": { "PROTOTYPE_CHOICES": "1" },
+      "kv_namespaces": [{ "binding": "FILES" }, { "binding": "USAGE" }],
+      "ratelimits": [
+        { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } }
+      ]
+    }
+  }
 }
