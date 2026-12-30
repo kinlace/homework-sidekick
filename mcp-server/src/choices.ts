@@ -25,9 +25,15 @@ Use it once, as the last step after homework help, to let the parent choose how 
 
 Leave the child's name, other people's names, the school and the class out of every field.`;
 
-/** One line of visible text. Control and bidi-override characters could make a button show something else than it sends. */
+const ONE_LINE = /^[^\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]*$/u;
+
+/**
+ * One line of visible text. Control and bidi-override characters could make a button show something else than it sends.
+ * Checked with refine, not regex: regex would publish the pattern in the tool's JSON Schema, and clients
+ * with another regex dialect (Python has no \p{...}) can reject the whole server for it.
+ */
 const line = (max: number) =>
-  z.string().trim().min(1).max(max).regex(/^[^\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]*$/u, "Use one line of plain text.");
+  z.string().trim().min(1).max(max).refine((text) => ONE_LINE.test(text), "Use one line of plain text.");
 
 const optionSchema = z.strictObject({
   label: line(MAX_LABEL).describe(`Button text in the parent's language, short, without a number: at most ${MAX_LABEL} characters. No names.`),

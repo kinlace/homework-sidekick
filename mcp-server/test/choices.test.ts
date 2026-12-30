@@ -44,6 +44,11 @@ describe("offer_choices is a prototype", () => {
     expect(tools.map((t) => t.name)).not.toContain("offer_choices");
   });
 
+  it("publishes no pattern that only JavaScript understands", async () => {
+    const { tools } = await withProto((c) => c.listTools());
+    expect(JSON.stringify(tools)).not.toMatch(/\\\\[pP]\{|\\\\u/);
+  });
+
   it("has its own Worker name and no production storage", () => {
     const config = JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, ""));
     const { proto } = config.env;
