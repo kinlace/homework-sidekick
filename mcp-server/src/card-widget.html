@@ -3,46 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Choices</title>
+<title>Tutoring card</title>
 <style>
 :root {
   color-scheme: light;
   --text: #0d0d0d; --muted: #5d5d5d; --card: #ffffff; --button: #f4f4f4; --hover: #ebebeb;
   --line: #8a8a8a; --focus: #0b57d0; --on: #dcf3e4; --on-line: #14743b;
+  --soft: #eef4fc; --accent: #0b4596; --on-accent: #ffffff;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --text: #f5f5f5; --muted: #b8b8b8; --card: #212121; --button: #303030; --hover: #3b3b3b;
   --line: #8a8a8a; --focus: #8ab4f8; --on: #173d27; --on-line: #6fd495;
+  --soft: #1d2a3b; --accent: #8fbdf7; --on-accent: #0c1b30;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--card); }
 body { color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { padding: 16px; }
-main[hidden] { display: none; }
-#question { margin: 0 0 12px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+p, h2 { margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 18px; line-height: 1.35; }
+#rows { display: grid; gap: 14px; margin-top: 14px; }
+.row { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
+.icon { text-align: center; }
+.name { color: var(--muted); font-size: 14px; }
+.text { white-space: pre-line; }
+.text strong { font-weight: 650; }
+#practice { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--soft); }
+#practice .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#practice button { width: auto; flex: 1 1 130px; justify-content: center; text-align: center; font-weight: 600; background: none; border-color: var(--accent); color: var(--accent); }
+#practice #copy { background: var(--accent); color: var(--on-accent); }
+#practice button:hover { opacity: .9; }
+#link { margin-top: 10px; font-size: 14px; user-select: all; }
+#ask { margin-top: 18px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--line) 45%, transparent); }
+[hidden] { display: none !important; }
+#question { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
 #options { display: grid; gap: 8px; }
 button {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--button); color: inherit;
   font: inherit; text-align: start; cursor: pointer; touch-action: manipulation;
 }
-button:hover:enabled { background: var(--hover); }
+button:not([aria-disabled="true"]):hover { background: var(--hover); }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-button:disabled { cursor: default; color: var(--muted); }
+button[aria-disabled="true"] { cursor: default; color: var(--muted); }
 button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line); color: var(--text); font-weight: 600; }
 .number { flex: none; min-width: 1.2em; text-align: center; font-weight: 600; }
 .label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .mark { flex: none; min-width: 1.2em; text-align: center; }
 #status { margin: 12px 0 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; user-select: text; }
 #status:empty { display: none; }
+#spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 </style>
 </head>
 <body>
 <main id="card" hidden>
-<p id="question"></p>
+<h2 id="title" dir="auto"></h2>
+<div id="rows"></div>
+<div id="practice" hidden>
+<p id="practice-label" class="name" dir="auto"></p>
+<p id="forward" class="text" dir="auto"></p>
+<div class="tools"><button type="button" id="copy"></button><button type="button" id="open"></button></div>
+<p id="link" dir="ltr" hidden></p>
+</div>
+<div id="ask" hidden>
+<p id="question" dir="auto"></p>
 <div id="options" role="group" aria-labelledby="question"></div>
+</div>
 <p id="status" role="status"></p>
+<p id="spoken" role="status"></p>
 </main>
 <script>
 "use strict";
@@ -60,7 +89,8 @@ button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line
   let nextId = 1;
   let bridge = false;
   let buttons = [];
-  let choices = null;
+  let card = null;
+  let choices = [];
   let locked = false;
 
   const post = (message) => host.postMessage({ jsonrpc: "2.0", ...message }, "*");
@@ -82,41 +112,137 @@ button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line
 
   const isText = (value) => typeof value === "string" && value !== "";
 
+  /**
+   * *word* becomes bold. Letters with upper and lower case, digits and stars may not touch the pair
+   * from outside, so 3*4*5 stays as it is; Chinese or Thai letters may, as they use no spaces.
+   */
+  function fill(parent, text) {
+    let end = 0;
+    for (const match of text.matchAll(/(?<![\p{Lu}\p{Ll}\p{N}*])\*([\p{L}\p{N}-][^*\n]*)\*(?![\p{Lu}\p{Ll}\p{N}*])/gu)) {
+      parent.append(text.slice(end, match.index));
+      const strong = document.createElement("strong");
+      strong.dir = "auto"; // a foreign word keeps its own direction, the line keeps the card's
+      strong.textContent = match[1];
+      parent.append(strong);
+      end = match.index + match[0].length;
+    }
+    parent.append(text.slice(end));
+  }
+
+  function add(parent, tag, className, text = "") {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
   function render(data) {
-    if (choices || !data || !isText(data.question) || !Array.isArray(data.options)) return;
-    if (data.options.length < 2 || data.options.length > 4) return;
-    if (!data.options.every((o) => o && isText(o.label) && isText(o.message))) return;
-    choices = data.options;
-    root.dir = RTL.test(data.question) ? "rtl" : "ltr";
-    $("question").textContent = data.question;
+    if (card || !data || !isText(data.title) || !Array.isArray(data.rows)) return;
+    if (!data.rows.every((r) => r && isText(r.label) && isText(r.text))) return;
+    const options = data.options ?? [];
+    if (!Array.isArray(options) || !options.every((o) => o && isText(o.label) && isText(o.message))) return;
+    if (options.length && !isText(data.question)) return;
+    card = data;
+    root.dir = RTL.test(data.title) ? "rtl" : "ltr";
+    $("title").textContent = data.title;
+    for (const row of data.rows) {
+      const box = add($("rows"), "div", "row");
+      add(box, "span", "icon", row.icon ?? "").setAttribute("aria-hidden", "true");
+      const body = add(box, "div", "body");
+      add(body, "p", "name", row.label);
+      const text = add(body, "p", "text");
+      fill(text, row.text);
+    }
+    showPractice(data.practice);
+    if (options.length) showChoices(data.question, options);
+    $("card").hidden = false;
+    reportSize();
+  }
+
+  function showPractice(practice) {
+    if (!practice || !isText(practice.label) || !isText(practice.text) || !/^https:/.test(practice.url)) return;
+    if (!isText(practice.copy_label) || !isText(practice.open_label)) return;
+    $("practice-label").textContent = practice.label;
+    $("forward").textContent = practice.text;
+    $("copy").textContent = practice.copy_label;
+    $("open").textContent = practice.open_label;
+    $("link").textContent = practice.url;
+    $("copy").addEventListener("click", async () => {
+      const ok = await copy(`${practice.text}\n${practice.url}`);
+      $("copy").textContent = `${practice.copy_label} ${ok ? "\u2713" : "\u26A0"}`;
+      announce($("copy").textContent);
+      // Copying refused: show the link itself, which a long press selects.
+      if (!ok) $("link").hidden = false;
+    });
+    $("open").addEventListener("click", async () => {
+      try { await openLink(practice.url); } catch { $("link").hidden = false; }
+    });
+    $("practice").hidden = false;
+  }
+
+  /** For screen readers only: what a tap did. */
+  const announce = (text) => { $("spoken").textContent = text; };
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch { /* the frame may not have the permission */ }
+    const focused = document.activeElement;
+    const area = add(document.body, "textarea", "", "");
+    area.value = text;
+    area.setAttribute("style", "position:fixed;top:0;opacity:0");
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { /* shown as a link instead */ }
+    area.remove();
+    focused?.focus?.();
+    return ok;
+  }
+
+  async function openLink(url) {
+    const legacy = window.openai?.openExternal;
+    if (bridge) {
+      try {
+        const result = await request("ui/open-link", { url });
+        if (result?.isError) throw new Error("rejected");
+        return;
+      } catch (error) {
+        if (error.code !== -32601 || !legacy) throw error;
+      }
+    }
+    if (!legacy) throw new Error("no way to open");
+    await window.openai.openExternal({ href: url });
+  }
+
+  function showChoices(question, options) {
+    choices = options;
+    $("question").textContent = question;
     buttons = choices.map((option, i) => {
       const button = document.createElement("button");
       button.type = "button";
       for (const [name, text] of [["number", String(i + 1)], ["label", option.label], ["mark", ""]]) {
-        const span = document.createElement("span");
-        span.className = name;
+        const span = add(button, "span", name, text);
         if (name === "label") span.dir = "auto";
-        span.textContent = text;
-        button.append(span);
       }
       button.addEventListener("click", () => choose(i));
       $("options").append(button);
       return button;
     });
-    $("card").hidden = false;
+    $("ask").hidden = false;
     // A reopened conversation: show the earlier choice instead of offering it again.
     const earlier = window.openai?.widgetState?.chosen;
     if (Number.isInteger(earlier) && buttons[earlier]) {
       lock(earlier);
       mark(earlier, "\u2713");
     }
-    reportSize();
   }
 
   function lock(index) {
     locked = true;
     buttons.forEach((button, i) => {
-      button.disabled = true;
+      button.setAttribute("aria-disabled", "true"); // not disabled: that would drop the focus
       button.setAttribute("aria-pressed", String(i === index));
     });
   }
@@ -124,7 +250,7 @@ button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line
   function unlock() {
     locked = false;
     for (const button of buttons) {
-      button.disabled = false;
+      button.removeAttribute("aria-disabled");
       button.removeAttribute("aria-pressed");
     }
   }
@@ -161,7 +287,7 @@ button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line
       await send(message);
       mark(index, "\u2713");
       $("status").textContent = "";
-      buttons[index].setAttribute("aria-label", `${index + 1} ${label} \u2713`);
+      announce(`${label} \u2713`);
       try { window.openai?.setWidgetState?.({ chosen: index }); } catch { /* only a memory aid */ }
     } catch {
       unlock();
@@ -200,18 +326,18 @@ button[aria-pressed="true"] { background: var(--on); border-color: var(--on-line
   setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   readOpenAi();
   window.addEventListener("openai:set_globals", readOpenAi);
-  new ResizeObserver(() => { if (choices) reportSize(); }).observe($("card"));
+  new ResizeObserver(() => { if (card) reportSize(); }).observe($("card"));
 
   if (host !== window) {
     request("ui/initialize", {
       protocolVersion: "2026-01-26",
-      appInfo: { name: "homework-sidekick-choices", version: "0.1.0" },
+      appInfo: { name: "homework-sidekick-card", version: "0.1.0" },
       appCapabilities: { availableDisplayModes: ["inline"] },
     }).then((result) => {
       bridge = true;
       setTheme(result?.hostContext?.theme);
       post({ method: "ui/notifications/initialized", params: {} });
-      if (choices) reportSize();
+      if (card) reportSize();
     }, () => { /* no bridge: window.openai, if there is one */ });
   }
 })();

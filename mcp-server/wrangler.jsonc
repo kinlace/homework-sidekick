@@ -20,7 +20,7 @@
   "workers_dev": true,
   // Console logs only. Invocation logs would record each request's metadata, including the client IP.
   "observability": { "enabled": true, "logs": { "invocation_logs": false } },
-  // Prototype only (src/choices.ts): `npx wrangler deploy --env proto`. A separate Worker with its
+  // Prototype only (src/card.ts): `npx wrangler deploy --env proto`. A separate Worker with its
   // own storage. Bindings are not inherited from above. The KV ids are left out on purpose:
   // Wrangler then creates new namespaces for this Worker. Never paste the ids from above here.
   "env": {
