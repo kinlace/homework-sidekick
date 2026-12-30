@@ -19,13 +19,13 @@ export const CARD_URI = "ui://homework-sidekick/card-v1.html";
 export const UI_MIME_TYPE = "text/html;profile=mcp-app";
 
 export const LIMITS = {
-  title: 60, rows: 6, icon: 8, label: 60, text: 700,
+  title: 60, rows: 6, icon: 8, label: 60, text: 1000,
   forward: 200, button: 30, question: 120, minOptions: 2, maxOptions: 4, option: 60, message: 200,
 } as const;
 
 const SHOW_CARD_DESCRIPTION = `Shows the parent tonight's tutoring card, with buttons under it for choosing how to help the child. Tapping a button sends that option's message as the parent's next chat message.
 
-Use it once per homework reply, as the last tool call: after make_practice_sheet, so that the card can carry the practice link. The app shows the card above your text. So write the card only here, and after this call write the rest of the reply as text: what the homework is about and the overall result, the table of mistakes (even one) with its notes, the one point to work on, the review card. Do not repeat the card, the link or the choices in text.
+Use it once per homework reply, as the last tool call: after make_practice_sheet, so that the card can carry the practice link. The app shows the card above your text. So write the card only here, and after this call write everything else the reply needs as text. For checked work: what it is about and the overall result, the table of mistakes (even one) with its notes, the one point to work on, the review card. For homework not done yet: what the tasks ask, no review card. A printable version or a file goes in the text, because links in a row cannot be tapped. Do not repeat the card, the link or the choices in text.
 
 Write every text in the parent's language. One row for each thing the parent does or needs, 1 to ${LIMITS.rows} rows. Checked work: something specific to praise, one question to ask at dinner and what a good answer sounds like, key words, the next step before a test if there is one. Add a desk row (what to ask, what is right, what to do when stuck) when there is no practice link or the parent asked how to explain. Homework not done yet: only dinner, desk and key words, no praise. Keep the whole card to one phone screen. Leave options out when the parent has already chosen or has a known preference, or when there is nothing to choose. Do not use this tool for a mock exam. Wait for the parent's next message before acting on a choice.
 
@@ -124,10 +124,10 @@ export function registerCard(server: McpServer, origin: string, replyCheck: stri
         type: "text",
         text: `${cardText(card)}\n\n` +
           "(For the assistant: if this app shows the card, do not repeat it. If it cannot, write the card above as text. " +
-          "Then write the rest of the reply as text: the opening, the table of mistakes and its notes, the one point to work on, the review card. " +
+          "Then write everything else the reply needs as text. For checked work: the opening, the table of mistakes and its notes, the one point to work on, the review card. For homework not done yet: what the tasks ask, no review card. " +
           (card.options
             ? "Do not start on any choice until the parent taps one or replies with its number."
-            : "If the parent has a known preference for how to help, continue with it now.") +
+            : "If the child has done the work and the parent is known to prefer an explanation or step-by-step questions, add that at the end, unless the card already has it.") +
           ` ${replyCheck})`,
       }],
       structuredContent: card,

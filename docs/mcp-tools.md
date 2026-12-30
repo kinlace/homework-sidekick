@@ -17,7 +17,7 @@ For directory reviewers and developers. Homework Sidekick helps parents coach th
 |---|---|
 | Muse classification | **Write, not sensitive** |
 | MCP annotations | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: false`, `openWorldHint: false` |
-| Side effect | Creates one new file (two for a mock exam: the printable exam and the packed answer-page data), each under a new random key in our own storage (Cloudflare Workers KV). A file is reachable only through its returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
+| Side effect | Creates one calendar file, or for a practice sheet or mock exam two files (the printable version and the packed answer-page data; only the first when the sheet is too long for a link), each under a new random key in our own storage (Cloudflare Workers KV). A file is reachable only through its returned link and is deleted automatically after 24 hours. Nothing else is read, changed or deleted, and no other service or person is contacted. |
 | Personal data | No accounts and no names. Practice content can relate to a child's schoolwork, so it is protected as personal data and deleted after 24 hours. The tool descriptions tell the model never to put the child's or anyone's name, school or class in any field. |
 
 ### `make_practice_sheet`
@@ -72,7 +72,7 @@ Shows the parent tonight's tutoring card inside the chat, with the practice link
 | Side effect | None. It checks the text and returns it for display. Nothing is stored, logged or counted. |
 | Personal data | The card can say something about a child's schoolwork. It passes through the server and is not kept. The skill and the server's instructions tell the model to leave out names. |
 
-Input: `title`; `rows` (1 to 6, each with an optional `icon`, a `label` and a `text` of at most 700 characters, where `*word*` shows in bold); `practice`, optional (`url`, which must be an `answer_page_url` from this server, a `label`, the `text` to forward, and the two button names); `question` and `options` together, optional (2 to 4, each with a `label` and the `message` a tap sends).
+Input: `title`; `rows` (1 to 6, each with an optional `icon`, a `label` and a `text` of at most 1,000 characters, where `*word*` shows in bold); `practice`, optional (`url`, which must be an `answer_page_url` from this server, a `label`, the `text` to forward, and the two button names); `question` and `options` together, optional (2 to 4, each with a `label` and the `message` a tap sends).
 
 The card is a self-contained MCP Apps widget (`ui://homework-sidekick/card-v1.html`): it loads nothing and contacts no server. "Copy" puts the sentence and the link on the clipboard, "Open" opens the practice page, and a choice is sent as the parent's next chat message.
 

@@ -56,15 +56,20 @@ describe("who gets show_tutoring_card", () => {
     expect(tools.map((t) => t.name).sort()).toEqual(["make_practice_sheet", "make_review_calendar", "show_tutoring_card"]);
   });
 
-  it("sends the practice link to the card only where there is one, and never for a mock exam", async () => {
+  it("changes nothing in the other tools' answers, which older plugin versions still use", async () => {
     const sheet = { language: "en", problems: [{ text: "Sinulla on 30 euroa. Ostat pallon, 12 euroa. Paljonko on jäljellä?", answer: "18 euroa" }] };
-    const note = async (agent: string, input: Record<string, unknown>) => {
-      const result = await withApp((c) => c.callTool({ name: "make_practice_sheet", arguments: input }), agent);
-      return (result.content as Array<{ text: string }>)[0].text;
+    const note = async (agent: string) => {
+      const result = await withApp((c) => c.callTool({ name: "make_practice_sheet", arguments: sheet }), agent);
+      return (result.content as Array<{ text: string }>)[0].text.replace(/\/(sheet|koe)\/[\w-]+/g, "/$1/KEY");
     };
-    expect(await note(CHATGPT, sheet)).toContain("show_tutoring_card");
-    expect(await note("Claude-User", sheet)).not.toContain("show_tutoring_card");
-    expect(await note(CHATGPT, { ...sheet, mode: "koe" })).not.toContain("show_tutoring_card");
+    expect(await note(CHATGPT)).toBe(await note("Claude-User"));
+  });
+
+  it("gets a new address when the widget changes, because ChatGPT caches it by address", async () => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(CARD_HTML));
+    const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    // Changed the widget? Once a version is released, raise the number in CARD_URI, then update both here.
+    expect([CARD_URI, hash]).toEqual(["ui://homework-sidekick/card-v1.html", "a5f8608a1e9c8acf41e4ce8f81d53b4e34785b7a9390fd280a7673df49da34e8"]);
   });
 
   it("publishes no pattern that only JavaScript understands", async () => {
@@ -114,7 +119,7 @@ describe("show_tutoring_card", () => {
     const note = async (input: Record<string, unknown>) => ((await show(input)).content as Array<{ text: string }>)[0].text.split("(For")[1];
     const { question: _q, options: _o, ...plain } = args();
     expect(await note(args())).toMatch(/table of mistakes.*Do not start on any choice/);
-    expect(await note(plain)).toMatch(/table of mistakes.*known preference/);
+    expect(await note(plain)).toMatch(/table of mistakes.*known to prefer/);
     expect(await note(args())).toContain("no child's name");
   });
 

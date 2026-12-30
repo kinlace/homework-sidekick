@@ -58,9 +58,6 @@ const REPLY_CHECK =
   "(4) the table lists only answers you are sure are wrong; " +
   "(5) no child's name.";
 
-const LINK_ON_CARD =
-  "When the reply has a tutoring card, put the answer page link on it with show_tutoring_card, as the last tool call, and not in the text as well.";
-
 const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Makes phone calendar reminders (.ics) for a parent to review with the child, on day 1, 3 and 7, what the child got wrong or just learned. Returns a download link that works for 24 hours.
 
 Use it when the parent wants reminders for review cards. One call covers all of today's cards. Each evening has at most three cards, as a 10-minute event at the given time; extra cards move to the next evening. The file works in any phone calendar and needs no account.
@@ -230,7 +227,6 @@ function buildServer(env: Env, origin: string, cards: boolean): McpServer {
           `The printable ${koe ? "exam" : "sheet"} above is complete. ` +
           "To get an answer page, call again with fewer questions or shorter answers and notes.";
       }
-      if (!koe && cards && pageKey) text += `\n${LINK_ON_CARD}`;
       if (!koe) text += `\n${REPLY_CHECK}`;
       return {
         content: [{ type: "text", text }],

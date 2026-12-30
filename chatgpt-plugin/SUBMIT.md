@@ -28,6 +28,10 @@ npx wrangler secret put OPENAI_APPS_CHALLENGE   # 粘贴验证码
 - destructiveHint false: "It only creates a new file under a new random key. It never changes or deletes anything that already exists; files expire on their own after 24 hours."
 - openWorldHint false: "It does not post, send or publish anything to other people or services. The file is reachable only through the unguessable link returned to the user, and is deleted after 24 hours."
 
+## 提交前核对工具
+
+先部署服务器，再在表单的 MCP 一栏扫描工具，确认列出三个：`make_practice_sheet`、`make_review_calendar`、`show_tutoring_card`。卡片工具只给 `User-Agent` 以 `openai-mcp/` 开头的请求看；扫描结果里没有它，就先查扫描用的 `User-Agent`，加进 `mcp-server/src/card.ts` 的 `drawsCards`，不要直接提交。
+
 ## 演示视频
 
 https://parentrecap.com/media/homework-sidekick-demo.mp4 ，76 秒，已写进 `plugin.json` 的 `review.demo_recording_url`。内容：在网页版 ChatGPT 里用英文提问，ChatGPT 诊断 52 − 27 算成 35 的借位错误，调用 `make_practice_sheet` 生成练习纸并打开（答案页是英文）；再调用 `make_review_calendar`，显示第 1、3、7 天的具体日期。录制时服务器以自定义 MCP 服务器的方式接入（2026-12-09）。

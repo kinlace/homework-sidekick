@@ -45,8 +45,8 @@
             {
               "description": "Practice sheet for a math mistake",
               "prompt": "My child got this wrong: 'Liisalla on 52 euroa. Hän ostaa kirjan, joka maksaa 27 euroa. Paljonko rahaa on jäljellä?' They answered 35. Explain the mistake and make me a printable practice sheet with 3 similar problems.",
-              "tools_triggered": "make_practice_sheet",
-              "expected_behavior": "Explains the borrowing mistake in subtraction (52 − 27 = 25, not 35), then calls make_practice_sheet with 3 similar Finnish word problems and their answers. Because the parent asked for a printable sheet, gives the link to the A4 sheet (url) with a separate answer page; the page for the child (answer_page_url) may be offered too. No names of real people appear in the problems."
+              "tools_triggered": "make_practice_sheet, show_tutoring_card",
+              "expected_behavior": "Explains the borrowing mistake in subtraction (52 − 27 = 25, not 35), then calls make_practice_sheet with 3 similar Finnish word problems and their answers. Because the parent asked for a printable sheet, gives the link to the A4 sheet (url) with a separate answer page; the page for the child (answer_page_url) is on the tutoring card shown with show_tutoring_card. No names of real people appear in the problems."
             },
             {
               "description": "Review calendar for a Finnish word",
@@ -70,7 +70,7 @@
               "description": "Coaching card, practice page and reminders",
               "prompt": "My child keeps writing 'kolmekymmentäviisi' when they mean 53. Give me a 5-minute plan for tonight, a practice sheet and review reminders.",
               "tools_triggered": "make_practice_sheet, make_review_calendar, show_tutoring_card",
-              "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, shows the plan and the practice page link to forward to the child (answer_page_url) on a card with show_tutoring_card, and returns the calendar link."
+              "expected_behavior": "Calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, then show_tutoring_card once: the card shows the 5-minute plan and the practice page link (answer_page_url) to forward to the child. The text below the card explains the tens/ones mix-up and gives the calendar link."
             },
             {
               "description": "Mock exam from the teacher's handout",
