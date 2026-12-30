@@ -14,7 +14,7 @@ The person using Claude is always the parent. The practice page is a plain web p
 
 ## Try it
 
-- Send a photo of the homework, with no message, or add "Check my child's homework for tonight."
+- Send a photo of the homework, with no message, or add "Look at this photo: check the homework or help us get ready for the test, and tell me how to help tonight."
 - "Help me understand this message from the teacher. Do I need to reply?"
 - "My child has a test next week. Here's the teacher's handout: make a practice test."
 

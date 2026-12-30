@@ -22,7 +22,7 @@
           "Write"
         ],
         "defaultPrompt": [
-          "Check my child's homework for tonight.",
+          "Look at this photo: check the homework or help us get ready for the test, and tell me how to help tonight.",
           "What does this Wilma message say?",
           "Make a practice test from this handout."
         ],
@@ -108,7 +108,7 @@
         "countries": [
           "FI"
         ],
-        "release_notes": "A photo with no message now works: the plugin checks the homework right away instead of asking what to do. Simpler first starter prompt and much shorter tool descriptions. No new tools, data or permissions.",
+        "release_notes": "A photo with no message now works: the plugin checks the homework right away instead of asking what to do. The first starter prompt now covers both homework and tests. Much shorter tool descriptions. No new tools, data or permissions.",
         "translations": {
           "zh-CN": {
             "subtitle": "孩子的芬兰语作业，拍一张就能看懂",
