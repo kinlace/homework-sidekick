@@ -1,6 +1,6 @@
 # Homework Sidekick MCP server: tool documentation
 
-For directory reviewers and developers. Homework Sidekick helps parents coach their child through schoolwork in a language they may not read well. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files, and for a mock exam also a web page the parent forwards to the child.
+For directory reviewers and developers. Homework Sidekick helps parents coach their child through schoolwork in a language they may not read well. The assistant explains the homework and writes practice problems or review cards itself; two tools turn that into files and a web page the parent forwards to the child. In ChatGPT a third tool shows the evening's tutoring card.
 
 ## Setup
 
@@ -11,7 +11,7 @@ For directory reviewers and developers. Homework Sidekick helps parents coach th
 
 ## Tools
 
-Both tools have the same classification:
+`make_practice_sheet` and `make_review_calendar` are offered to every app and have the same classification. `show_tutoring_card` is offered only to ChatGPT and is described at the end of this section.
 
 | | |
 |---|---|
@@ -62,6 +62,20 @@ Input:
 
 Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ics` file, valid for 24 hours. It opens in any phone calendar without an account.
 
+### `show_tutoring_card` (ChatGPT only)
+
+Shows the parent tonight's tutoring card inside the chat, with the practice link and up to 4 buttons for choosing how to help. The server offers it only to ChatGPT (`User-Agent: openai-mcp/…`), which draws it; in other apps the assistant writes the card as text.
+
+| | |
+|---|---|
+| MCP annotations | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` |
+| Side effect | None. It checks the text and returns it for display. Nothing is stored, logged or counted. |
+| Personal data | The card can say something about a child's schoolwork. It passes through the server and is not kept. The skill and the server's instructions tell the model to leave out names. |
+
+Input: `title`; `rows` (1 to 6, each with an optional `icon`, a `label` and a `text` of at most 700 characters, where `*word*` shows in bold); `practice`, optional (`url`, which must be an `answer_page_url` from this server, a `label`, the `text` to forward, and the two button names); `question` and `options` together, optional (2 to 4, each with a `label` and the `message` a tap sends).
+
+The card is a self-contained MCP Apps widget (`ui://homework-sidekick/card-v1.html`): it loads nothing and contacts no server. "Copy" puts the sentence and the link on the clipboard, "Open" opens the practice page, and a choice is sent as the parent's next chat message.
+
 ## Errors and status
 
 - Invalid input (wrong type, too many items, field too long): a JSON-RPC error naming the field.
@@ -69,7 +83,7 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 - A practice sheet with more than 3 `carry_over` items, an item over 80 characters, or an item with Chinese characters or an error code: `isError: true` with a message saying which rule was broken; nothing is stored.
 - A `hint` or `teach_back` text that is empty, too long or has Chinese characters, or a `hint` that contains the answer: `isError: true` naming the problem; nothing is stored.
 - Request body over 64 KiB: HTTP 413 with a message to split the content into a second call.
-- Each call either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
+- Each call to the two file tools either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
 - After 24 hours a link returns HTTP 404; for `answer_page_url` this is a short page asking for a new link, in the browser's language where it is one of those ten. An answer page that was already opened keeps working.
 
 ## Rate limits
@@ -78,4 +92,4 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 
 ## Data
 
-The server stores only the generated files (24 hours) and a count of calls per tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: HaLu Ventures OÜ (registry code 14590353), Tallinn, Estonia. Contact: https://parentrecap.com/contact/.
+The server stores only the generated files (24 hours) and a count of calls per file tool per day, with no content and no IP. Privacy policy: https://parentrecap.com/privacy/homework-coach/. Terms: https://parentrecap.com/terms/homework-coach/. Publisher: HaLu Ventures OÜ (registry code 14590353), Tallinn, Estonia. Contact: https://parentrecap.com/contact/.

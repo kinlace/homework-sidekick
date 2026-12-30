@@ -3,7 +3,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
 import { helsinkiToday, LANGUAGE_CODE, makeReviewCalendar, summary } from "./calendar";
-import { choicesEnabled, registerCard } from "./card";
+import { drawsCards, registerCard } from "./card";
 import { expiredPage, packExam, pageHeaders, PACKED_EXAM, PAGE_HTML } from "./koe-page";
 import { allowed, FILE_TTL_SECONDS, jsonRpcError, MAX_CARDS, MAX_PAGE_DATA_CHARS, MAX_PROBLEMS, rateLimited, readCappedBody, tooLarge } from "./limits";
 import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SheetError, sheetSummary } from "./sheet";
@@ -17,8 +17,6 @@ export interface Env {
   OPENAI_APPS_CHALLENGE?: string;
   /** Muse's token for verifying the server's host, set the same way. */
   MUSE_CHALLENGE?: string;
-  /** "1" adds the prototype tutoring card (src/card.ts). Set only in the `proto` environment. */
-  PROTOTYPE_CHOICES?: string;
 }
 
 const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
@@ -60,6 +58,9 @@ const REPLY_CHECK =
   "(4) the table lists only answers you are sure are wrong; " +
   "(5) no child's name.";
 
+const LINK_ON_CARD =
+  "When the reply has a tutoring card, put the answer page link on it with show_tutoring_card, as the last tool call, and not in the text as well.";
+
 const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Makes phone calendar reminders (.ics) for a parent to review with the child, on day 1, 3 and 7, what the child got wrong or just learned. Returns a download link that works for 24 hours.
 
 Use it when the parent wants reminders for review cards. One call covers all of today's cards. Each evening has at most three cards, as a 10-minute event at the given time; extra cards move to the next evening. The file works in any phone calendar and needs no account.
@@ -98,7 +99,8 @@ function randomKey(): string {
   return btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
-function buildServer(env: Env, origin: string): McpServer {
+/** `cards`: whether the app that asks can draw the tutoring card (src/card.ts). */
+function buildServer(env: Env, origin: string, cards: boolean): McpServer {
   const server = new McpServer(
     { name: "homework-sidekick", title: "Homework Sidekick", version: "0.2.0" },
     { jsonSchemaValidator: new CfWorkerJsonSchemaValidator(), instructions: SERVER_INSTRUCTIONS },
@@ -228,6 +230,7 @@ function buildServer(env: Env, origin: string): McpServer {
           `The printable ${koe ? "exam" : "sheet"} above is complete. ` +
           "To get an answer page, call again with fewer questions or shorter answers and notes.";
       }
+      if (!koe && cards && pageKey) text += `\n${LINK_ON_CARD}`;
       if (!koe) text += `\n${REPLY_CHECK}`;
       return {
         content: [{ type: "text", text }],
@@ -236,7 +239,7 @@ function buildServer(env: Env, origin: string): McpServer {
     },
   );
 
-  if (choicesEnabled(env)) registerCard(server, origin);
+  if (cards) registerCard(server, origin, REPLY_CHECK);
 
   return server;
 }
@@ -258,7 +261,7 @@ async function handleMcp(request: Request, env: Env): Promise<Response> {
   } catch {
     return Response.json({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error: the body is not JSON." }, id: null }, { status: 400 });
   }
-  const server = buildServer(env, new URL(request.url).origin);
+  const server = buildServer(env, new URL(request.url).origin, drawsCards(request));
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,

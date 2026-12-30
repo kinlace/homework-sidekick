@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "finland-homework-coach",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Helps parents with everyday homework in a language they read poorly: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews. Works with homework in any language.",
   "keywords": [
     "education",
@@ -39,8 +39,8 @@
             {
               "description": "Everyday homework: a practice page to forward",
               "prompt": "My child got this wrong in today's homework: 'Eetulla on 24 euroa. Hän ostaa kirjan, joka maksaa 9 euroa. Paljonko rahaa on jäljellä?' They wrote 24 + 9 = 33. What went wrong, and give my child something short to practise tonight.",
-              "tools_triggered": "make_practice_sheet",
-              "expected_behavior": "Explains in English that jäljellä means 'left over', so the task is a subtraction (24 − 9 = 15), and calls make_practice_sheet without mode \"koe\", with about 3 similar problems in Finnish. Gives the parent answer_page_url to forward to the child, with one sentence to send along, and says to open it within 24 hours. The answers to the practice problems are not shown in the chat. Opening the link shows a plain web page in Finnish with no chat, where the answers appear only after checking."
+              "tools_triggered": "make_practice_sheet, show_tutoring_card",
+              "expected_behavior": "Explains in English that jäljellä means 'left over', so the task is a subtraction (24 − 9 = 15), and calls make_practice_sheet without mode \"koe\", with about 3 similar problems in Finnish. Then calls show_tutoring_card once: the card shows tonight's short plan, the practice link (answer_page_url) with a button that copies it with one sentence for the child, the 24-hour limit, and buttons for choosing how to help. Tapping a choice sends it as the parent's next message. The answers to the practice problems are not shown in the chat. Opening the link shows a plain web page in Finnish with no chat, where the answers appear only after checking."
             },
             {
               "description": "Practice sheet for a math mistake",
@@ -69,8 +69,8 @@
             {
               "description": "Coaching card, practice page and reminders",
               "prompt": "My child keeps writing 'kolmekymmentäviisi' when they mean 53. Give me a 5-minute plan for tonight, a practice sheet and review reminders.",
-              "tools_triggered": "make_practice_sheet, make_review_calendar",
-              "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, and returns the practice page link to forward to the child (answer_page_url) and the calendar link."
+              "tools_triggered": "make_practice_sheet, make_review_calendar, show_tutoring_card",
+              "expected_behavior": "Explains the tens/ones mix-up, gives a short step-by-step coaching card for the parent, then calls make_practice_sheet for 3 number-writing problems and make_review_calendar for one card, shows the plan and the practice page link to forward to the child (answer_page_url) on a card with show_tutoring_card, and returns the calendar link."
             },
             {
               "description": "Mock exam from the teacher's handout",
@@ -106,7 +106,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Works with homework in any language and country, not only Finland. The child's practice page uses the language of the homework: Finnish, Swedish, English, German, French, Spanish, Italian, Portuguese, Dutch or Polish; otherwise the browser's language or English. Reminders can use the phone's local time. No new tools or permissions.",
+        "release_notes": "Tonight's tutoring card is now a card in the chat, with buttons: copy the practice link for your child, look at the practice page, or choose how you want to help. One new read-only tool, show_tutoring_card, shows the card. It stores nothing.",
         "translations": {
           "zh-CN": {
             "subtitle": "孩子的外语作业，拍一张就能看懂",

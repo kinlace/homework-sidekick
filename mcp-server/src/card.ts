@@ -1,8 +1,10 @@
-// PROTOTYPE: the parent's tutoring card with tappable choices (MCP Apps UI). Registered only when
-// PROTOTYPE_CHOICES=1, which only the `proto` environment in wrangler.jsonc sets.
+// The parent's tutoring card with tappable choices (MCP Apps UI).
 //
 // Card and buttons are one widget because ChatGPT puts a widget above the reply's text and folds
 // away text written before the last tool call, so buttons on their own can't follow the card.
+//
+// Only ChatGPT gets the tool. In an app that can't draw the widget the parent would lose the card,
+// because the model is told not to repeat it in text; there the card stays part of the reply.
 //
 // The tool stores nothing and counts nothing: it checks the text the model passes and hands it to
 // the widget. A tap sends the option's message as the parent's next chat message; nothing comes
@@ -80,9 +82,11 @@ export function cardText({ title, rows, practice, question, options }: Card): st
   return parts.join("\n");
 }
 
-export const choicesEnabled = (env: { PROTOTYPE_CHOICES?: string }) => env.PROTOTYPE_CHOICES === "1";
+/** ChatGPT names itself in every request, both when it lists the tools and when it calls one. */
+export const drawsCards = (request: Request) => /^openai-mcp\//i.test(request.headers.get("User-Agent") ?? "");
 
-export function registerCard(server: McpServer, origin: string): void {
+/** `replyCheck` goes to the model with the result, just before it writes the reply. */
+export function registerCard(server: McpServer, origin: string, replyCheck: string): void {
   server.registerResource(
     "tutoring-card",
     CARD_URI,
@@ -122,8 +126,9 @@ export function registerCard(server: McpServer, origin: string): void {
           "(For the assistant: if this app shows the card, do not repeat it. If it cannot, write the card above as text. " +
           "Then write the rest of the reply as text: the opening, the table of mistakes and its notes, the one point to work on, the review card. " +
           (card.options
-            ? "Do not start on any choice until the parent taps one or replies with its number.)"
-            : "If the parent has a known preference for how to help, continue with it now.)"),
+            ? "Do not start on any choice until the parent taps one or replies with its number."
+            : "If the parent has a known preference for how to help, continue with it now.") +
+          ` ${replyCheck})`,
       }],
       structuredContent: card,
     }),

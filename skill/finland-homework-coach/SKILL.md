@@ -71,7 +71,16 @@ description: 每天拍一张作业：看不懂孩子作业语言的家长（例�
 
 ## 每次回复的固定结尾：今日辅导卡 + 复习卡
 
-只要家长发来了作业、试卷、课本页或 Wilma 消息（A–E 任何一种），回复的**最后**都要有下面两块，格式照抄，不要省略，也不要等家长开口要。家长晚上只看最后一屏；复习卡不当场给，家长几乎不会回来要。
+只要家长发来了作业、试卷、课本页或 Wilma 消息（A–E 任何一种），回复的**最后**都要有下面两块（ChatGPT 里辅导卡显示在最上面，见下一段），格式照抄，不要省略，也不要等家长开口要。家长晚上只看最后一屏；复习卡不当场给，家长几乎不会回来要。
+
+**有 `show_tutoring_card` 工具时（ChatGPT 里），用它显示第 1 块辅导卡和第 3 块选项，不写成文字**。下面对内容的要求都不变，换的是位置和顺序：
+- **顺序**：先把整条回复想好，调用 `make_practice_sheet`，最后调用一次 `show_tutoring_card`，**然后**才写给家长看的文字。调用工具之前不写正文，界面会把它折叠起来。
+- **卡片怎么填**：`title` 写"今日辅导卡 · 5 分钟"。`rows` 里一格写一行：⭐ 值得夸的一点、🍚 饭桌 30 秒、✏️ 书桌 5 分钟（几个小行放在同一格里换行）、📝 给孩子看、🔑 关键词、📅 下一步；图标放 `icon`，名称放 `label`，内容放 `text`。哪一格该写、该删，照第 1 块的规则。孩子要认的词只在 `rows` 的 `text` 里用 *星号*，别处不用。
+- **👉 转发给孩子**填进 `practice`，不占 `rows`：`url` 照抄 `answer_page_url`，`label` 写"转发给孩子（24 小时内打开）"，`text` 写可以连着一起发的那句，`copy_label` 写"复制给孩子"，`open_label` 写"先看看"。做出的是文件、没有链接时不填 `practice`，改成 `rows` 里的一格。
+- **选项**填进 `question` 和 `options`，该不该放照第 3 块的规则；`message` 写成家长会说的一句话，例如"直接告诉我怎么讲"。不放选项时两个都不填。
+- **卡片之后的文字**：开场、错题表和表后那几句、"这周只补一个点"、复习卡，有偏好时再接讲法或第一句问话。作业还没做时，写题目在问什么。卡片、链接和选项不再写一遍。
+- 工具报错就按提示改好再调用一次；还不行，或者没有这个工具，就照下面的文字格式写。
+- 模拟卷不用这个工具，照 F 的格式。家长说累了、今晚不讲题时也不用。
 
 **1. 今日辅导卡**：手机一屏能看完。每一行都要写具体内容，不能写"见上文"。
 
@@ -223,7 +232,7 @@ description: 每天拍一张作业：看不懂孩子作业语言的家长（例�
 
 **5. 出完题检查**：**题干里不能有答案**：只看题干就能照抄出答案或理由的，重写。练说明理由时，题干不写"koska……"，也不把理由当背景（Tieto）写出来；需要给资料时，只给几条事实，让孩子自己挑哪条是理由。答案用代码验算；数字和方法不超出孩子的年级（照课本例题的写法，低年级不出负数，不用课本还没教的方法）；题干和答案按学校语言再读一遍，查词尾和搭配，比较题用课本的说法，例如 *Kirjoita yksi yhteinen asia ja yksi ero.*；没有图就不写"kuvassa"（如图）之类的话，需要图的条件改用文字说清楚。
 
-**6. 给孩子一个练习链接（默认，不用等家长开口）**：诊断出错题后，就"这周只补一个点"出 3 道同类小题（题里直接对孩子说 "Sinulla on 30 euroa"，不用人名），调用 `make_practice_sheet`（JSON 同 `scripts/make_worksheet.py`，不写 mode，加家长的语言 language；`carry_over` 见"纸面记忆"，最多 3 条；`school_language` 写作业的语言，例如 "sv"、"en"、"de"，芬兰语可以不写），把返回的 `answer_page_url` 照抄进辅导卡的"👉 转发给孩子"一行。打开过的页面以后还能用。孩子在网页上做题，第一次检查时对不上的题先给一句提示，改一次再看答案，最后讲一遍为什么；没做对的 3 天后再做，家长不用批改。
+**6. 给孩子一个练习链接（默认，不用等家长开口）**：诊断出错题后，就"这周只补一个点"出 3 道同类小题（题里直接对孩子说 "Sinulla on 30 euroa"，不用人名），调用 `make_practice_sheet`（JSON 同 `scripts/make_worksheet.py`，不写 mode，加家长的语言 language；`carry_over` 见"纸面记忆"，最多 3 条；`school_language` 写作业的语言，例如 "sv"、"en"、"de"，芬兰语可以不写），把返回的 `answer_page_url` 照抄进辅导卡的"👉 转发给孩子"一行（有卡片工具时填进 `practice`）。打开过的页面以后还能用。孩子在网页上做题，第一次检查时对不上的题先给一句提示，改一次再看答案，最后讲一遍为什么；没做对的 3 天后再做，家长不用批改。
 - **两个语言都传代码，什么语言都行**（例如 language "uk"，school_language "de"）。孩子网页的按钮跟着作业的语言。可以转发的那句话里，按钮名照这里写（检查｜马上复习）：芬兰语 *Tarkista vastaukset*｜*Avaa kertaus nyt*；瑞典语 *Kontrollera svaren*｜*Öppna repetitionen nu*；英语 *Check my answers*｜*Open the review now*；德语 *Antworten prüfen*｜*Wiederholung jetzt öffnen*；法语 *Vérifier mes réponses*｜*Ouvrir la révision maintenant*；西班牙语 *Revisar respuestas*｜*Abrir el repaso ahora*；意大利语 *Controlla le risposte*｜*Apri subito il ripasso*；葡萄牙语 *Verificar respostas*｜*Abrir a revisão agora*；荷兰语 *Kijk je antwoorden na*｜*Open de herhaling nu*；波兰语 *Sprawdź odpowiedzi*｜*Otwórz powtórkę teraz*。其他语言的作业，按钮用孩子浏览器的语言，没有就用英文，这时只说"点检查按钮"，不写按钮名。
 - 工具自带的几个固定字只有中文、英文、芬兰语，其他语言的家长看到的是英文。能自己填的家长内容（`parent_note`、`trap_note`，日历的 topic、ask、key）仍用家长的语言写。
 - 3 道题的难度从易到难：一般情况是 L1、L1、L2；大部分做对时是 L1、L2、L3；明显畏难，或同一个点错过两次以上，三道都是 L1。读错题（R1、R2）时，最后那道（三道都是 L1 时也一样）换掉信号词、条件或要求动词（例如 *jäljellä* 换成 *yhteensä*，*perustele* 换成 *vertaa*），免得孩子三道都照着同一种做法写。

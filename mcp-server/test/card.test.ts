@@ -8,14 +8,17 @@ import worker from "../src/index";
 import wranglerConfig from "../wrangler.jsonc?raw";
 import { connect, ORIGIN, randomIp } from "./helpers";
 
-async function withProto<T>(use: (client: Client) => Promise<T>, flag = "1"): Promise<T> {
+const CHATGPT = "openai-mcp/1.0.0";
+
+async function withApp<T>(use: (client: Client) => Promise<T>, userAgent = CHATGPT): Promise<T> {
   const ip = randomIp();
   const client = new Client({ name: "test-client", version: "0.0.0" }, { jsonSchemaValidator: new CfWorkerJsonSchemaValidator() });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/mcp`), {
     fetch: (input, init) => {
       const request = new Request(input, init);
       request.headers.set("CF-Connecting-IP", ip);
-      return worker.fetch(request, { ...env, PROTOTYPE_CHOICES: flag });
+      request.headers.set("User-Agent", userAgent);
+      return worker.fetch(request, env);
     },
   }));
   try {
@@ -33,33 +36,46 @@ const args = (n = 3) => ({
   question: "How would you like to help?", options: Array.from({ length: n }, (_, i) => option(i + 1)),
 });
 const show = (input: Record<string, unknown>) =>
-  withProto((client) => client.callTool({ name: "show_tutoring_card", arguments: input }));
+  withApp((client) => client.callTool({ name: "show_tutoring_card", arguments: input }));
 
-describe("show_tutoring_card is a prototype", () => {
-  it("is absent from the production server", async () => {
+describe("who gets show_tutoring_card", () => {
+  it("is absent in apps that may not draw it", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(["make_practice_sheet", "make_review_calendar"]);
     expect(client.getServerCapabilities()?.resources).toBeUndefined();
     await client.close();
+    for (const agent of ["Claude-User", "python-httpx/0.28 openai-mcp/1.0.0", ""]) {
+      const listed = await withApp((c) => c.listTools(), agent);
+      expect(listed.tools.map((t) => t.name)).not.toContain("show_tutoring_card");
+    }
   });
 
-  it("stays off for any value but 1", async () => {
-    const { tools } = await withProto((c) => c.listTools(), "0");
-    expect(tools.map((t) => t.name)).not.toContain("show_tutoring_card");
+  it("is there in ChatGPT, next to the other two", async () => {
+    const { tools } = await withApp((c) => c.listTools());
+    expect(tools.map((t) => t.name).sort()).toEqual(["make_practice_sheet", "make_review_calendar", "show_tutoring_card"]);
+  });
+
+  it("sends the practice link to the card only where there is one, and never for a mock exam", async () => {
+    const sheet = { language: "en", problems: [{ text: "Sinulla on 30 euroa. Ostat pallon, 12 euroa. Paljonko on jäljellä?", answer: "18 euroa" }] };
+    const note = async (agent: string, input: Record<string, unknown>) => {
+      const result = await withApp((c) => c.callTool({ name: "make_practice_sheet", arguments: input }), agent);
+      return (result.content as Array<{ text: string }>)[0].text;
+    };
+    expect(await note(CHATGPT, sheet)).toContain("show_tutoring_card");
+    expect(await note("Claude-User", sheet)).not.toContain("show_tutoring_card");
+    expect(await note(CHATGPT, { ...sheet, mode: "koe" })).not.toContain("show_tutoring_card");
   });
 
   it("publishes no pattern that only JavaScript understands", async () => {
-    const { tools } = await withProto((c) => c.listTools());
+    const { tools } = await withApp((c) => c.listTools());
     expect(JSON.stringify(tools)).not.toMatch(/\\\\[pP]\{|\\\\u/);
   });
 
-  it("has its own Worker name and no production storage", () => {
+  it("the test Worker has its own name and no production storage", () => {
     const config = JSON.parse(wranglerConfig.replace(/^\s*\/\/.*$/gm, ""));
     const { proto } = config.env;
     expect(proto.name).toBe("homework-sidekick-proto");
-    expect(proto.vars).toEqual({ PROTOTYPE_CHOICES: "1" });
-    expect(config.vars).toBeUndefined();
     const production = config.kv_namespaces.map((n: { id: string }) => n.id);
     for (const { id } of proto.kv_namespaces) expect(production).not.toContain(id);
     expect(proto.ratelimits[0].namespace_id).not.toBe(config.ratelimits[0].namespace_id);
@@ -68,7 +84,7 @@ describe("show_tutoring_card is a prototype", () => {
 
 describe("show_tutoring_card", () => {
   it("is read-only and points to the widget", async () => {
-    const { tools } = await withProto((c) => c.listTools());
+    const { tools } = await withApp((c) => c.listTools());
     const tool = tools.find((t) => t.name === "show_tutoring_card")!;
     expect(tool.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
     expect(tool._meta).toEqual({ ui: { resourceUri: CARD_URI, visibility: ["model"] } });
@@ -76,7 +92,7 @@ describe("show_tutoring_card", () => {
   });
 
   it("serves the widget with a policy that allows no outside origin", async () => {
-    const { contents } = await withProto((c) => c.readResource({ uri: CARD_URI }));
+    const { contents } = await withApp((c) => c.readResource({ uri: CARD_URI }));
     expect(contents).toHaveLength(1);
     expect(contents[0]).toMatchObject({ uri: CARD_URI, mimeType: UI_MIME_TYPE, text: CARD_HTML });
     expect(contents[0]._meta?.ui).toEqual({
@@ -99,6 +115,7 @@ describe("show_tutoring_card", () => {
     const { question: _q, options: _o, ...plain } = args();
     expect(await note(args())).toMatch(/table of mistakes.*Do not start on any choice/);
     expect(await note(plain)).toMatch(/table of mistakes.*known preference/);
+    expect(await note(args())).toContain("no child's name");
   });
 
   it("works in any language, and without practice or choices", async () => {

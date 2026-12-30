@@ -16,7 +16,13 @@ npx wrangler secret put OPENAI_APPS_CHALLENGE   # 粘贴验证码
 
 ## 工具标注的理由（英文填写）
 
-两个工具的标注相同：readOnlyHint false，destructiveHint false，openWorldHint false。
+`show_tutoring_card`：readOnlyHint true，destructiveHint false，openWorldHint false。
+
+- readOnlyHint true: "The tool only checks the text of the tutoring card and returns it for display in the chat. It stores, changes and logs nothing."
+- destructiveHint false: "It changes nothing, so there is nothing to delete or overwrite."
+- openWorldHint false: "It contacts no other service or person. The widget loads nothing from the network; a link opens, or a choice is sent to the chat, only when the parent taps it."
+
+另外两个工具的标注相同：readOnlyHint false，destructiveHint false，openWorldHint false。
 
 - readOnlyHint false: "The tool writes one generated file (an HTML worksheet or an .ics calendar) to our own storage and returns a link to it."
 - destructiveHint false: "It only creates a new file under a new random key. It never changes or deletes anything that already exists; files expire on their own after 24 hours."

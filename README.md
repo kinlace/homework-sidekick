@@ -70,7 +70,9 @@ The files are stored in Workers KV under a random key with a 24-hour expiry; aft
 
 Both plugins declare the server in `plugin/finland-homework-coach/mcp.json` (Agent Plugins format, which ChatGPT reads directly; `.claude-plugin/plugin.json` points Claude at the same file). SKILL.md tells the coach to prefer the two tools and to fall back to the Python scripts, or a plain list, when the tools aren't available. The Claude Skill zip has no server declaration and keeps using the scripts.
 
-The server keeps no accounts and no names. Both tool descriptions tell the agent never to put a child's name in any field.
+The server keeps no accounts and no names. The tool descriptions tell the agent never to put a child's name in any field.
+
+`show_tutoring_card` (`src/card.ts`) draws the evening's card with the practice link and choice buttons. Only ChatGPT is offered it, recognised by its `User-Agent`; elsewhere the card stays text. When the widget changes, change the version in `CARD_URI` too, because ChatGPT caches the widget by its address. To try changes in a real app, `npx wrangler deploy --env proto` updates a separate test server.
 
 ### Limits
 
