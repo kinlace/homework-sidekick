@@ -80,8 +80,8 @@ describe("reading the exam", () => {
 
   it("takes only known fields as known types", () => {
     const page = openPage({ hash: link({ s: "xx", l: "<b>", t: { a: 1 }, i: 5, k: [1, "Muista"], p: [q({ p: 1e9, w: -4, a: ["x"] }), q({ p: "3" })] }) });
-    expect(page.text).toContain("Harjoituskoe");
-    expect(page.text).toContain("Maksimipisteet: 2");
+    expect(page.text).toContain("Practice test");
+    expect(page.text).toContain("Total marks: 2");
     expect(page.text).toContain("Muista");
   });
 });
@@ -447,12 +447,68 @@ describe("languages", () => {
     expect(page.text + page.blobs[0]).not.toMatch(/tehtäv|piste|vasta|kertaa |Oikein|Tulos|Muistutus|Avaa/i);
   });
 
-  it("has every string in both languages", () => {
+  const MORE = ["en", "de", "fr", "es", "it", "pt", "nl", "pl"];
+
+  it("has every string in every language", () => {
     const src = readFileSync(new URL("../../../skill/finland-homework-coach/assets/koe-page.html", import.meta.url), "utf8");
-    const [fi, sv] = [src.slice(src.indexOf("fi: {"), src.indexOf("sv: {")), src.slice(src.indexOf("sv: {"), src.indexOf("var app ="))]
-      .map((block) => [...block.matchAll(/(?:^ {6}|[,(] )(\w+): (?=["[f])/gm)].map((m) => m[1]).sort());
-    expect(fi.length).toBeGreaterThan(50);
-    expect(sv).toEqual(fi);
+    const code = src.slice(src.indexOf("var TEXT = {") + 11, src.indexOf("\n  };", src.indexOf("var TEXT = {")) + 4);
+    const TEXT = new Function(`return ${code.replace(/;$/, "")}`)();
+    expect(Object.keys(TEXT)).toEqual(["fi", "sv", ...MORE]);
+    const shape = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !/^broken/.test(k)).sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([k, v]) => [k, Array.isArray(v) ? v.length : typeof v === "function" ? `f${v.length}` : v && typeof v === "object" ? shape(v) : typeof v]));
+    for (const l of ["sv", ...MORE]) expect(shape(TEXT[l]), l).toEqual(shape(TEXT.fi));
+    for (const l of MORE) {
+      // the whole way through practice and an exam, in one language, with nothing Finnish or Swedish left
+      const T = { ...TEXT[l], ...TEXT[l].practice };
+      const page = openPage({ hash: link({ m: 1, s: l, l: "zh", x: { q: "??", a: "!!" }, p: [q({ q: "1 + 1", a: "2", h: "..." }), q({ q: "2 + 2", a: "4", h: "..." })] }) });
+      expect(page.document.documentElement.lang).toBe(l);
+      page.answer(1, "2"); page.answer(2, "5");
+      page.press(T.check);
+      expect(page.text, l).toContain(T.clueIntro);
+      page.answer(2, "4");
+      page.press(T.checkAgain);
+      expect(page.text, l).toContain(T.withClue);
+      page.press(T.teachShow);
+      expect(page.text, l).toContain(T.allRight);
+      const koe = openPage({ hash: link({ s: l, l: "zh", p: [q({ q: "3 + 3", a: "6" }), q({ q: "4 + 4", a: "8" })] }), now: Date.UTC(2026, 11, 30, 12) });
+      koe.answer(1, "6"); koe.answer(2, "x");
+      koe.press(TEXT[l].check);
+      koe.press(TEXT[l].notYet, 1);
+      koe.press(TEXT[l].remind);
+      expect(koe.blobs[0], l).toMatch(/DTSTART:2026\d{4}T183000|DTSTART:2027\d{4}T183000/);
+      expect(koe.blobs[0], l).not.toContain("Helsinki");
+      expect(page.text + koe.text, l).not.toMatch(/tehtäv|vastaus|Oikein|Uppgift|Kontrollera svaren|undefined|NaN/);
+    }
+  });
+
+  it("falls back to the browser's language, then English, for homework in a language it has no words in", () => {
+    const uk = { m: 1, s: "uk", l: "zh", p: [q({ q: "Скільки буде 5 + 5?", a: "десять" })] };
+    expect(openPage({ hash: link(uk) }).text).toContain("Check");
+    const german = openPage({ hash: link(uk), languages: ["ru-RU", "de-AT", "en"] });
+    expect(german.document.documentElement.lang).toBe("de");
+    for (const s of ["__proto__", "constructor", "<b>", 5, null]) expect(() => openPage({ hash: link({ ...uk, s }) }).text).not.toThrow();
+    // only an exact match is suggested as right there
+    const page = openPage({ hash: link({ s: "uk", p: [q({ a: "вода; пара", p: 2 })] }) });
+    page.answer(1, "не вода; пара");
+    page.press(page.byText("Check my answers").length ? "Check my answers" : [...page.app.all()].find((n) => n.attrs.type === "submit").textContent);
+    expect(page.app.textContent).not.toMatch(/2 \/ 2/);
+  });
+
+  it("does not take a negated answer for right in the new languages, nor an everyday word for a negation", () => {
+    const ok = (s, a, answer) => {
+      const page = openPage({ hash: link({ s, p: [q({ q: "?", a, p: 2 }), q()] }) });
+      page.answer(1, answer); page.answer(2, "x");
+      [...page.app.all()].find((n) => n.tag === "form").fire("submit");
+      return Object.keys(JSON.parse([...page.storage.values()].at(-1)).suggested).includes("0");
+    };
+    expect(ok("en", "rain; snow", "rain and snow")).toBe(true);
+    for (const a of ["rain and not snow", "it can't rain; snow", "no rain; snow"]) expect(ok("en", "rain; snow", a), a).toBe(false);
+    expect(ok("fr", "pluie; neige", "pluie et neige")).toBe(true);
+    expect(ok("fr", "pluie; neige", "pas pluie et neige")).toBe(false);
+    expect(ok("de", "Regen; Schnee", "Regen und Schnee")).toBe(true);
+    expect(ok("de", "Regen; Schnee", "kein Regen, Schnee")).toBe(false);
+    expect(ok("es", "lluvia; nieve", "lluvia y nieve")).toBe(true);
+    expect(ok("en", "happy; kind", "unhappy, kind")).toBe(false);
   });
 });
 

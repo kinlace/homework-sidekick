@@ -142,17 +142,18 @@
   .hidden { display: none !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (min-width: 768px) { body { font-size: 19px; } main { padding-top: 28px; } }
+main p, main h1, main h2, main li, input, textarea { unicode-bidi: plaintext; }
 </style>
 </head>
 <body>
 <main id="app" data-exam="">
-  <noscript><div class="card"><p>Tämä sivu tarvitsee JavaScriptin. Avaa tiedosto selaimessa (esim. Safari tai Chrome) tai pyydä aikuiselta tulostettava versio.</p><p lang="sv">Den här sidan behöver JavaScript. Öppna filen i en webbläsare (t.ex. Safari eller Chrome) eller be en vuxen om en version att skriva ut.</p></div></noscript>
+  <noscript><div class="card"><p>Tämä sivu tarvitsee JavaScriptin. Avaa tiedosto selaimessa (esim. Safari tai Chrome) tai pyydä aikuiselta tulostettava versio.</p><p lang="sv">Den här sidan behöver JavaScript. Öppna filen i en webbläsare (t.ex. Safari eller Chrome) eller be en vuxen om en version att skriva ut.</p><p lang="en">This page needs JavaScript. Open the file in a browser (such as Safari or Chrome) or ask an adult for a version to print.</p></div></noscript>
 </main>
 <script>
 (function () {
   "use strict";
 
-  /* ---------- words, in the school's language ---------- */
+  /* ---------- words, in the homework's language ---------- */
   var TEXT = {
     fi: {
       title: "Harjoituskoe",
@@ -293,6 +294,896 @@
         teachCompare: "Hade du med samma sak i din förklaring? Om något saknades, förklara en gång till med egna ord.",
         teachHome: "Lär ut det här till någon hemma i dag!"
       }
+    },
+    en: {
+      title: "Practice test",
+      max: "Total marks: ",
+      bonusMax: function (n) { return "+ " + n + (n === 1 ? " bonus mark" : " bonus marks"); },
+      tasks: function (n) { return n + (n === 1 ? " question" : " questions"); },
+      points: function (n) { return n + (n === 1 ? " mark" : " marks"); },
+      tip: "Answer all the questions first, then check.",
+      carry: "Remember from last time",
+      retry: "Review",
+      whole: "Whole test",
+      retryIntro: "Here are the questions that were a bit tricky last time. Have another go!",
+      check: "Check my answers",
+      restart: "Start again",
+      stored: "Your answers and marks are saved only on this device. They are not sent anywhere.",
+      result: "Result",
+      retryResult: "Review result",
+      score: "Marks: ",
+      task: function (n) { return "Question " + n; },
+      bonus: "Bonus question",
+      ownWords: "Write in your own words:",
+      yourAnswer: "Your answer:",
+      yours: "Your answer",
+      blank: "(blank)",
+      model: "Model answer",
+      accept: "Also accepted",
+      noModel: "There is no model answer for this one. Check in the material for the test.",
+      markGroup: "Mark it yourself: ",
+      right: "✓ Correct",
+      notYet: "✗ Not yet",
+      markPrompt: "Mark it yourself: correct or not yet?",
+      stateRight: "Correct, ",
+      stateNot: "Not yet, 0 marks",
+      statePart: "Partly correct, ",
+      auto: " (suggestion, you can change it)",
+      partial: "Part marks:",
+      less: "One mark less",
+      more: "One mark more",
+      adult: "For an adult",
+      missing: "No answer yet.",
+      compare: "Compare your answer with the model answer and mark it yourself.",
+      compareWhy: "Did you give a reason too? It can be different from the one in the model answer, as long as it fits the question.",
+      compareOwn: "Compare them yourself: does your answer have the same points as the model answer?",
+      allFound: "Suggestion: you got all the points. Check it yourself too.",
+      found: function (a, b) { return "Found " + a + "/" + b + ". Give yourself marks with the + and − buttons."; },
+      looksRight: "Suggestion: this looks correct.",
+      close: "Close to the model answer. Check it yourself and mark it.",
+      cheer: ["Brilliant! You know this really well.", "Great work! Go over a couple more things and you'll know this well.", "Good start! Going over these questions will help you remember them better.", "Well done for practising! Take your time going over these questions, and it will go better next time."],
+      markRest: "Mark the rest of the questions too, and you'll see your full result.",
+      unmarked: "Not marked yet: ",
+      fromBonus: function (n) { return "bonus question +" + n; },
+      reviseThese: "Go over these again",
+      linkLater: "When you have marked all the questions, you'll get a review link here.",
+      again: function (d) { return "Do these again in three days (" + d + "). A calendar reminder can tell you when it's time."; },
+      soon: "If your test is before that, do the review now or tomorrow.",
+      remind: "Add a calendar reminder",
+      retryNow: "Open the review now",
+      copy: "Copy the review link",
+      copied: "Link copied.",
+      copyThis: "Copy this link:",
+      google: "Google Calendar",
+      remindGoogle: "Add to Google Calendar",
+      otherCal: "Other calendar (file)",
+      googleNote: "Google Calendar opens in a new window. Press Save there. The details of the reminder are sent to Google. If you can't see the reminder there, sign in to Google first and press the button again.",
+      googleNoLink: " The review link is too long for Google Calendar: copy it and keep it somewhere safe.",
+      wechat: "You are in WeChat. Open this page in your browser first: tap ⋯ and choose 在浏览器打开 (Open in Browser). Otherwise the calendar reminder won't work, and your answers won't come with you.",
+      icsNote: "The calendar file is made on this device.",
+      icsLink: " It has a link to the review.",
+      icsNoLink: " It has no link: when it's time to review, open this page again.",
+      allRight: "All correct, nothing to go over!",
+      icsOpen: "Open the review: ",
+      icsReopen: "Open the same page again and choose Open the review now.",
+      icsAlarm: "Time to review: ",
+      and: " and ",
+      emptyOne: function (l) { return "Question " + l + " is still blank. Do you want to check anyway?"; },
+      emptyMany: function (l) { return "Questions " + l + " are still blank. Do you want to check anyway?"; },
+      checkAnyway: "Check anyway",
+      goBack: "Keep answering",
+      resetAsk: "Do you want to start again? Your answers will be deleted from this device.",
+      resetYes: "Yes, start again",
+      cancel: "Cancel",
+      practice: {
+        found: function (a, b) { return "Found " + a + ". Compare your answer with the model answer and mark it yourself."; },
+        title: "Practice",
+        stored: "Your answers are saved only on this device. They are not sent anywhere.",
+        whole: "All questions",
+        score: "Correct: ",
+        noModel: "There is no model answer for this one. Check in your book or in your teacher's corrections.",
+        stateRight: "Correct",
+        stateNot: "Not yet",
+        clue: "Hint",
+        clueTitle: "Think a little longer",
+        clueIntro: "Read the hints and look at your answers once more. You can change an answer, or leave it as it is if you think it's correct. Then press Check again to see the model answers.",
+        checkAgain: "Check again",
+        withClue: "Great, you used the hint and solved it yourself!",
+        teachTitle: "Now you're the teacher",
+        teachIntro: "Explain this as if you were teaching it to someone who doesn't know it yet. You can say it out loud or write it down, in any language you like.",
+        teachLabel: "Your explanation (you don't have to write it):",
+        teachShow: "Show an example",
+        teachModel: "Here is one way to explain it",
+        teachCompare: "Did your explanation say the same thing? If something was missing, explain it once more in your own words.",
+        teachHome: "Teach this to someone at home today!"
+      }
+    },
+    de: {
+      title: "Übungstest",
+      max: "Höchstpunktzahl: ",
+      bonusMax: function (n) { return "+ Zusatzaufgabe " + n + " P."; },
+      tasks: function (n) { return n + (n === 1 ? " Aufgabe" : " Aufgaben"); },
+      points: function (n) { return n + (n === 1 ? " Punkt" : " Punkte"); },
+      tip: "Beantworte erst alle Aufgaben und prüfe dann deine Antworten.",
+      carry: "Merk dir vom letzten Mal",
+      retry: "Wiederholung",
+      whole: "Ganzer Test",
+      retryIntro: "Hier sind die Aufgaben, die letztes Mal noch nicht ganz geklappt haben. Versuch es noch einmal!",
+      check: "Antworten prüfen",
+      restart: "Neu anfangen",
+      stored: "Deine Antworten und Punkte werden nur auf diesem Gerät gespeichert. Sie werden nirgendwohin geschickt.",
+      result: "Ergebnis",
+      retryResult: "Ergebnis der Wiederholung",
+      score: "Punkte: ",
+      task: function (n) { return "Aufgabe " + n; },
+      bonus: "Zusatzaufgabe",
+      ownWords: "Schreib mit eigenen Worten:",
+      yourAnswer: "Deine Antwort:",
+      yours: "Deine Antwort",
+      blank: "(leer)",
+      model: "Musterlösung",
+      accept: "Auch richtig",
+      noModel: "Hier gibt es keine Musterlösung. Schau in deinen Unterlagen für den Test nach.",
+      markGroup: "Bewerte selbst: ",
+      right: "✓ Richtig",
+      notYet: "✗ Noch nicht",
+      markPrompt: "Bewerte selbst: richtig oder noch nicht?",
+      stateRight: "Richtig, ",
+      stateNot: "Noch nicht, 0 Punkte",
+      statePart: "Teilweise richtig, ",
+      auto: " (Vorschlag, du kannst ihn ändern)",
+      partial: "Teilpunkte:",
+      less: "Ein Punkt weniger",
+      more: "Ein Punkt mehr",
+      adult: "Für Erwachsene",
+      missing: "Die Antwort fehlt.",
+      compare: "Vergleiche selbst mit der Musterlösung und bewerte deine Antwort.",
+      compareWhy: "Hast du auch einen Grund aufgeschrieben? Es darf ein anderer sein als in der Musterlösung, wenn er zur Frage passt.",
+      compareOwn: "Vergleiche selbst: Steht in deiner Antwort das Gleiche wie in der Musterlösung?",
+      allFound: "Vorschlag: Alles Wichtige ist dabei. Prüfe es auch selbst noch einmal.",
+      found: function (a, b) { return "Gefunden: " + a + "/" + b + ". Gib dir die Punkte selbst mit den Knöpfen + und −."; },
+      looksRight: "Vorschlag: Das sieht richtig aus.",
+      close: "Nah an der Musterlösung. Prüfe selbst und bewerte deine Antwort.",
+      cheer: ["Super! Das kannst du richtig gut.", "Gut gemacht! Wiederhole noch ein paar Dinge, dann sitzt es.", "Guter Anfang! Wenn du diese Aufgaben wiederholst, merkst du sie dir besser.", "Schön, dass du geübt hast! Wiederhole die Aufgaben in Ruhe, dann klappt es nächstes Mal besser."],
+      markRest: "Bewerte noch die restlichen Aufgaben, dann siehst du dein ganzes Ergebnis.",
+      unmarked: "Noch nicht bewertet: ",
+      fromBonus: function (n) { return "Zusatzaufgabe +" + n; },
+      reviseThese: "Wiederhole diese Aufgaben",
+      linkLater: "Wenn du alle Aufgaben bewertet hast, bekommst du hier einen Link zum Wiederholen.",
+      again: function (d) { return "Mach diese Aufgaben in drei Tagen noch einmal (" + d + "). Die Erinnerung im Kalender sagt dir, wann es so weit ist."; },
+      soon: "Ist der Test schon vorher? Dann wiederhole heute oder morgen.",
+      remind: "Erinnerung im Kalender",
+      retryNow: "Wiederholung jetzt öffnen",
+      copy: "Link zum Wiederholen kopieren",
+      copied: "Link kopiert.",
+      copyThis: "Kopiere diesen Link:",
+      google: "Google Kalender",
+      remindGoogle: "Erinnerung im Google Kalender",
+      otherCal: "Anderer Kalender (Datei)",
+      googleNote: "Der Google Kalender öffnet sich in einem neuen Fenster. Tippe dort auf „Speichern“. Die Angaben zur Erinnerung werden an Google geschickt. Wenn du die Erinnerung dort nicht siehst, melde dich zuerst bei Google an und tippe noch einmal auf den Knopf.",
+      googleNoLink: " Der Link zum Wiederholen ist zu lang für den Google Kalender: Kopiere ihn und heb ihn gut auf.",
+      wechat: "Du bist in WeChat. Öffne die Seite zuerst im Browser: Tippe auf ⋯ und wähle 在浏览器打开 (Open in Browser). Sonst funktioniert die Erinnerung im Kalender nicht. Was du hier schon geantwortet hast, wird nicht in den Browser übernommen.",
+      icsNote: "Die Kalenderdatei wird auf diesem Gerät erstellt.",
+      icsLink: " Darin ist ein Link zur Wiederholung.",
+      icsNoLink: " Darin ist kein Link: Öffne diese Seite wieder, wenn es Zeit zum Wiederholen ist.",
+      allRight: "Alles richtig, nichts zu wiederholen!",
+      icsOpen: "Wiederholung öffnen: ",
+      icsReopen: "Öffne dieselbe Seite noch einmal und wähle „Wiederholung jetzt öffnen“.",
+      icsAlarm: "Zeit zum Wiederholen: ",
+      and: " und ",
+      emptyOne: function (l) { return "Aufgabe " + l + " ist noch leer. Möchtest du trotzdem prüfen?"; },
+      emptyMany: function (l) { return "Die Aufgaben " + l + " sind noch leer. Möchtest du trotzdem prüfen?"; },
+      checkAnyway: "Trotzdem prüfen",
+      goBack: "Zurück zu den Aufgaben",
+      resetAsk: "Möchtest du neu anfangen? Deine Antworten werden von diesem Gerät gelöscht.",
+      resetYes: "Ja, neu anfangen",
+      cancel: "Abbrechen",
+      practice: {
+        found: function (a, b) { return "Gefunden: " + a + ". Vergleiche selbst mit der Musterlösung und bewerte deine Antwort."; },
+        title: "Übung",
+        stored: "Deine Antworten werden nur auf diesem Gerät gespeichert. Sie werden nirgendwohin geschickt.",
+        whole: "Alle Aufgaben",
+        score: "Richtig: ",
+        noModel: "Hier gibt es keine Musterlösung. Schau im Buch oder in der Korrektur aus der Schule nach.",
+        stateRight: "Richtig",
+        stateNot: "Noch nicht",
+        clue: "Tipp",
+        clueTitle: "Denk noch kurz nach",
+        clueIntro: "Lies die Tipps und schau dir deine Antworten noch einmal an. Du kannst eine Antwort ändern oder so lassen, wenn du sie richtig findest. Tippe dann auf „Noch einmal prüfen“, dann siehst du die Musterlösungen.",
+        checkAgain: "Noch einmal prüfen",
+        withClue: "Toll, mit dem Tipp hast du die Aufgabe selbst gelöst!",
+        teachTitle: "Jetzt unterrichtest du!",
+        teachIntro: "Erkläre das so, als würdest du es jemandem beibringen, der es noch nicht kann. Du kannst laut sprechen oder schreiben, in jeder Sprache, die du möchtest.",
+        teachLabel: "Deine Erklärung (du musst nichts aufschreiben):",
+        teachShow: "Beispiel zeigen",
+        teachModel: "So kann man es erklären",
+        teachCompare: "Kam das auch in deiner Erklärung vor? Wenn etwas gefehlt hat, erkläre es noch einmal mit eigenen Worten.",
+        teachHome: "Bring das heute jemandem zu Hause bei!"
+      },
+      brokenTitle: "Der Link funktioniert nicht",
+      broken: "Vielleicht wurde er abgeschnitten. Bitte einen Erwachsenen um einen neuen Link oder öffne den ursprünglichen Link noch einmal."
+    },
+    fr: {
+      title: "Contrôle d’entraînement",
+      max: "Total des points : ",
+      bonusMax: function (n) { return "+ exercice bonus " + n + (n < 2 ? " pt" : " pts"); },
+      tasks: function (n) { return n + (n < 2 ? " exercice" : " exercices"); },
+      points: function (n) { return n + (n < 2 ? " point" : " points"); },
+      tip: "Réponds d’abord à tout, puis vérifie.",
+      carry: "À retenir de la dernière fois",
+      retry: "Révision",
+      whole: "Contrôle complet",
+      retryIntro: "Voici les exercices qui t’ont posé problème la dernière fois. Essaie encore !",
+      check: "Vérifier mes réponses",
+      restart: "Recommencer",
+      stored: "Tes réponses et tes points restent sur cet appareil. Ils ne sont envoyés nulle part.",
+      result: "Résultat",
+      retryResult: "Résultat de la révision",
+      score: "Points : ",
+      task: function (n) { return "Exercice " + n; },
+      bonus: "Exercice bonus",
+      ownWords: "Écris avec tes propres mots :",
+      yourAnswer: "Ta réponse :",
+      yours: "Ta réponse",
+      blank: "(vide)",
+      model: "Corrigé",
+      accept: "Aussi accepté",
+      noModel: "Il n’y a pas de corrigé ici. Vérifie dans ton cours.",
+      markGroup: "À toi d’évaluer : ",
+      right: "✓ Juste",
+      notYet: "✗ Pas encore",
+      markPrompt: "À toi d’évaluer : juste ou pas encore ?",
+      stateRight: "Juste, ",
+      stateNot: "Pas encore, 0 point",
+      statePart: "En partie juste, ",
+      auto: " (proposition, tu peux changer)",
+      partial: "Points obtenus :",
+      less: "Un point de moins",
+      more: "Un point de plus",
+      adult: "Pour un adulte",
+      missing: "Il manque ta réponse.",
+      compare: "Compare ta réponse avec le corrigé, puis évalue-la.",
+      compareWhy: "As-tu aussi écrit une raison ? Elle peut être différente de celle du corrigé, si elle répond bien à la question.",
+      compareOwn: "Compare : est-ce que ta réponse dit les mêmes choses que le corrigé ?",
+      allFound: "Proposition : tout y est. Vérifie aussi toi-même.",
+      found: function (a, b) { return "Éléments trouvés : " + a + "/" + b + ". Donne-toi les points avec les boutons + et −."; },
+      looksRight: "Proposition : ça a l’air juste.",
+      close: "C’est proche du corrigé. Vérifie, puis évalue ta réponse.",
+      cheer: ["Bravo ! Tu connais vraiment bien ce sujet.", "Beau travail ! Revois encore une ou deux choses et tu sauras tout ça très bien.", "Bon début ! En révisant ces exercices, tu t’en souviendras mieux.", "C’est bien de t’entraîner ! Revois ces exercices tranquillement, et ça ira mieux la prochaine fois."],
+      markRest: "Évalue aussi les autres exercices pour voir ton résultat complet.",
+      unmarked: "Reste à évaluer : ",
+      fromBonus: function (n) { return "exercice bonus +" + n; },
+      reviseThese: "À revoir",
+      linkLater: "Quand tu auras évalué tous les exercices, le lien de révision apparaîtra ici.",
+      again: function (d) { return "Refais ces exercices dans trois jours (" + d + "). Le rappel du calendrier te préviendra."; },
+      soon: "Si le contrôle est avant, révise maintenant ou demain.",
+      remind: "Rappel dans le calendrier",
+      retryNow: "Ouvrir la révision maintenant",
+      copy: "Copier le lien de révision",
+      copied: "Lien copié.",
+      copyThis: "Copie ce lien :",
+      google: "Google Agenda",
+      remindGoogle: "Rappel dans Google Agenda",
+      otherCal: "Autre calendrier (fichier)",
+      googleNote: "Google Agenda s’ouvre dans une nouvelle fenêtre. Là, appuie sur Enregistrer. Les informations du rappel sont envoyées à Google. Si tu ne vois pas le rappel, connecte-toi d’abord à Google, puis appuie de nouveau sur le bouton.",
+      googleNoLink: " Le lien de révision est trop long pour Google Agenda : copie-le et garde-le.",
+      wechat: "Tu es dans WeChat. Ouvre d’abord la page dans le navigateur : appuie sur ⋯ et choisis 在浏览器打开 (Open in Browser). Sinon, le rappel du calendrier ne marchera pas et tes réponses ne suivront pas.",
+      icsNote: "Le fichier de calendrier est créé sur cet appareil.",
+      icsLink: " Il contient un lien vers la révision.",
+      icsNoLink: " Il ne contient pas de lien : rouvre cette page quand ce sera le moment de réviser.",
+      allRight: "Tout est juste, rien à revoir !",
+      icsOpen: "Ouvre la révision : ",
+      icsReopen: "Rouvre la même page et choisis « Ouvrir la révision maintenant ».",
+      icsAlarm: "C’est le moment de réviser : ",
+      and: " et ",
+      emptyOne: function (l) { return "L’exercice " + l + " est encore vide. Veux-tu vérifier quand même ?"; },
+      emptyMany: function (l) { return "Les exercices " + l + " sont encore vides. Veux-tu vérifier quand même ?"; },
+      checkAnyway: "Vérifier quand même",
+      goBack: "Continuer à répondre",
+      resetAsk: "Veux-tu recommencer ? Tes réponses seront effacées de cet appareil.",
+      resetYes: "Oui, recommencer",
+      cancel: "Annuler",
+      practice: {
+        found: function (a, b) { return "Éléments trouvés : " + a + ". Compare ta réponse avec le corrigé, puis évalue-la."; },
+        title: "Entraînement",
+        stored: "Tes réponses restent sur cet appareil. Elles ne sont envoyées nulle part.",
+        whole: "Tous les exercices",
+        score: "Justes : ",
+        noModel: "Il n’y a pas de corrigé ici. Vérifie dans ton livre ou dans la correction faite en classe.",
+        stateRight: "Juste",
+        stateNot: "Pas encore",
+        clue: "Indice",
+        clueTitle: "Réfléchis encore un peu",
+        clueIntro: "Lis les indices et regarde encore une fois tes réponses. Tu peux corriger ta réponse, ou la laisser si tu penses qu’elle est juste. Appuie ensuite sur « Vérifier à nouveau » pour voir le corrigé.",
+        checkAgain: "Vérifier à nouveau",
+        withClue: "Bravo, tu as trouvé par toi-même grâce à l’indice !",
+        teachTitle: "Maintenant, c’est toi qui fais la classe",
+        teachIntro: "Explique ceci comme si tu l’apprenais à quelqu’un qui ne le sait pas encore. Tu peux parler à voix haute ou écrire, dans la langue que tu veux.",
+        teachLabel: "Ton explication (écrire n’est pas obligatoire) :",
+        teachShow: "Voir un exemple",
+        teachModel: "On peut l’expliquer comme ça",
+        teachCompare: "As-tu dit la même chose ? S’il manquait quelque chose, explique encore une fois avec tes propres mots.",
+        teachHome: "Apprends-le aujourd’hui à quelqu’un à la maison !"
+      },
+      brokenTitle: "Le lien ne marche pas",
+      broken: "Il a peut-être été coupé. Demande un nouveau lien à un adulte ou rouvre le lien d’origine."
+    },
+    es: {
+      title: "Examen de práctica",
+      max: "Puntuación máxima: ",
+      bonusMax: function (n) { return "+ ejercicio extra: " + n + (n === 1 ? " punto" : " puntos"); },
+      tasks: function (n) { return n + (n === 1 ? " ejercicio" : " ejercicios"); },
+      points: function (n) { return n + (n === 1 ? " punto" : " puntos"); },
+      tip: "Primero responde todo y después revisa.",
+      carry: "Recuerda lo de la última vez",
+      retry: "Repaso",
+      whole: "Examen completo",
+      retryIntro: "Aquí tienes los ejercicios que la última vez no te salieron bien del todo. ¡Inténtalo otra vez!",
+      check: "Revisar respuestas",
+      restart: "Empezar de nuevo",
+      stored: "Tus respuestas y tus puntos se guardan solo en este dispositivo. No se envían a ningún sitio.",
+      result: "Resultado",
+      retryResult: "Resultado del repaso",
+      score: "Puntos: ",
+      task: function (n) { return "Ejercicio " + n; },
+      bonus: "Ejercicio extra",
+      ownWords: "Escribe con tus propias palabras:",
+      yourAnswer: "Tu respuesta:",
+      yours: "Tu respuesta",
+      blank: "(vacío)",
+      model: "Respuesta modelo",
+      accept: "También es correcto",
+      noModel: "Aquí no hay respuesta modelo. Compruébalo en el material del examen.",
+      markGroup: "Márcalo tú: ",
+      right: "✓ Bien",
+      notYet: "✗ Todavía no",
+      markPrompt: "Márcalo tú: ¿bien o todavía no?",
+      stateRight: "Bien, ",
+      stateNot: "Todavía no, 0 puntos",
+      statePart: "En parte bien, ",
+      auto: " (sugerencia, puedes cambiarla)",
+      partial: "Puntos parciales:",
+      less: "Un punto menos",
+      more: "Un punto más",
+      adult: "Para una persona adulta",
+      missing: "Falta la respuesta.",
+      compare: "Compara tu respuesta con la respuesta modelo y márcala.",
+      compareWhy: "¿Escribiste también el porqué? Puede ser distinto del de la respuesta modelo, si encaja con la pregunta.",
+      compareOwn: "Compara: ¿tu respuesta dice lo mismo que la respuesta modelo?",
+      allFound: "Sugerencia: está todo. Compruébalo tú también.",
+      found: function (a, b) { return "Encontrado: " + a + "/" + b + ". Pon tú los puntos con los botones + y −."; },
+      looksRight: "Sugerencia: parece que está bien.",
+      close: "Se parece mucho a la respuesta modelo. Compruébalo y márcalo tú.",
+      cheer: ["¡Genial! Esto lo sabes muy bien.", "¡Buen trabajo! Repasa un par de cosas más y lo tendrás dominado.", "¡Buen comienzo! Si repasas estos ejercicios, los recordarás mejor.", "¡Qué bien que practicaste! Repasa estos ejercicios con calma y la próxima vez te saldrán mejor."],
+      markRest: "Marca también los demás ejercicios para ver el resultado completo.",
+      unmarked: "Sin marcar: ",
+      fromBonus: function (n) { return "ejercicio extra +" + n; },
+      reviseThese: "Repasa estos ejercicios",
+      linkLater: "Cuando marques todos los ejercicios, aquí tendrás un enlace de repaso.",
+      again: function (d) { return "Vuelve a hacer estos ejercicios dentro de tres días (" + d + "). El recordatorio del calendario te avisará."; },
+      soon: "Si el examen es antes, repasa ahora o mañana.",
+      remind: "Recordatorio en el calendario",
+      retryNow: "Abrir el repaso ahora",
+      copy: "Copiar el enlace de repaso",
+      copied: "Enlace copiado.",
+      copyThis: "Copia este enlace:",
+      google: "Google Calendar",
+      remindGoogle: "Recordatorio en Google Calendar",
+      otherCal: "Otro calendario (archivo)",
+      googleNote: "Google Calendar se abre en otra ventana. Allí, toca Guardar. Los datos del recordatorio se envían a Google. Si no ves el recordatorio, primero inicia sesión en Google y vuelve a tocar el botón.",
+      googleNoLink: " El enlace de repaso es demasiado largo para Google Calendar: cópialo y guárdalo.",
+      wechat: "Estás en WeChat. Primero abre la página en el navegador: toca ⋯ y elige 在浏览器打开 (Open in Browser). Si no, el recordatorio del calendario no funcionará y tus respuestas no pasarán al navegador.",
+      icsNote: "El archivo del calendario se crea en este dispositivo.",
+      icsLink: " Lleva un enlace al repaso.",
+      icsNoLink: " No lleva enlace: cuando toque repasar, vuelve a abrir esta página.",
+      allRight: "¡Todo bien, no hay nada que repasar!",
+      icsOpen: "Abre el repaso: ",
+      icsReopen: "Vuelve a abrir la misma página y elige Abrir el repaso ahora.",
+      icsAlarm: "Hora de repasar: ",
+      and: " y ",
+      emptyOne: function (l) { return "El ejercicio " + l + " todavía está vacío. ¿Quieres revisar de todos modos?"; },
+      emptyMany: function (l) { return "Los ejercicios " + l + " todavía están vacíos. ¿Quieres revisar de todos modos?"; },
+      checkAnyway: "Revisar de todos modos",
+      goBack: "Seguir respondiendo",
+      resetAsk: "¿Quieres empezar de nuevo? Tus respuestas se borrarán de este dispositivo.",
+      resetYes: "Sí, empezar de nuevo",
+      cancel: "Cancelar",
+      practice: {
+        found: function (a, b) { return "Encontrado: " + a + ". Compara tu respuesta con la respuesta modelo y márcala."; },
+        title: "Práctica",
+        stored: "Tus respuestas se guardan solo en este dispositivo. No se envían a ningún sitio.",
+        whole: "Todos los ejercicios",
+        score: "Bien: ",
+        noModel: "Aquí no hay respuesta modelo. Compruébalo en el libro o en las correcciones de clase.",
+        stateRight: "Bien",
+        stateNot: "Todavía no",
+        clue: "Pista",
+        clueTitle: "Piénsalo un poco más",
+        clueIntro: "Lee las pistas y mira tus respuestas otra vez. Puedes cambiar la respuesta o dejarla igual, si crees que está bien. Después toca Revisar otra vez y verás las respuestas modelo.",
+        checkAgain: "Revisar otra vez",
+        withClue: "¡Muy bien, resolviste el ejercicio por tu cuenta con ayuda de la pista!",
+        teachTitle: "Ahora enseñas tú",
+        teachIntro: "Explica esto como si se lo enseñaras a alguien que todavía no lo sabe. Puedes decirlo en voz alta o escribirlo, en el idioma que quieras.",
+        teachLabel: "Tu explicación (no hace falta escribirla):",
+        teachShow: "Ver un ejemplo",
+        teachModel: "Se puede explicar así",
+        teachCompare: "¿Tu explicación decía lo mismo? Si faltaba algo, explícalo otra vez con tus propias palabras.",
+        teachHome: "¡Enséñale esto hoy a alguien en casa!"
+      },
+      brokenTitle: "El enlace no funciona",
+      broken: "Puede que esté cortado. Pide un enlace nuevo a una persona adulta o vuelve a abrir el enlace original."
+    },
+    it: {
+      title: "Verifica di prova",
+      max: "Punteggio massimo: ",
+      bonusMax: function (n) { return "+ esercizio bonus " + n + (n === 1 ? " punto" : " punti"); },
+      tasks: function (n) { return n + (n === 1 ? " esercizio" : " esercizi"); },
+      points: function (n) { return n + (n === 1 ? " punto" : " punti"); },
+      tip: "Prima rispondi a tutto, poi controlla.",
+      carry: "Da ricordare dall’ultima volta",
+      retry: "Ripasso",
+      whole: "Verifica completa",
+      retryIntro: "Ecco gli esercizi che l’ultima volta non sono venuti del tutto bene. Riprova!",
+      check: "Controlla le risposte",
+      restart: "Ricomincia",
+      stored: "Le tue risposte e i tuoi punti restano solo su questo dispositivo. Non vengono inviati da nessuna parte.",
+      result: "Risultato",
+      retryResult: "Risultato del ripasso",
+      score: "Punti: ",
+      task: function (n) { return "Esercizio " + n; },
+      bonus: "Esercizio bonus",
+      ownWords: "Scrivi con parole tue:",
+      yourAnswer: "La tua risposta:",
+      yours: "La tua risposta",
+      blank: "(vuota)",
+      model: "Soluzione",
+      accept: "Va bene anche",
+      noModel: "Qui non c’è una soluzione. Controlla nel materiale da studiare per la verifica.",
+      markGroup: "Valuta tu: ",
+      right: "✓ Giusto",
+      notYet: "✗ Non ancora",
+      markPrompt: "Valuta tu: giusto o non ancora?",
+      stateRight: "Giusto, ",
+      stateNot: "Non ancora, 0 punti",
+      statePart: "Giusto in parte, ",
+      auto: " (proposta, puoi cambiarla)",
+      partial: "Punti ottenuti:",
+      less: "Un punto in meno",
+      more: "Un punto in più",
+      adult: "Per un adulto",
+      missing: "Manca la risposta.",
+      compare: "Confronta la tua risposta con la soluzione e valutala.",
+      compareWhy: "Hai scritto anche un motivo? Può essere diverso da quello della soluzione, basta che risponda bene alla domanda.",
+      compareOwn: "Confronta: nella tua risposta ci sono le stesse cose della soluzione?",
+      allFound: "Proposta: c’è tutto. Controlla anche tu.",
+      found: function (a, b) { return "Elementi trovati: " + a + "/" + b + ". Assegna tu i punti con i pulsanti + e −."; },
+      looksRight: "Proposta: sembra giusto.",
+      close: "La tua risposta è vicina alla soluzione. Controlla e valuta tu.",
+      cheer: ["Fantastico! Sai davvero bene questo argomento.", "Ottimo lavoro! Ripassa ancora un paio di cose e saprai tutto molto bene.", "Buon inizio! Se ripassi questi esercizi, li ricorderai meglio.", "Hai fatto bene a esercitarti! Ripassa questi esercizi con calma e la prossima volta andrà meglio."],
+      markRest: "Valuta anche gli altri esercizi per vedere il risultato completo.",
+      unmarked: "Ancora da valutare: ",
+      fromBonus: function (n) { return "esercizio bonus +" + n; },
+      reviseThese: "Da ripassare",
+      linkLater: "Quando avrai valutato tutti gli esercizi, qui troverai il link per il ripasso.",
+      again: function (d) { return "Rifai questi esercizi tra tre giorni (" + d + "). Il promemoria del calendario ti avviserà."; },
+      soon: "Se la verifica è prima, ripassa adesso o domani.",
+      remind: "Promemoria nel calendario",
+      retryNow: "Apri subito il ripasso",
+      copy: "Copia il link del ripasso",
+      copied: "Link copiato.",
+      copyThis: "Copia questo link:",
+      google: "Google Calendar",
+      remindGoogle: "Promemoria in Google Calendar",
+      otherCal: "Altro calendario (file)",
+      googleNote: "Google Calendar si apre in una nuova finestra. Lì premi Salva. I dati del promemoria vengono inviati a Google. Se non vedi il promemoria, accedi prima a Google e premi di nuovo il pulsante.",
+      googleNoLink: " Il link del ripasso è troppo lungo per Google Calendar: copialo e conservalo.",
+      wechat: "Sei su WeChat. Prima apri la pagina nel browser: premi ⋯ e scegli 在浏览器打开 (Open in Browser). Altrimenti il promemoria del calendario non funziona e le tue risposte non passano nel browser.",
+      icsNote: "Il file del calendario viene creato su questo dispositivo.",
+      icsLink: " Contiene un link al ripasso.",
+      icsNoLink: " Non contiene un link: quando sarà ora di ripassare, riapri questa pagina.",
+      allRight: "Tutto giusto, niente da ripassare!",
+      icsOpen: "Apri il ripasso: ",
+      icsReopen: "Riapri la stessa pagina e scegli «Apri subito il ripasso».",
+      icsAlarm: "È ora di ripassare: ",
+      and: " e ",
+      emptyOne: function (l) { return "L’esercizio " + l + " è ancora vuoto. Vuoi controllare lo stesso?"; },
+      emptyMany: function (l) { return "Gli esercizi " + l + " sono ancora vuoti. Vuoi controllare lo stesso?"; },
+      checkAnyway: "Controlla lo stesso",
+      goBack: "Torna a rispondere",
+      resetAsk: "Vuoi ricominciare? Le risposte verranno cancellate da questo dispositivo.",
+      resetYes: "Sì, ricomincia",
+      cancel: "Annulla",
+      practice: {
+        found: function (a, b) { return "Elementi trovati: " + a + ". Confronta la tua risposta con la soluzione e valutala."; },
+        title: "Esercitazione",
+        stored: "Le tue risposte restano solo su questo dispositivo. Non vengono inviate da nessuna parte.",
+        whole: "Tutti gli esercizi",
+        score: "Giusti: ",
+        noModel: "Qui non c’è una soluzione. Controlla sul libro o nelle correzioni fatte in classe.",
+        stateRight: "Giusto",
+        stateNot: "Non ancora",
+        clue: "Suggerimento",
+        clueTitle: "Pensaci ancora un po’",
+        clueIntro: "Leggi i suggerimenti e riguarda le tue risposte. Puoi correggere la risposta o lasciarla così, se pensi che sia giusta. Poi premi «Controlla di nuovo» per vedere le soluzioni.",
+        checkAgain: "Controlla di nuovo",
+        withClue: "Ottimo, hai trovato tu la risposta con l’aiuto del suggerimento!",
+        teachTitle: "Adesso l’insegnante sei tu",
+        teachIntro: "Spiega questa cosa come se la insegnassi a qualcuno che non la sa ancora. Puoi parlare ad alta voce o scrivere, nella lingua che vuoi.",
+        teachLabel: "La tua spiegazione (non è obbligatorio scrivere):",
+        teachShow: "Mostra un esempio",
+        teachModel: "Si può spiegare così",
+        teachCompare: "Hai detto la stessa cosa? Se mancava qualcosa, spiega ancora una volta con parole tue.",
+        teachHome: "Oggi insegna questa cosa a qualcuno a casa!"
+      },
+      brokenTitle: "Il link non funziona",
+      broken: "Forse è incompleto. Chiedi un nuovo link a un adulto o riapri il link originale."
+    },
+    pt: {
+      title: "Teste de treino",
+      max: "Pontuação máxima: ",
+      bonusMax: function (n) { return "+ exercício extra: " + n + (n === 1 ? " ponto" : " pontos"); },
+      tasks: function (n) { return n + (n === 1 ? " exercício" : " exercícios"); },
+      points: function (n) { return n + (n === 1 ? " ponto" : " pontos"); },
+      tip: "Primeiro responde a tudo e depois verifica.",
+      carry: "Lembra-te do que aprendeste da última vez",
+      retry: "Revisão",
+      whole: "Teste completo",
+      retryIntro: "Aqui estão os exercícios que da última vez ainda não saíram bem. Tenta outra vez!",
+      check: "Verificar respostas",
+      restart: "Começar de novo",
+      stored: "As tuas respostas e os teus pontos ficam só neste dispositivo. Não são enviados para nenhum lugar.",
+      result: "Resultado",
+      retryResult: "Resultado da revisão",
+      score: "Pontos: ",
+      task: function (n) { return "Exercício " + n; },
+      bonus: "Exercício extra",
+      ownWords: "Escreve com as tuas palavras:",
+      yourAnswer: "A tua resposta:",
+      yours: "A tua resposta",
+      blank: "(vazio)",
+      model: "Resposta modelo",
+      accept: "Também está certo",
+      noModel: "Aqui não há resposta modelo. Confirma na matéria do teste.",
+      markGroup: "Marca tu: ",
+      right: "✓ Certo",
+      notYet: "✗ Ainda não",
+      markPrompt: "Marca tu: certo ou ainda não?",
+      stateRight: "Certo, ",
+      stateNot: "Ainda não, 0 pontos",
+      statePart: "Certo em parte, ",
+      auto: " (sugestão, podes mudar)",
+      partial: "Pontos parciais:",
+      less: "Menos um ponto",
+      more: "Mais um ponto",
+      adult: "Para um adulto",
+      missing: "Falta a resposta.",
+      compare: "Compara a tua resposta com a resposta modelo e marca-a.",
+      compareWhy: "Também escreveste o motivo? Pode ser diferente do que está na resposta modelo, desde que combine com a pergunta.",
+      compareOwn: "Compara: a tua resposta diz o mesmo que a resposta modelo?",
+      allFound: "Sugestão: está tudo lá. Confirma tu também.",
+      found: function (a, b) { return "Encontrado: " + a + "/" + b + ". Dá tu os pontos com os botões + e −."; },
+      looksRight: "Sugestão: parece certo.",
+      close: "Está muito perto da resposta modelo. Confirma e marca tu.",
+      cheer: ["Excelente! Sabes isto muito bem.", "Bom trabalho! Revê mais uma ou duas coisas e ficas a saber isto muito bem.", "Bom começo! Se fizeres a revisão destes exercícios, vais lembrar-te melhor deles.", "Que bom que treinaste! Revê estes exercícios com calma e da próxima vez vão sair melhor."],
+      markRest: "Marca também os outros exercícios para veres o resultado completo.",
+      unmarked: "Sem marcar: ",
+      fromBonus: function (n) { return "exercício extra +" + n; },
+      reviseThese: "Revê estes exercícios",
+      linkLater: "Quando marcares todos os exercícios, aparece aqui um link de revisão.",
+      again: function (d) { return "Faz estes exercícios outra vez daqui a três dias (" + d + "). O lembrete no calendário avisa-te."; },
+      soon: "Se o teste for antes disso, faz a revisão agora ou amanhã.",
+      remind: "Lembrete no calendário",
+      retryNow: "Abrir a revisão agora",
+      copy: "Copiar o link de revisão",
+      copied: "Link copiado.",
+      copyThis: "Copia este link:",
+      google: "Google Calendar",
+      remindGoogle: "Lembrete no Google Calendar",
+      otherCal: "Outro calendário (.ics)",
+      googleNote: "O Google Calendar abre numa janela nova. Lá, toca em Guardar (ou Salvar). Os dados do lembrete são enviados para o Google. Se não vires o lembrete, entra primeiro na conta Google e toca outra vez no botão.",
+      googleNoLink: " O link de revisão é longo demais para o Google Calendar: copia-o e guarda-o.",
+      wechat: "Estás no WeChat. Primeiro abre a página no navegador: toca em ⋯ e escolhe 在浏览器打开 (Open in Browser). Senão, o lembrete no calendário não funciona e as tuas respostas não passam para o navegador.",
+      icsNote: "O lembrete para o calendário é criado neste dispositivo.",
+      icsLink: " Tem um link para a revisão.",
+      icsNoLink: " Não tem link: quando for hora da revisão, abre esta página outra vez.",
+      allRight: "Tudo certo, não há nada para rever!",
+      icsOpen: "Abre a revisão: ",
+      icsReopen: "Abre a mesma página outra vez e escolhe Abrir a revisão agora.",
+      icsAlarm: "Hora da revisão: ",
+      and: " e ",
+      emptyOne: function (l) { return "O exercício " + l + " ainda está vazio. Queres verificar mesmo assim?"; },
+      emptyMany: function (l) { return "Os exercícios " + l + " ainda estão vazios. Queres verificar mesmo assim?"; },
+      checkAnyway: "Verificar mesmo assim",
+      goBack: "Continuar a responder",
+      resetAsk: "Queres começar de novo? As tuas respostas vão ser apagadas deste dispositivo.",
+      resetYes: "Sim, começar de novo",
+      cancel: "Cancelar",
+      practice: {
+        found: function (a, b) { return "Encontrado: " + a + ". Compara a tua resposta com a resposta modelo e marca-a."; },
+        title: "Treino",
+        stored: "As tuas respostas ficam só neste dispositivo. Não são enviadas para nenhum lugar.",
+        whole: "Todos os exercícios",
+        score: "Certos: ",
+        noModel: "Aqui não há resposta modelo. Confirma no livro ou na correção feita na aula.",
+        stateRight: "Certo",
+        stateNot: "Ainda não",
+        clue: "Dica",
+        clueTitle: "Pensa mais um pouco",
+        clueIntro: "Lê as dicas e olha outra vez para as tuas respostas. Podes mudar a resposta ou deixá-la como está, se achas que está certa. Depois toca em Verificar outra vez para veres as respostas modelo.",
+        checkAgain: "Verificar outra vez",
+        withClue: "Muito bem, resolveste o exercício por tua conta com a ajuda da dica!",
+        teachTitle: "Agora quem ensina és tu",
+        teachIntro: "Explica isto como se estivesses a ensinar alguém que ainda não sabe. Podes falar em voz alta ou escrever, na língua que quiseres.",
+        teachLabel: "A tua explicação (não é preciso escrever):",
+        teachShow: "Ver um exemplo",
+        teachModel: "Podes explicar assim",
+        teachCompare: "A tua explicação dizia o mesmo? Se faltou alguma coisa, explica outra vez com as tuas palavras.",
+        teachHome: "Ensina isto hoje a alguém em casa!"
+      },
+      brokenTitle: "O link não funciona",
+      broken: "Pode ter ficado cortado. Pede um link novo a um adulto ou abre outra vez o link original."
+    },
+    nl: {
+      title: "Oefentoets",
+      max: "Maximaal aantal punten: ",
+      bonusMax: function (n) { return "+ " + n + (n === 1 ? " bonuspunt" : " bonuspunten"); },
+      tasks: function (n) { return n + (n === 1 ? " vraag" : " vragen"); },
+      points: function (n) { return n + (n === 1 ? " punt" : " punten"); },
+      tip: "Maak eerst alle vragen. Kijk daarna je antwoorden na.",
+      carry: "Onthoud van de vorige keer",
+      retry: "Herhaling",
+      whole: "Hele toets",
+      retryIntro: "Dit zijn de vragen die de vorige keer nog lastig waren. Probeer ze nog eens!",
+      check: "Kijk je antwoorden na",
+      restart: "Opnieuw beginnen",
+      stored: "Je antwoorden en punten worden alleen op dit apparaat bewaard. Ze worden nergens naartoe gestuurd.",
+      result: "Resultaat",
+      retryResult: "Resultaat van de herhaling",
+      score: "Punten: ",
+      task: function (n) { return "Vraag " + n; },
+      bonus: "Bonusvraag",
+      ownWords: "Schrijf in je eigen woorden:",
+      yourAnswer: "Jouw antwoord:",
+      yours: "Jouw antwoord",
+      blank: "(leeg)",
+      model: "Voorbeeldantwoord",
+      accept: "Ook goed",
+      noModel: "Bij deze vraag is er geen voorbeeldantwoord. Zoek het op in de leerstof voor de toets.",
+      markGroup: "Kijk zelf na: ",
+      right: "✓ Goed",
+      notYet: "✗ Nog niet",
+      markPrompt: "Kijk zelf na: goed of nog niet?",
+      stateRight: "Goed, ",
+      stateNot: "Nog niet, 0 punten",
+      statePart: "Deels goed, ",
+      auto: " (voorstel, je kunt het aanpassen)",
+      partial: "Deelpunten:",
+      less: "Eén punt minder",
+      more: "Eén punt meer",
+      adult: "Voor een volwassene",
+      missing: "Je hebt nog geen antwoord ingevuld.",
+      compare: "Vergelijk je antwoord zelf met het voorbeeldantwoord en geef aan of het goed is.",
+      compareWhy: "Heb je ook een reden opgeschreven? Die mag anders zijn dan in het voorbeeldantwoord, als hij maar bij de vraag past.",
+      compareOwn: "Vergelijk zelf: staat in jouw antwoord hetzelfde als in het voorbeeldantwoord?",
+      allFound: "Voorstel: alles staat erin. Kijk het zelf ook nog na.",
+      found: function (a, b) { return "Gevonden: " + a + "/" + b + ". Geef jezelf punten met de knoppen + en −."; },
+      looksRight: "Voorstel: dit lijkt goed.",
+      close: "Dit lijkt veel op het voorbeeldantwoord. Kijk het zelf na en geef aan of het goed is.",
+      cheer: ["Geweldig! Je kunt dit echt heel goed.", "Goed gedaan! Herhaal nog een paar dingen, dan kun je dit goed.", "Goed begin! Als je deze vragen herhaalt, onthoud je ze beter.", "Goed dat je hebt geoefend! Herhaal deze vragen rustig, dan gaat het de volgende keer beter."],
+      markRest: "Kijk ook de andere vragen na, dan zie je je hele resultaat.",
+      unmarked: "Nog niet nagekeken: ",
+      fromBonus: function (n) { return "bonusvraag +" + n; },
+      reviseThese: "Herhaal deze vragen",
+      linkLater: "Als je alle vragen hebt nagekeken, krijg je hier een link om te herhalen.",
+      again: function (d) { return "Maak over drie dagen (" + d + ") deze vragen nog een keer. Met een herinnering in je agenda weet je wanneer het tijd is."; },
+      soon: "Is de toets al eerder? Doe de herhaling dan nu of morgen.",
+      remind: "Zet in je agenda",
+      retryNow: "Open de herhaling nu",
+      copy: "Kopieer de herhaallink",
+      copied: "De link is gekopieerd.",
+      copyThis: "Kopieer deze link:",
+      google: "Google Agenda",
+      remindGoogle: "Zet in Google Agenda",
+      otherCal: "Andere agenda (bestand)",
+      googleNote: "Google Agenda opent in een nieuw venster. Druk daar op Opslaan. De gegevens van de herinnering worden naar Google gestuurd. Zie je de herinnering daar niet? Log dan eerst in bij Google en druk nog een keer op de knop.",
+      googleNoLink: " De herhaallink is te lang voor Google Agenda: kopieer hem en bewaar hem goed.",
+      wechat: "Je zit in WeChat. Open de pagina eerst in je browser: tik op ⋯ en kies 在浏览器打开 (Open in Browser). Anders werkt de herinnering in je agenda niet en gaan je antwoorden niet mee.",
+      icsNote: "Het agendabestand wordt op dit apparaat gemaakt.",
+      icsLink: " Er staat een link naar de herhaling in.",
+      icsNoLink: " Er staat geen link in: open deze pagina opnieuw als het tijd is om te herhalen.",
+      allRight: "Alles goed, je hoeft niets te herhalen!",
+      icsOpen: "Open de herhaling: ",
+      icsReopen: "Open dezelfde pagina opnieuw en kies Open de herhaling nu.",
+      icsAlarm: "Tijd om te herhalen: ",
+      and: " en ",
+      emptyOne: function (l) { return "Vraag " + l + " is nog leeg. Wil je toch nakijken?"; },
+      emptyMany: function (l) { return "De vragen " + l + " zijn nog leeg. Wil je toch nakijken?"; },
+      checkAnyway: "Toch nakijken",
+      goBack: "Verder invullen",
+      resetAsk: "Wil je opnieuw beginnen? Je antwoorden worden van dit apparaat gewist.",
+      resetYes: "Ja, opnieuw beginnen",
+      cancel: "Annuleren",
+      practice: {
+        found: function (a, b) { return "Gevonden: " + a + ". Vergelijk zelf met het voorbeeldantwoord en geef aan of het goed is."; },
+        title: "Oefening",
+        stored: "Je antwoorden worden alleen op dit apparaat bewaard. Ze worden nergens naartoe gestuurd.",
+        whole: "Alle vragen",
+        score: "Goed: ",
+        noModel: "Bij deze vraag is er geen voorbeeldantwoord. Kijk in je boek of bij de verbeteringen van je leerkracht.",
+        stateRight: "Goed",
+        stateNot: "Nog niet",
+        clue: "Hint",
+        clueTitle: "Denk nog even na",
+        clueIntro: "Lees de hints en bekijk je antwoorden nog een keer. Je kunt een antwoord veranderen, of laten staan als je denkt dat het goed is. Druk daarna op Kijk opnieuw na, dan zie je de voorbeeldantwoorden.",
+        checkAgain: "Kijk opnieuw na",
+        withClue: "Knap, met de hint heb je het zelf opgelost!",
+        teachTitle: "Nu geef jij les",
+        teachIntro: "Leg dit uit alsof je het leert aan iemand die het nog niet kan. Je mag het hardop zeggen of opschrijven, in welke taal je maar wilt.",
+        teachLabel: "Jouw uitleg (opschrijven hoeft niet):",
+        teachShow: "Laat een voorbeeld zien",
+        teachModel: "Zo kun je het uitleggen",
+        teachCompare: "Zei jij in je uitleg hetzelfde? Als er iets ontbrak, leg het dan nog een keer uit in je eigen woorden.",
+        teachHome: "Leer dit vandaag aan iemand thuis!"
+      },
+      brokenTitle: "Deze link werkt niet",
+      broken: "Misschien is er een stukje van de link weggevallen. Vraag een volwassene om een nieuwe link of open de oorspronkelijke link opnieuw."
+    },
+    pl: {
+      title: "Próbny sprawdzian",
+      max: "Maksymalna liczba punktów: ",
+      bonusMax: function (n) { return "+ zadanie dodatkowe " + n + " pkt"; },
+      tasks: function (n) { var d = n % 10, h = n % 100; return n + (n === 1 ? " zadanie" : n % 1 ? " zadania" : d >= 2 && d <= 4 && (h < 12 || h > 14) ? " zadania" : " zadań"); },
+      points: function (n) { var d = n % 10, h = n % 100; return n + (n === 1 ? " punkt" : n % 1 ? " punktu" : d >= 2 && d <= 4 && (h < 12 || h > 14) ? " punkty" : " punktów"); },
+      tip: "Najpierw zrób wszystkie zadania, potem sprawdź odpowiedzi.",
+      carry: "Zapamiętaj z ostatniego razu",
+      retry: "Powtórka",
+      whole: "Cały sprawdzian",
+      retryIntro: "Oto zadania, które ostatnio nie do końca ci wyszły. Spróbuj jeszcze raz!",
+      check: "Sprawdź odpowiedzi",
+      restart: "Zacznij od nowa",
+      stored: "Twoje odpowiedzi i punkty zapisują się tylko na tym urządzeniu. Nie są nigdzie wysyłane.",
+      result: "Wynik",
+      retryResult: "Wynik powtórki",
+      score: "Punkty: ",
+      task: function (n) { return "Zadanie " + n; },
+      bonus: "Zadanie dodatkowe",
+      ownWords: "Napisz własnymi słowami:",
+      yourAnswer: "Twoja odpowiedź:",
+      yours: "Twoja odpowiedź",
+      blank: "(puste)",
+      model: "Przykładowa odpowiedź",
+      accept: "Też dobrze",
+      noModel: "Tu nie ma przykładowej odpowiedzi. Sprawdź w materiałach do sprawdzianu.",
+      markGroup: "Oceń samodzielnie: ",
+      right: "✓ Dobrze",
+      notYet: "✗ Jeszcze nie",
+      markPrompt: "Oceń samodzielnie: dobrze czy jeszcze nie?",
+      stateRight: "Dobrze, ",
+      stateNot: "Jeszcze nie, 0 punktów",
+      statePart: "Częściowo dobrze, ",
+      auto: " (propozycja, możesz ją zmienić)",
+      partial: "Część punktów:",
+      less: "Jeden punkt mniej",
+      more: "Jeden punkt więcej",
+      adult: "Dla osoby dorosłej",
+      missing: "Brakuje odpowiedzi.",
+      compare: "Porównaj swoją odpowiedź z przykładową i ją oceń.",
+      compareWhy: "Czy w twojej odpowiedzi jest też powód? Może być inny niż w przykładowej, jeśli pasuje do pytania.",
+      compareOwn: "Porównaj: czy w twojej odpowiedzi jest to samo, co w przykładowej?",
+      allFound: "Propozycja: jest wszystko, co trzeba. Sprawdź to jeszcze samodzielnie.",
+      found: function (a, b) { return "Znaleziono " + a + "/" + b + ". Przyznaj sobie punkty przyciskami + i −."; },
+      looksRight: "Propozycja: wygląda dobrze.",
+      close: "Blisko przykładowej odpowiedzi. Sprawdź i oceń samodzielnie.",
+      cheer: ["Wspaniale! Umiesz to naprawdę bardzo dobrze.", "Dobra robota! Powtórz jeszcze parę rzeczy i będziesz to świetnie umieć.", "Dobry początek! Gdy powtórzysz te zadania, lepiej je zapamiętasz.", "Dobrze, że ćwiczysz! Powtórz te zadania na spokojnie, a następnym razem pójdzie ci lepiej."],
+      markRest: "Oceń jeszcze pozostałe zadania, a zobaczysz cały wynik.",
+      unmarked: "Jeszcze bez oceny: ",
+      fromBonus: function (n) { return "zadanie dodatkowe +" + n; },
+      reviseThese: "Powtórz te zadania",
+      linkLater: "Gdy ocenisz wszystkie zadania, pojawi się tu link do powtórki.",
+      again: function (d) { return "Zrób te zadania jeszcze raz za trzy dni (" + d + "). Kalendarz przypomni ci, kiedy."; },
+      soon: "Jeśli sprawdzian jest wcześniej, zrób powtórkę dziś albo jutro.",
+      remind: "Przypomnienie w kalendarzu",
+      retryNow: "Otwórz powtórkę teraz",
+      copy: "Skopiuj link do powtórki",
+      copied: "Link skopiowany.",
+      copyThis: "Skopiuj ten link:",
+      google: "Kalendarz Google",
+      remindGoogle: "Przypomnienie w Kalendarzu Google",
+      otherCal: "Inny kalendarz (plik)",
+      googleNote: "Kalendarz Google otworzy się w nowym oknie. Naciśnij tam „Zapisz”. Dane przypomnienia zostaną wysłane do Google. Jeśli nie widzisz tam przypomnienia, najpierw zaloguj się do Google i naciśnij przycisk jeszcze raz.",
+      googleNoLink: " Link do powtórki jest za długi dla Kalendarza Google: skopiuj go i zachowaj.",
+      wechat: "Ta strona jest otwarta w WeChat. Najpierw otwórz ją w przeglądarce: naciśnij ⋯ i wybierz 在浏览器打开 (Open in Browser). Inaczej przypomnienie w kalendarzu nie zadziała. Odpowiedzi wpisane tutaj nie przeniosą się do przeglądarki.",
+      icsNote: "Plik kalendarza powstaje na tym urządzeniu.",
+      icsLink: " Jest w nim link do powtórki.",
+      icsNoLink: " Nie ma w nim linku: gdy przyjdzie czas na powtórkę, otwórz tę stronę jeszcze raz.",
+      allRight: "Wszystko dobrze, nie ma czego powtarzać!",
+      icsOpen: "Otwórz powtórkę: ",
+      icsReopen: "Otwórz tę samą stronę jeszcze raz i wybierz „Otwórz powtórkę teraz”.",
+      icsAlarm: "Czas na powtórkę: ",
+      and: " i ",
+      emptyOne: function (l) { return "Zadanie " + l + " jest jeszcze puste. Sprawdzić mimo to?"; },
+      emptyMany: function (l) { return "Zadania " + l + " są jeszcze puste. Sprawdzić mimo to?"; },
+      checkAnyway: "Sprawdź mimo to",
+      goBack: "Wróć do zadań",
+      resetAsk: "Zacząć od nowa? Odpowiedzi znikną z tego urządzenia.",
+      resetYes: "Tak, zacznij od nowa",
+      cancel: "Anuluj",
+      practice: {
+        found: function (a, b) { return "Znaleziono: " + a + ". Porównaj swoją odpowiedź z przykładową i ją oceń."; },
+        title: "Ćwiczenia",
+        stored: "Twoje odpowiedzi zapisują się tylko na tym urządzeniu. Nie są nigdzie wysyłane.",
+        whole: "Wszystkie zadania",
+        score: "Dobrze: ",
+        noModel: "Tu nie ma przykładowej odpowiedzi. Sprawdź w podręczniku albo zobacz, co poprawiono w szkole.",
+        stateRight: "Dobrze",
+        stateNot: "Jeszcze nie",
+        clue: "Wskazówka",
+        clueTitle: "Pomyśl jeszcze chwilę",
+        clueIntro: "Przeczytaj wskazówki i jeszcze raz spójrz na swoje odpowiedzi. Możesz poprawić odpowiedź albo ją zostawić, jeśli uważasz, że jest dobra. Potem naciśnij „Sprawdź jeszcze raz”, a zobaczysz przykładowe odpowiedzi.",
+        checkAgain: "Sprawdź jeszcze raz",
+        withClue: "Świetnie, ze wskazówką udało ci się samodzielnie rozwiązać zadanie!",
+        teachTitle: "Teraz ty uczysz!",
+        teachIntro: "Wyjaśnij to tak, jakby słuchał cię ktoś, kto jeszcze tego nie umie. Możesz mówić na głos albo pisać, w dowolnym języku.",
+        teachLabel: "Twoje wyjaśnienie (nie musisz pisać):",
+        teachShow: "Pokaż przykład",
+        teachModel: "Można to wyjaśnić tak",
+        teachCompare: "Czy w twoim wyjaśnieniu było to samo? Jeśli czegoś zabrakło, wyjaśnij to jeszcze raz własnymi słowami.",
+        teachHome: "Naucz tego dziś kogoś w domu!"
+      },
+      brokenTitle: "Link nie działa",
+      broken: "Możliwe, że został ucięty. Poproś kogoś dorosłego o nowy link albo otwórz jeszcze raz ten pierwszy."
+    }
+  };
+
+  /* Words the answer check needs, in lower case: negation, "and"/"or", "explain why", "bonus question" */
+  var LOGIC = {
+    en: {
+      neg: ["t", "not", "never", "no", "none", "nothing", "nobody", "nowhere", "neither", "nor", "without", "cannot", "don", "doesn", "didn", "isn", "aren", "wasn", "weren", "hasn", "haven", "hadn", "couldn", "shouldn", "wouldn", "mustn", "needn", "mightn", "ain", "dont", "doesnt", "didnt", "isnt", "arent", "wasnt", "werent", "hasnt", "havent", "hadnt", "cant", "couldnt", "shouldnt", "wouldnt", "mustnt", "neednt", "wont"],
+      join: ["and", "or"],
+      explain: ["explain", "justify", "give a reason", "give reasons", "give your reason", "give your reasons", "give one reason", "give two reasons", "give three reasons", "how do you know", "what makes you think", "say why", "tell why", "write why", "and why", "in your own words", "using your own words", "use your own words"],
+      bonus: ["bonus question", "bonus task", "bonus", "extra question", "extra task", "extension question", "extension task"]
+    },
+    de: {
+      neg: ["nicht", "nichts", "nie", "niemals", "niemand", "niemanden", "niemandem", "nirgends", "nirgendwo", "kein", "keine", "keinen", "keinem", "keiner", "keines", "keins", "weder", "ohne"],
+      join: ["und", "oder", "sowie"],
+      explain: ["begründe", "begründen", "begründung", "erkläre", "erklär", "erklären", "erläutere", "erläutern", "eigenen worten", "eigene worte"],
+      bonus: ["zusatzaufgabe", "bonusaufgabe", "sternchenaufgabe", "extraaufgabe"]
+    },
+    fr: {
+      neg: ["ne", "n", "pas", "non", "jamais", "aucun", "aucune", "rien", "ni", "sans", "guère"],
+      join: ["et", "ou"],
+      explain: ["justifie", "justifier", "justifiez", "en justifiant", "explique", "expliquer", "expliquez", "en expliquant", "argumente", "argumenter", "argumentez", "dis pourquoi", "dire pourquoi", "dites pourquoi", "dis-moi pourquoi", "avec tes propres mots", "avec vos propres mots", "avec ses propres mots", "avec tes mots", "avec vos mots", "avec ses mots", "par tes propres mots", "en utilisant tes propres mots"],
+      bonus: ["exercice bonus", "question bonus", "exercice supplémentaire", "question supplémentaire", "exercice facultatif", "question facultative"]
+    },
+    es: {
+      neg: ["no", "nunca", "jamás", "jamas", "ningún", "ningun", "ninguno", "ninguna", "ningunos", "ningunas", "nada", "nadie", "ni", "tampoco", "sin"],
+      join: ["y", "e", "o", "u"],
+      explain: ["explica", "explicá", "explícalo", "justifícalo", "justificá", "razoná", "argumentá", "fundamentá", "y por qué", "di por qué", "escribe por qué", "da una razón", "da razones", "da dos razones", "usando tus propias palabras", "usa tus propias palabras", "explicar", "explique", "expliquen", "explicad", "justifica", "justificar", "justifique", "justifiquen", "justificad", "razona", "razonar", "razone", "razonen", "razonad", "argumenta", "argumentar", "argumente", "fundamenta", "fundamentar", "fundamente", "con tus propias palabras", "con tus palabras", "con sus propias palabras", "con sus palabras", "con vuestras propias palabras", "con vuestras palabras", "con palabras propias"],
+      bonus: ["ejercicio extra", "pregunta extra", "actividad extra", "tarea extra", "ejercicio adicional", "pregunta adicional", "actividad adicional", "pregunta bonus", "bonus", "para subir nota"]
+    },
+    it: {
+      neg: ["non", "no", "mai", "né", "nessun", "nessuno", "nessuna", "niente", "nulla", "senza", "neanche", "nemmeno", "neppure"],
+      join: ["e", "ed", "o", "od", "oppure"],
+      explain: ["spiega", "spiegare", "spiegate", "spiegando", "spiegane", "motiva", "motivare", "motivate", "motivando", "giustifica", "giustificare", "giustificate", "giustificando", "argomenta", "argomentare", "argomentate", "scrivi perché", "di’ perché", "di' perché", "dì perché", "usa parole tue", "usando parole tue", "con parole tue", "a parole tue", "con le tue parole", "con parole vostre", "con parole proprie"],
+      bonus: ["esercizio bonus", "domanda bonus", "quesito bonus", "esercizio extra", "domanda extra", "esercizio facoltativo", "domanda facoltativa", "quesito facoltativo"]
+    },
+    pt: {
+      neg: ["não", "nao", "nunca", "jamais", "nenhum", "nenhuma", "nenhuns", "nenhumas", "nada", "ninguém", "ninguem", "nem", "tampouco", "sem"],
+      join: ["e", "ou"],
+      explain: ["explica", "e porquê", "e por quê", "diz porquê", "diz por quê", "diga por quê", "dá uma razão", "dá razões", "dê uma razão", "usando as tuas palavras", "usando as suas palavras", "usando suas palavras", "com tuas próprias palavras", "explicar", "explique", "expliquem", "justifica", "justificar", "justifique", "justifiquem", "argumenta", "argumentar", "argumente", "fundamenta", "fundamentar", "fundamente", "por palavras tuas", "por tuas palavras", "pelas tuas palavras", "com as tuas palavras", "com as tuas próprias palavras", "com tuas palavras", "por palavras suas", "por suas palavras", "com as suas palavras", "com as suas próprias palavras", "com suas palavras", "com suas próprias palavras", "por palavras próprias", "com palavras próprias"],
+      bonus: ["exercício extra", "questão extra", "pergunta extra", "atividade extra", "tarefa extra", "exercício adicional", "questão adicional", "bónus", "bônus", "exercício bónus", "exercício bônus", "questão bónus", "questão bônus", "pergunta bónus", "pergunta bônus"]
+    },
+    nl: {
+      neg: ["niet", "geen", "nooit", "niemand", "niets", "niks", "nergens", "nee", "zonder", "noch", "evenmin"],
+      join: ["en", "of"],
+      explain: ["leg uit", "leg kort uit", "leg ook uit", "leg je antwoord uit", "leg je keuze uit", "leg dit uit", "leg het uit", "leg in je eigen woorden uit", "uitleggen", "uit te leggen", "geef uitleg", "verklaar", "verklaren", "motiveer", "motiveren", "beargumenteer", "beargumenteren", "argumenteer", "onderbouw je antwoord", "onderbouw je keuze", "onderbouw je mening", "onderbouwen", "licht toe", "licht je antwoord toe", "licht je keuze toe", "toelichten", "geef een reden", "geef redenen", "zeg waarom", "vertel waarom", "schrijf op waarom", "en waarom", "hoe weet je dat", "waarom denk je dat", "eigen woorden"],
+      bonus: ["bonusvraag", "bonusopgave", "bonusopdracht", "extra vraag", "extra opgave", "extra opdracht", "plusopgave", "plusvraag", "bonus"]
+    },
+    pl: {
+      neg: ["nie", "nigdy", "nigdzie", "nikt", "nikogo", "nikomu", "nic", "niczego", "żaden", "żadna", "żadne", "żadnego", "żadnej", "żadną", "żadnym", "żadnych", "ani", "bez", "brak"],
+      join: ["i", "oraz", "lub", "albo"],
+      explain: ["uzasadnij", "uzasadnić", "uzasadnienie", "wyjaśnij", "wyjaśnić", "wytłumacz", "wytłumaczyć", "objaśnij", "objaśnić", "własnymi słowami", "swoimi słowami"],
+      bonus: ["zadanie dodatkowe", "dodatkowe zadanie", "zadanie bonusowe", "zadanie z gwiazdką", "zadanie dla chętnych"]
     }
   };
 
@@ -426,6 +1317,13 @@
     return Uint8Array.from(out);
   }
 
+  function known(code) { return Object.prototype.hasOwnProperty.call(TEXT, code); }
+  function browserLanguage() {
+    var all = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])
+      .map(function (l) { return String(l).toLowerCase().split("-")[0]; });
+    return all.filter(known)[0] || "en";
+  }
+
   /* Anything can arrive in a fragment, so take only the known fields, as the known types. */
   function str(v, max) { return typeof v === "string" ? v.slice(0, max || 4000) : ""; }
   function readExam(data) {
@@ -442,11 +1340,14 @@
       };
     });
     if (!problems.length) throw new Error("no questions");
-    var school = raw.s === "sv" ? "sv" : "fi";
+    /* The page speaks the homework's language. When it has no words in that language, it takes the
+       browser's language, then English. Old links have only fi or sv. */
+    var work = /^[a-z]{2,3}$/.test(raw.s) ? raw.s : "fi", school = known(work) ? work : browserLanguage();
     var x = raw.m === 1 && raw.x && typeof raw.x === "object" ? raw.x : {};
     return {
       teach: str(x.q, 500) && str(x.a, 500) ? { ask: str(x.q, 500), model: str(x.a, 500) } : null,
-      school: school, practice: raw.m === 1, parent: raw.l === "en" || raw.l === "fi" ? raw.l : "zh",
+      school: school, work: work, finland: work === "fi" || work === "sv", practice: raw.m === 1,
+      parent: /^[a-z]{2,3}(-[a-z0-9]{2,8}){0,2}$/i.test(raw.l) ? raw.l : "zh",
       title: str(raw.t, 500) || (raw.m === 1 ? TEXT[school].practice : TEXT[school]).title, instructions: str(raw.i),
       carry: (Array.isArray(raw.k) ? raw.k : []).slice(0, 3).map(function (c) { return str(c, 200); }).filter(Boolean),
       problems: problems
@@ -487,10 +1388,10 @@
     return "#" + parts.join("&");
   }
 
-  /* ---------- dates, always as in Finland ---------- */
-  function helsinkiToday() {
+  /* ---------- dates: as in Finland for its schools, else as on this device ---------- */
+  function schoolToday() {
     var got = {};
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Helsinki", year: "numeric", month: "2-digit", day: "2-digit" })
+    new Intl.DateTimeFormat("en-GB", { timeZone: EXAM.finland ? "Europe/Helsinki" : undefined, year: "numeric", month: "2-digit", day: "2-digit" })
       .formatToParts(new Date()).forEach(function (p) { got[p.type] = p.value; });
     return got.year + got.month + got.day;
   }
@@ -498,7 +1399,11 @@
     var d = new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8) + n));
     return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
   }
-  function shortDate(day) { return +day.slice(6, 8) + "." + +day.slice(4, 6) + "."; }
+  function shortDate(day) {
+    if (!EXAM.finland) return new Intl.DateTimeFormat(EXAM.school, { timeZone: "UTC", day: "numeric", month: "long" })
+      .format(new Date(Date.UTC(+day.slice(0, 4), +day.slice(4, 6) - 1, +day.slice(6, 8))));
+    return +day.slice(6, 8) + "." + +day.slice(4, 6) + ".";
+  }
 
   /* ---------- state ---------- */
   var retry, round, visible, storeKey, state;
@@ -543,7 +1448,29 @@
      is the model answer word for word ("vesi ei haihdu" must not look like "vesi haihtuu"). */
   var NEG = ["ei", "eikä", "en", "et", "emme", "ette", "eivät", "älä", "älkää", "ole", "vaan",
     "inte", "ej", "icke", "aldrig", "ingen", "inget", "inga", "utan"];
-  function hasNeg(a) { return a.split(" ").some(function (w) { return NEG.indexOf(w) >= 0; }); }
+  /* In a language without its own word list nothing but an exact match is marked right. */
+  function hasNeg(a) { return !L.neg || a.split(" ").some(function (w) { return L.neg.indexOf(w) >= 0; }); }
+
+  /* What the comparison needs to know about the homework's language. The other languages have their
+     words in LOGIC. */
+  var L;
+  function any(list) { return "(?:" + list.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")"; }
+  function logicFor(work) {
+    if (work === "fi" || work === "sv") return {
+      neg: NEG, join: /[,;\n]|(?:^|\s)(?:ja|tai|och|eller)(?=\s|$)/i, joinWord: /^(ja|tai|och|eller)$/,
+      why: /(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])/i,
+      explain: /(^|[.?!:]\s+)(selitä|förklara)(?![a-zåäö])|(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])|omin sanoin|med egna ord/i,
+      bonus: /^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, opposite: /^(epä|o|icke|anti)$/
+    };
+    var w = Object.prototype.hasOwnProperty.call(LOGIC, work) ? LOGIC[work] : null, never = /(?!)/;
+    if (!w) return { neg: null, join: /[,;\n]/, joinWord: never, why: never, explain: never, bonus: never, opposite: null };
+    return {
+      neg: w.neg, join: new RegExp("[,;\\n]|(?:^|\\s)" + any(w.join) + "(?=\\s|$)", "iu"), joinWord: new RegExp("^" + any(w.join) + "$", "iu"),
+      why: never, explain: new RegExp("(?:^|[^\\p{L}])" + any(w.explain) + "(?!\\p{L})", "iu"), bonus: new RegExp("^" + any(w.bonus) + "\\s*:\\s*", "iu"),
+      /* German and Dutch build compound words as Finnish does; in the others the end of a word says little */
+      opposite: work === "de" || work === "nl" ? /^(un|nicht|anti|on|niet)$/ : null
+    };
+  }
 
   /* Common inflected forms of list words (Finnish stems change: lumi -> lunta,
      rae -> rakeita). Every form maps to its base word. */
@@ -568,7 +1495,7 @@
     var lo = a.length >= b.length ? a : b, sh = lo === a ? b : a;
     /* compound word: the shorter word must be the END of the longer one
        (sade in vesisade: yes; vesi in vesisade: no), and not its opposite (epä-, o-) */
-    if (sh.length >= 4 && lo.slice(-sh.length) === sh) return !/^(epä|o|icke|anti)$/.test(lo.slice(0, -sh.length));
+    if (L.opposite && sh.length >= 4 && lo.slice(-sh.length) === sh) return !L.opposite.test(lo.slice(0, -sh.length));
     if (sh.length < 6) return false;            /* short words: exact only */
     var n = 0; while (n < sh.length && a[n] === b[n]) n++;
     return n >= sh.length - 2;                  /* ending differs by at most 2 letters past the stem */
@@ -581,8 +1508,7 @@
       return alt.split(" ").every(function (w) { return cw.some(function (c) { return stemMatch(c, w); }); });
     });
   }
-  var JOIN = /[,;\n]|(?:^|\s)(?:ja|tai|och|eller)(?=\s|$)/i;
-  function pieces(s) { return s.split(JOIN).map(norm).filter(Boolean); }
+  function pieces(s) { return s.split(L.join).map(norm).filter(Boolean); }
   /* A list answer. A comma in a maths answer may be a decimal comma. */
   function isList(q) {
     if (q.answer.indexOf(";") >= 0) return true;
@@ -600,7 +1526,7 @@
     var raw = String(state.answers[q.i] || ""), a = norm(raw);
     if (!raw.trim()) return { pts: 0, msg: T.missing, ok: false };
     if (!q.answer) return { pts: null, msg: T.noModel, ok: false };
-    if (/(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])/i.test(q.text)) return { pts: null, msg: T.compareWhy, ok: false };
+    if (L.why.test(q.text)) return { pts: null, msg: T.compareWhy, ok: false };
     if (q.explain) return { pts: null, msg: T.compareOwn, ok: false };
     /* points are pre-filled only for an exact match, or a list with every item of the answer
        found and nothing else in it: nobody checks the marks, so a doubt goes to the child */
@@ -612,7 +1538,7 @@
       var items = keyItems(q), used = [], extra = [];
       /* with commas, semicolons or newlines: one item per chunk; otherwise one per word */
       var chunks = /[,;\n]/.test(raw) ? pieces(raw)
-        : a.split(" ").filter(function (w) { return !/^(ja|tai|och|eller)$/.test(w); });
+        : a.split(" ").filter(function (w) { return !L.joinWord.test(w); });
       chunks.forEach(function (c) {
         for (var j = 0; j < items.length; j++) {
           if (used.indexOf(j) < 0 && itemMatches(c, items[j])) { used.push(j); return; }
@@ -916,7 +1842,7 @@
     if (!t.missed.length) { add(el("p", { class: "hint ok", text: T.allRight })); return; }
 
     var ids = t.missed.map(function (q) { return q.i; });
-    var today = helsinkiToday(), due = addDays(today, 3);
+    var today = schoolToday(), due = addDays(today, 3);
     /* The link carries the whole exam, so it works after the server has deleted its copy.
        A file on disk has no address to share: its link would show the folder and user name. */
     var url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname + hashFor(ids, due, round + 1) : null;
@@ -974,7 +1900,7 @@
     function enc(s) { return encodeURIComponent(s.replace(/[\ud800-\udfff]/gu, "\ufffd")); }
     function href(details) {
       return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + enc(reminderTitle(count)) +
-        "&dates=" + day + "T183000/" + day + "T184500&ctz=Europe/Helsinki&details=" + enc(details);
+        "&dates=" + day + "T183000/" + day + "T184500" + (EXAM.finland ? "&ctz=Europe/Helsinki" : "") + "&details=" + enc(details);
     }
     var full = url ? href(T.icsOpen + url) : "";
     return full && full.length <= MAX_GOOGLE ? { href: full, linked: true } : { href: href(T.icsReopen), linked: false };
@@ -997,21 +1923,25 @@
   function makeIcs(url, count, day) {
     var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
     var uid = "kertaus-" + day + "-" + Math.random().toString(36).slice(2) + "@homework-sidekick";
+    /* without a time zone, a calendar shows the time as written, wherever the family lives */
+    var zone = EXAM.finland ? ";TZID=Europe/Helsinki:" : ":";
     var lines = [
-      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//homework-sidekick//kertaus//" + EXAM.school.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//homework-sidekick//kertaus//" + EXAM.school.toUpperCase(), "CALSCALE:GREGORIAN", "METHOD:PUBLISH"
+    ].concat(EXAM.finland ? [
       "BEGIN:VTIMEZONE", "TZID:Europe/Helsinki",
       "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0300", "TZNAME:EEST", "DTSTART:19700329T030000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "END:DAYLIGHT",
       "BEGIN:STANDARD", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0200", "TZNAME:EET", "DTSTART:19701025T040000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
-      "END:VTIMEZONE",
+      "END:VTIMEZONE"
+    ] : [], [
       "BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp,
-      "DTSTART;TZID=Europe/Helsinki:" + day + "T183000",
-      "DTEND;TZID=Europe/Helsinki:" + day + "T184500",
+      "DTSTART" + zone + day + "T183000",
+      "DTEND" + zone + day + "T184500",
       "SUMMARY:" + icsText(reminderTitle(count)),
       "DESCRIPTION:" + icsText(url ? T.icsOpen + url : T.icsReopen),
       url ? "URL:" + url : null,
       "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:" + icsText(T.icsAlarm + EXAM.title), "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"
-    ];
+    ]);
     return lines.filter(Boolean).map(fold).join("\r\n") + "\r\n";
   }
   function downloadIcs(url, count, day) {
@@ -1072,7 +2002,9 @@
   /* No exam in the link, or it was cut off on the way. The school's language is unknown here. */
   function broken() {
     app.textContent = "";
+    var own = TEXT[browserLanguage()];
     app.appendChild(el("section", { class: "card" }, [
+      own.broken ? el("p", { lang: browserLanguage() }, [el("strong", { text: own.brokenTitle + ". " }), own.broken]) : null,
       el("h1", { text: "Linkki ei toimi" }),
       el("p", { text: "Linkki on ehkä katkennut. Pyydä aikuiselta uusi linkki tai avaa alkuperäinen linkki uudelleen." }),
       el("p", { lang: "sv", text: "Länken fungerar inte. Den kan ha blivit avkortad. Be en vuxen om en ny länk eller öppna den ursprungliga länken på nytt." }),
@@ -1088,11 +2020,12 @@
       packed = data;
       examId = hashOf(data);
       T = EXAM.practice ? Object.assign({}, TEXT[EXAM.school], TEXT[EXAM.school].practice) : TEXT[EXAM.school];
+      L = logicFor(EXAM.work);
       Q = EXAM.problems.map(function (p, i) {
         return {
-          i: i, text: p.bonus ? p.text.replace(/^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, "") : p.text,
+          i: i, text: p.bonus ? p.text.replace(L.bonus, "") : p.text,
           answer: p.answer, accept: p.accept, note: p.note, hint: p.hint, points: p.points, bonus: p.bonus, lines: p.lines,
-          explain: /(^|[.?!:]\s+)(selitä|förklara)(?![a-zåäö])|(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])|omin sanoin|med egna ord/i.test(p.text) || p.lines >= 3
+          explain: L.explain.test(p.text) || p.lines >= 3
         };
       });
     }

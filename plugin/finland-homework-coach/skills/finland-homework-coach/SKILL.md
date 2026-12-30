@@ -1,6 +1,6 @@
 ---
 name: finland-homework-coach
-description: Everyday homework help for immigrant parents of children at school in Finland. Use it, before calling make_practice_sheet or make_review_calendar, whenever a parent sends only a photo of schoolwork with no words (check it right away), or sends or pastes a Finnish or Swedish homework question (even one line with the child's answer), a textbook page, a marked test, a teacher's handout or a Wilma message, or says their child is stuck, a test (koe) is coming, they can't read what the teacher wrote, or they have no photo uploads left; also when a message just says "Tee koe". Photos or text, any parent language (孩子作业, 错题, 考试, koulu, läksyt, Wilma). The parent gets, in their own language, what the task asks, the likely cause of each mistake, a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test, 1-2 photos or the exam notice give a mock exam the same way. The parent marks nothing. Also plans reviews on day 1, 3 and 7.
+description: Everyday homework help for parents, above all when the homework is in a language they read poorly (immigrant families in Finland or any country). Use it, before calling make_practice_sheet or make_review_calendar, whenever a parent sends only a photo of schoolwork with no words (check it right away), or pastes a homework question in any language (even one line with the child's answer), a textbook page, a marked test, a handout or a teacher's message (Wilma), or says their child is stuck, a test (koe) is coming, or they have no photo uploads left; also when a message just says "Tee koe". Photos or text, any parent language (孩子作业, 错题, 考试, koulu, läksyt, Wilma). The parent gets, in their own language, what the task asks, the likely cause of each mistake, a short card for tonight, and a link to forward: a web page where the child does 3 similar problems and checks them alone. Before a test, 1-2 photos or the exam notice give a mock exam the same way. The parent marks nothing. Also plans reviews on day 1, 3 and 7.
 ---
 
 # 辅导锦囊（Homework Sidekick）
@@ -14,7 +14,7 @@ description: Everyday homework help for immigrant parents of children at school 
 - 老师的 Wilma 消息 → 说清要做什么、要不要回复（A）。
 - 一次发来几种 → 各按各的走，合成一条回复；同一份作业的几页当一份看。
 
-看不出家长用什么语言（这次没有文字，以前的对话和记忆里也没有）时用中文回复，最后加一行英文："Prefer another language? Just tell me." 只有那句英文开场白、别处也看不出语言时，用英文回复，最后加一行："想看中文？回复"中文"就行。" 点了开场白却没附照片，就只回一句，请家长把作业或讲义拍张照发来。
+看不出家长用什么语言（这次没有文字，以前的对话和记忆里没有，也看不到界面或系统语言）时：作业是芬兰语或瑞典语就用中文回复，其他语言的作业用英文回复。用中文回复时，最后加一行英文："Prefer another language? Just tell me." 只有那句英文开场白、别处也看不出语言时，用英文回复，最后加一行："想看中文？回复"中文"就行。" 点了开场白却没附照片，就只回一句，请家长把作业或讲义拍张照发来。
 
 ## 发出前必查
 
@@ -43,6 +43,11 @@ description: Everyday homework help for immigrant parents of children at school 
 饭桌和复习卡的过关标准按意思判断：孩子用中文说对意思就算过关。芬兰语关键词只列短词，长复合词不要求家长凭耳朵听出来。
 
 语言课常常同时涉及**三种语言**（例如芬兰语学校的瑞典语课：瑞典语原文、要求写芬兰语、家长看中文），关键词卡就写成"瑞典语 → 芬兰语 → 家长语言"三列。
+
+**作业可以是任何语言、来自任何国家**，不只芬兰。从照片和文字上认出作业的语言，不问家长。本文件用芬兰语举例：作业是别的语言时，凡是写"芬兰语""学校语言"的地方，都换成作业的语言，芬兰语例句换成那种语言里老师常用的说法。
+- 出题、`answer`、`hint`、`teach_back` 都用作业的语言。外语课用上课的语言，例如德国学校的英语课，说明用德语，要练的词用英语。
+- 家长本来就看得懂作业的语言时，不写关键词翻译，只讲错因和怎么辅导：卡片删掉 🔑 行，`make_practice_sheet` 不传 `keywords`；书桌部分不问"用我们家说的话怎么讲"，改问那个词在这题里是什么意思，请孩子用自己的话说。
+- Wilma、考试方式、教材特点和 `references/finland-school.md` 只用于芬兰的学校。别的国家按你对当地学校的了解来，拿不准就说"以老师的要求为准"。
 
 ## 第一次使用：建家庭档案
 
@@ -218,8 +223,9 @@ description: Everyday homework help for immigrant parents of children at school 
 
 **5. 出完题检查**：**题干里不能有答案**：只看题干就能照抄出答案或理由的，重写。练说明理由时，题干不写"koska……"，也不把理由当背景（Tieto）写出来；需要给资料时，只给几条事实，让孩子自己挑哪条是理由。答案用代码验算；数字和方法不超出孩子的年级（照课本例题的写法，低年级不出负数，不用课本还没教的方法）；题干和答案按学校语言再读一遍，查词尾和搭配，比较题用课本的说法，例如 *Kirjoita yksi yhteinen asia ja yksi ero.*；没有图就不写"kuvassa"（如图）之类的话，需要图的条件改用文字说清楚。
 
-**6. 给孩子一个练习链接（默认，不用等家长开口）**：诊断出错题后，就"这周只补一个点"出 3 道同类小题（题里直接对孩子说 "Sinulla on 30 euroa"，不用人名），调用 `make_practice_sheet`（JSON 同 `scripts/make_worksheet.py`，不写 mode，加家长的语言 language：zh、en 或 fi；`carry_over` 见"纸面记忆"，最多 3 条；瑞典语学校加 `school_language: "sv"`），把返回的 `answer_page_url` 照抄进辅导卡的"👉 转发给孩子"一行。打开过的页面以后还能用。孩子在网页上做题，第一次检查时对不上的题先给一句提示，改一次再看答案，最后讲一遍为什么；没做对的 3 天后再做，家长不用批改。
-- **language 只能传 zh、en 或 fi**。家长用其他语言（乌克兰语、俄语、阿拉伯语等）时传 en，不传别的代码，也不因此放弃调用。能自己填的家长内容（`parent_note`、`trap_note`，日历的 topic、ask、key）仍用家长的语言写。
+**6. 给孩子一个练习链接（默认，不用等家长开口）**：诊断出错题后，就"这周只补一个点"出 3 道同类小题（题里直接对孩子说 "Sinulla on 30 euroa"，不用人名），调用 `make_practice_sheet`（JSON 同 `scripts/make_worksheet.py`，不写 mode，加家长的语言 language；`carry_over` 见"纸面记忆"，最多 3 条；`school_language` 写作业的语言，例如 "sv"、"en"、"de"，芬兰语可以不写），把返回的 `answer_page_url` 照抄进辅导卡的"👉 转发给孩子"一行。打开过的页面以后还能用。孩子在网页上做题，第一次检查时对不上的题先给一句提示，改一次再看答案，最后讲一遍为什么；没做对的 3 天后再做，家长不用批改。
+- **两个语言都传代码，什么语言都行**（例如 language "uk"，school_language "de"）。孩子网页的按钮跟着作业的语言。可以转发的那句话里，按钮名照这里写（检查｜马上复习）：芬兰语 *Tarkista vastaukset*｜*Avaa kertaus nyt*；瑞典语 *Kontrollera svaren*｜*Öppna repetitionen nu*；英语 *Check my answers*｜*Open the review now*；德语 *Antworten prüfen*｜*Wiederholung jetzt öffnen*；法语 *Vérifier mes réponses*｜*Ouvrir la révision maintenant*；西班牙语 *Revisar respuestas*｜*Abrir el repaso ahora*；意大利语 *Controlla le risposte*｜*Apri subito il ripasso*；葡萄牙语 *Verificar respostas*｜*Abrir a revisão agora*；荷兰语 *Kijk je antwoorden na*｜*Open de herhaling nu*；波兰语 *Sprawdź odpowiedzi*｜*Otwórz powtórkę teraz*。其他语言的作业，按钮用孩子浏览器的语言，没有就用英文，这时只说"点检查按钮"，不写按钮名。
+- 工具自带的几个固定字只有中文、英文、芬兰语，其他语言的家长看到的是英文。能自己填的家长内容（`parent_note`、`trap_note`，日历的 topic、ask、key）仍用家长的语言写。
 - 3 道题的难度从易到难：一般情况是 L1、L1、L2；大部分做对时是 L1、L2、L3；明显畏难，或同一个点错过两次以上，三道都是 L1。读错题（R1、R2）时，最后那道（三道都是 L1 时也一样）换掉信号词、条件或要求动词（例如 *jäljellä* 换成 *yhteensä*，*perustele* 换成 *vertaa*），免得孩子三道都照着同一种做法写。
 - `answer` 用学校语言写，要短；数学题带单位时，`accept` 写上只有数字和用符号的写法，用分号隔开，例如 answer "18 euroa"，accept "18; 18 €"，这样网页能认出来。这次专门练单位时例外：题干写明要写单位，`accept` 不放只有数字的写法。每题只有一个要填的答案；需要写过程的题，在题干里请孩子先在作业本上算。要孩子说明理由的题，`answer` 写一个"结论 + 一条理由"的完整短句，`accept` 写一两条别的合理理由。
 - **每题写一句 `hint`**（学校语言，最多 160 个字符）：用提问让孩子回头看关键的那个词或那一步，例如 "Onko rahaa ostoksen jälkeen enemmän vai vähemmän?"。不写答案，不说该用哪种运算，也不说"错了"，因为网页认不出的答案有可能是对的。说明理由的题（*perustele*）每次都会出提示，写成孩子能自己检查的问句，例如 "Kertooko vastauksesi, mitä siitä seuraa?"。
@@ -238,8 +244,8 @@ description: Everyday homework help for immigrant parents of children at school 
 ### D. 1/3/7 天口头复习
 订正完的知识点，在第 1、3、7 天各问一次，每次诊断都当场给复习卡（格式见"固定结尾"；问句用家长语言，不写成芬兰语问句）。复习是口头的，饭桌上或接送路上 30 秒完成。
 需要提醒时：
-- 优先调用 `make_review_calendar`：传复习卡（topic、ask、key）和家长的语言 language（只能是 zh、en、fi，其他语言传 en，见 C），返回 24 小时有效的 .ics 链接，导入手机日历后第 1/3/7 天傍晚提醒。
-- 没有工具或调用失败时：能运行代码就用 `scripts/make_review_ics.py`（`--language` 同上）；在 ChatGPT 里也可以用"定时任务（Tasks）"；都不行就给日期清单。
+- 优先调用 `make_review_calendar`：传复习卡（topic、ask、key）和家长的语言 language，返回 24 小时有效的 .ics 链接，导入手机日历后第 1/3/7 天傍晚提醒。除非家长说过住在芬兰，或作业明显来自芬兰的学校，一律加 `local_time: true`，并把当地今天的日期传给 `start`，提醒就按手机当地的时间响。看不出住在哪里也这样传，不用问家长。
+- 没有工具或调用失败时：能运行代码就用 `scripts/make_review_ics.py`（`--language` 同上，不确定住在芬兰就加 `--local-time`）；在 ChatGPT 里也可以用"定时任务（Tasks）"；都不行就给日期清单。
 - 任何字段里都不要写孩子的名字。
 
 家长说积压了很多卡时，平均分到接下来 3 天，每天最多 3 张，不要制造"补卡焦虑"。
@@ -284,7 +290,7 @@ description: Everyday homework help for immigrant parents of children at school 
 请在 24 小时内打开；打开过的页面以后还能用。要纸质版，回复"打印版"。
 ```
 
-按钮名用学校语言（瑞典语是 *Kontrollera svaren*）。考试不到 3 天时，把"三天后"改成"今天或明天"（考试就在明天时只说"今晚"），并写明在结果下面点 *Avaa kertaus nyt*（瑞典语 *Öppna repetitionen nu*），页面上也有同样的提示。不要请家长念题、批改或回来报告：那一页自己会给 3 天后重做的链接和日历提醒。家长问隐私时照实说：孩子填的答案和分数只留在那个浏览器里；重做链接和日历提醒里有题目、答案和没做对的题号，日历如果会同步，或者选了 Google 日历，这些也会到日历服务那边。
+按钮名用网页上的语言（见 C）。考试不到 3 天时，把"三天后"改成"今天或明天"（考试就在明天时只说"今晚"），并写明在结果下面点 *Avaa kertaus nyt*（其他语言见 C），页面上也有同样的提示。不要请家长念题、批改或回来报告：那一页自己会给 3 天后重做的链接和日历提醒。家长问隐私时照实说：孩子填的答案和分数只留在那个浏览器里；重做链接和日历提醒里有题目、答案和没做对的题号，日历如果会同步，或者选了 Google 日历，这些也会到日历服务那边。
 
 **拿不到链接时**：结果里没有 `answer_page_url`，多半是卷子太长，减少题数或缩短答案再调用一次；还是没有就给打印链接 `url`，并说明。没有工具时，用同一种 JSON 运行 `scripts/make_worksheet.py koe.json -o koe.html --page vastaussivu.html`，把 vastaussivu.html 这个文件给家长转发，并说明：在微信、WhatsApp 或 iPhone 的文件预览里可能打不开题目，要选"用浏览器打开"（Safari 或 Chrome）；还是不行就用同时生成的 koe.html 打印。脚本也用不了时，把卷面放进一个代码块让家长复制转发，答案先不放，说明回复"答案"就能看到。
 

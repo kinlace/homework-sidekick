@@ -46,7 +46,7 @@ export const pack = (exam, options) => "z" + deflateRawSync(Buffer.from(JSON.str
 export const inline = (exam) => "j" + Buffer.from(JSON.stringify(exam)).toString("base64url");
 
 /** Opens the page. `hash` is the fragment, `inlined` the data-exam value, `now` the clock. */
-export function openPage({ hash = "", inlined = "", now, protocol = "https:", storage = new Map(), userAgent = "", maxTouchPoints = 0 } = {}) {
+export function openPage({ hash = "", inlined = "", now, protocol = "https:", storage = new Map(), userAgent = "", maxTouchPoints = 0, languages = [] } = {}) {
   const app = new Node("main");
   app.attrs["data-exam"] = inlined;
   const body = new Node("body");
@@ -75,7 +75,7 @@ export function openPage({ hash = "", inlined = "", now, protocol = "https:", st
       getItem: (k) => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: (k) => storage.delete(k),
       key: (i) => [...storage.keys()][i] ?? null, get length() { return storage.size; },
     },
-    navigator: { userAgent, maxTouchPoints, clipboard: { writeText: async (t) => { copied.push(t); } } },
+    navigator: { userAgent, maxTouchPoints, languages, clipboard: { writeText: async (t) => { copied.push(t); } } },
     URL: { createObjectURL: () => "blob:x", revokeObjectURL() {} },
     Blob: class { constructor(parts) { blobs.push(parts.join("")); } },
     setTimeout() {}, atob, TextDecoder, TextEncoder, Uint8Array, Intl, Date: FixedDate,

@@ -16,7 +16,7 @@ them at a glance but does not protect them.
 sheet.json:
 {
   "language": "zh",                              # optional, the parent's language for the answer page: zh, en or fi
-  "school_language": "fi",                       # optional, the words printed on the child's page: fi (default) or sv
+  "school_language": "fi",                       # optional, the language of the homework, any code: fi (default), sv, en, de ...
   "title": "Harjoitus – murtoluvut",          # shown to the child (school language)
   "subtitle": "给家长：第 2 题考的是 jäljellä",  # optional, printed on the answer page only
   "date": "2026-12-02",                          # optional
@@ -135,7 +135,7 @@ def carry_over(data):
         if len(c) > MAX_CARRY_CHARS:
             sys.exit(f"carry_over item {i} is {len(c)} characters, at most {MAX_CARRY_CHARS} "
                      "are allowed; shorten it")
-        if CARRY_CJK.search(c):
+        if not han_allowed(data) and CARRY_CJK.search(c):
             sys.exit(f"carry_over item {i} has Chinese characters; write the reminder for the child "
                      "in the school's language")
         if CARRY_CODE.search(c):
@@ -150,12 +150,12 @@ MAX_HINT_CHARS = 160
 MAX_TEACH_CHARS = 300
 
 
-def child_text(what, v, most):
+def child_text(what, v, most, han):
     if not isinstance(v, str) or not v.strip():
         sys.exit(f"{what} is empty")
     if len(v) > most:
         sys.exit(f"{what} is {len(v)} characters, at most {most} are allowed; shorten it")
-    if CARRY_CJK.search(v):
+    if not han and CARRY_CJK.search(v):
         sys.exit(f"{what} has Chinese characters; write it for the child in the school's language")
 
 
@@ -199,7 +199,7 @@ def coaching(data):
     for i, p in enumerate(data.get("problems") or [], 1):
         if p.get("hint") is None:
             continue
-        child_text(f"problem {i}: hint", p["hint"], MAX_HINT_CHARS)
+        child_text(f"problem {i}: hint", p["hint"], MAX_HINT_CHARS, han_allowed(data))
         if gives_away(p["hint"], p):
             sys.exit(f"problem {i}: the hint gives the answer away; ask about the word or the step "
                      "to look at again instead")
@@ -208,8 +208,8 @@ def coaching(data):
         return
     if not isinstance(teach, dict):
         sys.exit("teach_back must have ask and model")
-    child_text("teach_back ask", teach.get("ask"), MAX_TEACH_CHARS)
-    child_text("teach_back model", teach.get("model"), MAX_TEACH_CHARS)
+    child_text("teach_back ask", teach.get("ask"), MAX_TEACH_CHARS, han_allowed(data))
+    child_text("teach_back model", teach.get("model"), MAX_TEACH_CHARS, han_allowed(data))
 
 
 def build(data):
@@ -218,9 +218,10 @@ def build(data):
         sys.exit(f"mode must be \"harjoitus\" or \"koe\", not {mode!r}")
     koe = mode == "koe"
     school = data.get("school_language") or "fi"
-    if school not in SCHOOL_TEXT:
-        sys.exit(f"school_language must be \"fi\" or \"sv\", not {school!r}")
-    s = SCHOOL_TEXT[school]
+    for field, code in (("school_language", school), ("language", data.get("language") or "zh")):
+        if not LANGUAGE_CODE.fullmatch(code):
+            sys.exit(f"{field} must be a language code such as \"fi\", \"de\" or \"uk\", not {code!r}")
+    s = SCHOOL_TEXT.get(base_language(school), SCHOOL_TEXT["en"])
     carry = carry_over(data)
     title = esc(data.get("title", s["title"]))
     css = CSS + KOE_CSS if koe else CSS
@@ -267,8 +268,8 @@ def build(data):
         items = "".join(f"<li>{esc(c)}</li>" for c in carry)
         out.append(f"<div class='carry'><b>{s['carry']}</b><ul>{items}</ul></div>")
     # Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
-    t = ANSWER_TEXT[data.get("language") or "zh"]
-    k = KOE_TEXT[data.get("language") or "zh"] if koe else None
+    t = ANSWER_TEXT.get(base_language(data.get("language") or "zh"), ANSWER_TEXT["en"])
+    k = KOE_TEXT.get(base_language(data.get("language") or "zh"), KOE_TEXT["en"]) if koe else None
     out.append(f"<div class='tear'><div class='cut'>{k['cut'] if koe else t['cut']}</div>")
     if koe:
         out.append(f"<div class='sub'>{k['rule']}</div>")
@@ -339,12 +340,34 @@ SCHOOL_TEXT = {
            "max": "Maksimipisteet", "score": "Pisteesi", "carry": "Muista viime kerrasta"},
     "sv": {"title": "Övning", "name": "Namn", "date": "Datum", "answer": "Svar",
            "max": "Maxpoäng", "score": "Dina poäng", "carry": "Kom ihåg från förra gången"},
+    "en": {"title": "Practice", "name": "Name", "date": "Date", "answer": "Answer", "max": "Total marks", "score": "Your marks", "carry": "Remember from last time"},
+    "de": {"title": "Übung", "name": "Name", "date": "Datum", "answer": "Antwort", "max": "Höchstpunktzahl", "score": "Deine Punkte", "carry": "Merk dir vom letzten Mal"},
+    "fr": {"title": "Entraînement", "name": "Nom", "date": "Date", "answer": "Réponse", "max": "Total des points", "score": "Tes points", "carry": "À retenir de la dernière fois"},
+    "es": {"title": "Práctica", "name": "Nombre", "date": "Fecha", "answer": "Respuesta", "max": "Puntuación máxima", "score": "Tus puntos", "carry": "Recuerda lo de la última vez"},
+    "it": {"title": "Esercitazione", "name": "Nome", "date": "Data", "answer": "Risposta", "max": "Punteggio massimo", "score": "I tuoi punti", "carry": "Da ricordare dall’ultima volta"},
+    "pt": {"title": "Treino", "name": "Nome", "date": "Data", "answer": "Resposta", "max": "Pontuação máxima", "score": "Os teus pontos", "carry": "Lembra-te do que aprendeste da última vez"},
+    "nl": {"title": "Oefening", "name": "Naam", "date": "Datum", "answer": "Antwoord", "max": "Maximaal aantal punten", "score": "Jouw punten", "carry": "Onthoud van de vorige keer"},
+    "pl": {"title": "Ćwiczenia", "name": "Imię", "date": "Data", "answer": "Odpowiedź", "max": "Maksymalna liczba punktów", "score": "Twoje punkty", "carry": "Zapamiętaj z ostatniego razu"},
 }
 
 
 # The self-check answer page. The same file is served by the Worker (mcp-server/src/koe-page.ts).
 PAGE_TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / "assets" / "koe-page.html"
 PAGE_SLOT = 'data-exam=""'
+
+
+# Homework may be in any language. The page's own words exist in the languages of SCHOOL_TEXT, else they are in English.
+LANGUAGE_CODE = re.compile("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}")
+# Languages written with Chinese characters or their punctuation, where these belong on the child's page.
+HAN = ("zh", "yue", "ja", "ko")
+
+
+def base_language(code):
+    return code.lower().split("-")[0]
+
+
+def han_allowed(data):
+    return base_language(data.get("school_language") or "fi") in HAN
 
 
 def exam_payload(data):
@@ -356,7 +379,7 @@ def exam_payload(data):
     # work_lines is for paper.
     koe = data.get("mode") == "koe"
     out = {} if koe else {"m": 1}
-    out.update(s=data.get("school_language") or "fi", l=data.get("language") or "zh")
+    out.update(s=base_language(data.get("school_language") or "fi"), l=data.get("language") or "zh")
     if data.get("title"):
         out["t"] = str(data["title"])
     if data.get("instructions"):

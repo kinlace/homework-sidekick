@@ -2,10 +2,10 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import { z } from "zod";
-import { helsinkiToday, LANGUAGES, makeReviewCalendar, summary } from "./calendar";
+import { helsinkiToday, LANGUAGE_CODE, makeReviewCalendar, summary } from "./calendar";
 import { expiredPage, packExam, pageHeaders, PACKED_EXAM, PAGE_HTML } from "./koe-page";
 import { allowed, FILE_TTL_SECONDS, jsonRpcError, MAX_CARDS, MAX_PAGE_DATA_CHARS, MAX_PROBLEMS, rateLimited, readCappedBody, tooLarge } from "./limits";
-import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SCHOOL_LANGUAGES, SheetError, sheetSummary } from "./sheet";
+import { MAX_CARRY, MAX_CARRY_CHARS, MAX_POINTS, makePracticeSheet, SheetError, sheetSummary } from "./sheet";
 import { countCall } from "./usage";
 
 export interface Env {
@@ -32,9 +32,9 @@ const MAX_KEYWORDS = 20;
 const MAX_WORK_LINES = 20;
 const MAX_FIELD = 500;
 
-const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language), on any school day and before tests. After homework with mistakes, call make_practice_sheet with about 3 similar problems and give the parent one link to forward to the child: answer_page_url. Before a test, ask the parent only for 1 or 2 photos (the teacher's handout, or the chapter summary page) or the pasted Wilma exam notice, call it with mode "koe" for a mock exam, and give that link the same way. The link is a plain web page where the child answers, checks and marks; it is not part of this chat, and the child never needs to use this assistant. Do not ask the parent to read Finnish aloud or to mark anything, and offer the printable version only as an option. Use make_review_calendar when the parent wants reminders to review a topic over the next week. Every link must be opened within 24 hours; an answer page that has been opened keeps working after that. Never put the child's name or any other person's name in a tool call.`;
+const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework in any language, on any school day and before tests. After homework with mistakes, call make_practice_sheet with about 3 similar problems and give the parent one link to forward to the child: answer_page_url. Before a test, ask the parent only for 1 or 2 photos (the teacher's handout, or the chapter summary page) or the pasted exam notice, call it with mode "koe" for a mock exam, and give that link the same way. The link is a plain web page where the child answers, checks and marks; it is not part of this chat, and the child never needs to use this assistant. Do not ask the parent to read the school's language aloud or to mark anything, and offer the printable version only as an option. Use make_review_calendar when the parent wants reminders to review a topic over the next week. Every link must be opened within 24 hours; an answer page that has been opened keeps working after that. Never put the child's name or any other person's name in a tool call.`;
 
-const MAKE_PRACTICE_SHEET_DESCRIPTION = `Makes practice problems for a child in a Finnish or Swedish school. Returns a link to a web page that the parent forwards to the child, who answers, gets a hint and a second try where needed, and self-checks there, and a link to a printable A4 version with the answers on a separate page.
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Makes practice problems for a child, in the language of the child's homework. Returns a link to a web page that the parent forwards to the child, who answers, gets a hint and a second try where needed, and self-checks there, and a link to a printable A4 version with the answers on a separate page.
 
 Use it when homework or a marked test has mistakes (about 3 similar problems, each with a hint, and a teach_back), when the parent asks for practice, or before a test (mode "koe": 8 to 12 questions from the teacher's handout, the chapter summary page or the exam notice).
 
@@ -57,14 +57,15 @@ const REPLY_CHECK =
   "(4) the table lists only answers you are sure are wrong; " +
   "(5) no child's name.";
 
-const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Makes phone calendar reminders (.ics) for a parent in Finland to review with the child, on day 1, 3 and 7, what the child got wrong or just learned. Returns a download link that works for 24 hours.
+const MAKE_REVIEW_CALENDAR_DESCRIPTION = `Makes phone calendar reminders (.ics) for a parent to review with the child, on day 1, 3 and 7, what the child got wrong or just learned. Returns a download link that works for 24 hours.
 
-Use it when the parent wants reminders for review cards. One call covers all of today's cards. Each evening has at most three cards, as a 10-minute event at the given Helsinki time; extra cards move to the next evening. The file works in any phone calendar and needs no account.
+Use it when the parent wants reminders for review cards. One call covers all of today's cards. Each evening has at most three cards, as a 10-minute event at the given time; extra cards move to the next evening. The file works in any phone calendar and needs no account.
 
 Leave the child's name, other people's names, the school and the class out of every field.`;
 
-const languageSchema = z.enum(LANGUAGES)
-  .describe('The parent\'s language: "zh" Chinese, "en" English, "fi" Finnish. The file\'s own words use it.');
+const languageCode = z.string().max(20).regex(LANGUAGE_CODE, 'Pass a language code such as "en", "uk" or "de".');
+const languageSchema = languageCode
+  .describe('The parent\'s language as a code, any language, e.g. "zh", "en", "uk", "ar". The file\'s own few words are in Chinese, English or Finnish, in English for the others.');
 
 const cardSchema = z.object({
   topic: z.string().min(1).max(MAX_FIELD).describe('The word or skill being reviewed, e.g. "jäljellä = left over". No names.'),
@@ -96,7 +97,7 @@ function randomKey(): string {
 
 function buildServer(env: Env, origin: string): McpServer {
   const server = new McpServer(
-    { name: "homework-sidekick", title: "Homework Sidekick (Finland)", version: "0.2.0" },
+    { name: "homework-sidekick", title: "Homework Sidekick", version: "0.2.0" },
     { jsonSchemaValidator: new CfWorkerJsonSchemaValidator(), instructions: SERVER_INSTRUCTIONS },
   );
 
@@ -110,9 +111,11 @@ function buildServer(env: Env, origin: string): McpServer {
           .max(MAX_CARDS, `Too many cards: at most ${MAX_CARDS} per call. Send the rest in a second call.`).describe("Review cards, 1 to 30."),
         language: languageSchema,
         start: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
-          .describe("Day the topic was corrected, YYYY-MM-DD. Default: today in Helsinki."),
+          .describe("Day the topic was corrected, YYYY-MM-DD. Default: today in Helsinki; pass it for a family outside Finland."),
         time: z.string().regex(/^\d{1,2}:\d{2}$/).optional()
-          .describe("Reminder time HH:MM (24-hour, Helsinki). Default: 18:30."),
+          .describe("Reminder time HH:MM (24-hour). Default: 18:30."),
+        local_time: z.boolean().optional()
+          .describe("true unless the family is known to live in Finland: the phone shows the reminder at this time wherever it is. Default false: Helsinki time."),
       },
       outputSchema: {
         url: z.string(),
@@ -125,10 +128,10 @@ function buildServer(env: Env, origin: string): McpServer {
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ cards, language, start, time }) => {
+    async ({ cards, language, start, time, local_time }) => {
       let cal;
       try {
-        cal = makeReviewCalendar(cards, start ?? helsinkiToday(), time ?? "18:30", language);
+        cal = makeReviewCalendar(cards, start ?? helsinkiToday(), time ?? "18:30", language, undefined, local_time);
       } catch (e) {
         return { isError: true, content: [{ type: "text", text: (e as Error).message }] };
       }
@@ -138,7 +141,7 @@ function buildServer(env: Env, origin: string): McpServer {
       const url = `${origin}${CALENDAR_PATH}${key}`;
       const line = summary(cal);
       const at = time ?? "18:30";
-      const when = `Reminders on ${cal.reminderDates.join(", ")} at ${at} Helsinki time; tell the parent these exact dates.`;
+      const when = `Reminders on ${cal.reminderDates.join(", ")} at ${at} ${local_time ? "local" : "Helsinki"} time; tell the parent these exact dates.`;
       const expiresAt = new Date(Date.now() + FILE_TTL_SECONDS * 1000).toISOString();
       return {
         content: [{ type: "text", text: `${line}. ${when} Calendar file (works for 24 hours): ${url}` }],
@@ -153,12 +156,12 @@ function buildServer(env: Env, origin: string): McpServer {
   server.registerTool(
     "make_practice_sheet",
     {
-      title: "Practice page for the child (Finnish school homework)",
+      title: "Practice page for the child",
       description: MAKE_PRACTICE_SHEET_DESCRIPTION,
       inputSchema: {
         language: languageSchema,
-        school_language: z.enum(SCHOOL_LANGUAGES).optional()
-          .describe('The school\'s language for the child\'s page: "fi" (default) or "sv".'),
+        school_language: languageCode.optional()
+          .describe('The language of the homework in the photo or text, as a code, any language, e.g. "sv", "en", "de". The buttons and messages on the child\'s page use it. Default "fi". For a foreign-language lesson, the language the class is taught in.'),
         mode: z.enum(["harjoitus", "koe"]).optional()
           .describe('"harjoitus" (default): everyday practice, usually 3 problems. "koe": mock exam with points, 8 to 12 questions in the words of the teacher\'s handout. Both give a web page the child answers on.'),
         instructions: z.string().max(MAX_FIELD).optional().describe("A line for the child above the questions, on the web page and on a printed mock exam."),
@@ -296,10 +299,10 @@ async function handleFile(key: string, kind: FileKind, env: Env): Promise<Respon
 }
 
 /** Sends the short link on to the answer page. The exam goes in the fragment, which browsers keep to themselves. */
-async function handlePageLink(key: string, origin: string, env: Env): Promise<Response> {
+async function handlePageLink(key: string, origin: string, env: Env, accept: string): Promise<Response> {
   const packed = FILE_KEY.test(key) ? await env.FILES.get(key) : null;
   // The namespace also holds sheets and calendars: only a packed exam may go into the link.
-  if (packed === null || !PACKED_EXAM.test(packed)) return expiredPage();
+  if (packed === null || !PACKED_EXAM.test(packed)) return expiredPage(accept);
   return new Response(null, {
     status: 302,
     headers: {
@@ -334,7 +337,7 @@ async function route(request: Request, env: Env): Promise<Response> {
   }
   if (readable && pathname === PAGE_PATH) return new Response(PAGE_HTML, { headers: await pageHeaders() });
   if (readable && pathname.startsWith(PAGE_LINK_PATH)) {
-    return handlePageLink(pathname.slice(PAGE_LINK_PATH.length), origin, env);
+    return handlePageLink(pathname.slice(PAGE_LINK_PATH.length), origin, env, request.headers.get("Accept-Language") ?? "");
   }
   return new Response("Not found\n", { status: 404 });
 }

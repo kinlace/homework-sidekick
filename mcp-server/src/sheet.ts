@@ -19,7 +19,7 @@ export interface Problem {
   bonus?: boolean;
 }
 
-export type Language = "zh" | "en" | "fi";
+import { baseLanguage, LANGUAGE_CODE, type Language, wordsIn } from "./calendar";
 
 // The answer page's own words, in the parent's language. Keep in step with make_worksheet.py.
 const ANSWER_TEXT: Record<Language, { cut: string; hint: string; trap: (t: string, why: string) => string; why: (n: string) => string; redo: string }> = {
@@ -87,23 +87,31 @@ const CARRY_CSS =
 const CARRY_CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 const CARRY_CODE = /(?<![A-Za-z0-9])(?:R[1-6]|V[1-5])(?![A-Za-z0-9])/;
 
-export type SchoolLanguage = "fi" | "sv";
-export const SCHOOL_LANGUAGES = ["fi", "sv"] as const;
-// The words printed on the child's page, in the school's language. Keep in step with make_worksheet.py.
-const SCHOOL_TEXT: Record<SchoolLanguage, { title: string; name: string; date: string; answer: string; max: string; score: string; carry: string }> = {
+/** Homework may be in any language. The page's own words exist in these, else they are in English. */
+// The words printed on the child's page, in the homework's language. Keep in step with make_worksheet.py.
+const SCHOOL_TEXT: Record<string, { title: string; name: string; date: string; answer: string; max: string; score: string; carry: string }> = {
   fi: { title: "Harjoitus", name: "Nimi", date: "Päivä", answer: "Vastaus", max: "Maksimipisteet", score: "Pisteesi", carry: "Muista viime kerrasta" },
   sv: { title: "Övning", name: "Namn", date: "Datum", answer: "Svar", max: "Maxpoäng", score: "Dina poäng", carry: "Kom ihåg från förra gången" },
+  en: { title: "Practice", name: "Name", date: "Date", answer: "Answer", max: "Total marks", score: "Your marks", carry: "Remember from last time" },
+  de: { title: "Übung", name: "Name", date: "Datum", answer: "Antwort", max: "Höchstpunktzahl", score: "Deine Punkte", carry: "Merk dir vom letzten Mal" },
+  fr: { title: "Entraînement", name: "Nom", date: "Date", answer: "Réponse", max: "Total des points", score: "Tes points", carry: "À retenir de la dernière fois" },
+  es: { title: "Práctica", name: "Nombre", date: "Fecha", answer: "Respuesta", max: "Puntuación máxima", score: "Tus puntos", carry: "Recuerda lo de la última vez" },
+  it: { title: "Esercitazione", name: "Nome", date: "Data", answer: "Risposta", max: "Punteggio massimo", score: "I tuoi punti", carry: "Da ricordare dall’ultima volta" },
+  pt: { title: "Treino", name: "Nome", date: "Data", answer: "Resposta", max: "Pontuação máxima", score: "Os teus pontos", carry: "Lembra-te do que aprendeste da última vez" },
+  nl: { title: "Oefening", name: "Naam", date: "Datum", answer: "Antwoord", max: "Maximaal aantal punten", score: "Jouw punten", carry: "Onthoud van de vorige keer" },
+  pl: { title: "Ćwiczenia", name: "Imię", date: "Data", answer: "Odpowiedź", max: "Maksymalna liczba punktów", score: "Twoje punkty", carry: "Zapamiętaj z ostatniego razu" },
 };
+export const PAGE_LANGUAGES = Object.keys(SCHOOL_TEXT);
 
 export interface Sheet {
   /** "harjoitus" (default): a practice sheet. "koe": a mock exam with points. */
   mode?: "harjoitus" | "koe";
   /** Mock exam only: instructions shown to the child above the problems. */
   instructions?: string;
-  /** The parent's language, for the answer page. Default zh. */
-  language?: Language;
-  /** The school's language, for the words printed on the child's page. Default fi. */
-  school_language?: SchoolLanguage;
+  /** The parent's language, for the answer page. Default zh; English words when it is another one than zh, en or fi. */
+  language?: string;
+  /** The homework's language, any language code. Default fi. */
+  school_language?: string;
   title?: string;
   subtitle?: string;
   date?: string;
@@ -189,7 +197,7 @@ function carryOver(data: Sheet): string[] {
         `carry_over item ${idx + 1} is ${n} characters, at most ${MAX_CARRY_CHARS} are allowed; shorten it`,
       );
     }
-    if (CARRY_CJK.test(c)) {
+    if (!hanAllowed(data) && CARRY_CJK.test(c)) {
       throw new SheetError(
         `carry_over item ${idx + 1} has Chinese characters; write the reminder for the child in the school's language`,
       );
@@ -208,11 +216,15 @@ function carryOver(data: Sheet): string[] {
 export const MAX_HINT_CHARS = 160;
 export const MAX_TEACH_CHARS = 300;
 
-function childText(what: string, v: unknown, max: number): void {
+/** Languages written with Chinese characters or their punctuation, where these belong on the child's page. */
+const HAN = ["zh", "yue", "ja", "ko"];
+const hanAllowed = (data: Sheet) => HAN.includes(baseLanguage(data.school_language || "fi"));
+
+function childText(what: string, v: unknown, max: number, han: boolean): void {
   if (typeof v !== "string" || !v.trim()) throw new SheetError(`${what} is empty`);
   const n = [...v].length;
   if (n > max) throw new SheetError(`${what} is ${n} characters, at most ${max} are allowed; shorten it`);
-  if (CARRY_CJK.test(v)) {
+  if (!han && CARRY_CJK.test(v)) {
     throw new SheetError(`${what} has Chinese characters; write it for the child in the school's language`);
   }
 }
@@ -256,7 +268,7 @@ function givesAway(hint: string, p: Problem): boolean {
 function coaching(data: Sheet): void {
   (data.problems ?? []).forEach((p, idx) => {
     if (p.hint === undefined || p.hint === null) return;
-    childText(`problem ${idx + 1}: hint`, p.hint, MAX_HINT_CHARS);
+    childText(`problem ${idx + 1}: hint`, p.hint, MAX_HINT_CHARS, hanAllowed(data));
     if (givesAway(p.hint, p)) {
       throw new SheetError(
         `problem ${idx + 1}: the hint gives the answer away; ask about the word or the step to look at again instead`,
@@ -264,8 +276,8 @@ function coaching(data: Sheet): void {
     }
   });
   if (data.teach_back === undefined || data.teach_back === null) return;
-  childText("teach_back ask", data.teach_back.ask, MAX_TEACH_CHARS);
-  childText("teach_back model", data.teach_back.model, MAX_TEACH_CHARS);
+  childText("teach_back ask", data.teach_back.ask, MAX_TEACH_CHARS, hanAllowed(data));
+  childText("teach_back model", data.teach_back.model, MAX_TEACH_CHARS, hanAllowed(data));
 }
 
 export function makePracticeSheet(data: Sheet): string {
@@ -275,10 +287,12 @@ export function makePracticeSheet(data: Sheet): string {
   }
   const koe = mode === "koe";
   const school = data.school_language || "fi";
-  if (school !== "fi" && school !== "sv") {
-    throw new SheetError(`school_language must be "fi" or "sv", not '${school}'`);
+  for (const [field, code] of [["school_language", school], ["language", data.language || "zh"]]) {
+    if (!LANGUAGE_CODE.test(code)) {
+      throw new SheetError(`${field} must be a language code such as "fi", "de" or "uk", not '${code}'`);
+    }
   }
-  const s = SCHOOL_TEXT[school];
+  const s = SCHOOL_TEXT[Object.hasOwn(SCHOOL_TEXT, baseLanguage(school)) ? baseLanguage(school) : "en"];
   const title = esc(data.title ?? s.title);
   const carry = carryOver(data);
   const css = (koe ? CSS + KOE_CSS : CSS) + (carry.length ? CARRY_CSS : "");
@@ -333,8 +347,8 @@ export function makePracticeSheet(data: Sheet): string {
     out.push(`<div class='carry'><b>${s.carry}</b><ul>${items}</ul></div>`);
   }
   // Parent notes and hints live only on the tear-off page so the child's sheet gives nothing away.
-  const t = ANSWER_TEXT[data.language ?? "zh"];
-  const k = KOE_TEXT[data.language ?? "zh"];
+  const t = ANSWER_TEXT[wordsIn(data.language || "zh")];
+  const k = KOE_TEXT[wordsIn(data.language || "zh")];
   out.push(`<div class='tear'><div class='cut'>${koe ? k.cut : t.cut}</div>`);
   if (koe) out.push(`<div class='sub'>${k.rule}</div>`);
   if (data.subtitle) out.push(`<div class='sub'>${esc(data.subtitle)}</div>`);

@@ -15,8 +15,8 @@ async function fetchCalendar(url: string) {
 describe("the server", () => {
   it("names itself and says when to use its tools", async () => {
     const client = await connect();
-    expect(client.getServerVersion()?.title).toBe("Homework Sidekick (Finland)");
-    expect(client.getInstructions()).toMatch(/school in Finland/);
+    expect(client.getServerVersion()?.title).toBe("Homework Sidekick");
+    expect(client.getInstructions()).toMatch(/homework in any language/);
     expect(client.getInstructions()).toMatch(/never put the child's name/i);
     await client.close();
   });
@@ -30,7 +30,17 @@ describe("make_review_calendar over MCP", () => {
     const tool = tools.find((t) => t.name === "make_review_calendar")!;
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/leave the child's name, .* out of every field/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["cards", "language", "start", "time"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["cards", "language", "start", "time", "local_time"]);
+  });
+
+  it("uses the phone's own time for a family outside Finland, and takes any parent language", async () => {
+    const result = await makeCalendar({ cards: cards(1), start: "2026-12-02", time: "18:30", language: "uk", local_time: true });
+    expect(result.content[0].text).toContain("at 18:30 local time");
+    const ics = await (await workerFetch(result.structuredContent!.url)).text();
+    expect(ics).toContain("DTSTART:20261203T183000");
+    expect(ics).not.toContain("Helsinki");
+    expect(ics).toContain("Dinner review");
+    expect((await makeCalendar({ cards: cards(1), language: "not a language" })).isError).toBe(true);
   });
 
   it("schedules day 1, 3 and 7 and serves the file from the link", async () => {

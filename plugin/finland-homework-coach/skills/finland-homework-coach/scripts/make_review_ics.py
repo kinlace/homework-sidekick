@@ -89,10 +89,12 @@ def main():
     ap.add_argument("-o", "--out", default="kertaus.ics")
     ap.add_argument("--start", default=dt.date.today().isoformat(), help="day the topic was corrected")
     ap.add_argument("--time", default="18:30", help="local Helsinki time for the reminder")
-    ap.add_argument("--language", default="zh", choices=sorted(CAL_TEXT),
-                    help="the parent's language for the calendar's own words")
+    ap.add_argument("--language", default="zh",
+                    help="the parent's language, any code; the calendar's own words are zh, en or fi, else en")
+    ap.add_argument("--local-time", action="store_true",
+                    help="outside Finland: no time zone, so the phone shows the time as written")
     a = ap.parse_args()
-    t = CAL_TEXT[a.language]
+    t = CAL_TEXT.get(a.language.lower().split("-")[0], CAL_TEXT["en"])
     with open(a.json_path, encoding="utf-8") as f:
         cards = json.load(f)
     start = dt.date.fromisoformat(a.start)
@@ -108,7 +110,9 @@ def main():
             per_day.setdefault(day, []).append((off, c))
 
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//finland-homework-coach//EN",
-             "CALSCALE:GREGORIAN", "X-WR-TIMEZONE:Europe/Helsinki",
+             "CALSCALE:GREGORIAN"]
+    if not a.local_time:
+        lines += ["X-WR-TIMEZONE:Europe/Helsinki",
              # Explicit EET/EEST rules so every calendar app reads the time correctly.
              "BEGIN:VTIMEZONE", "TZID:Europe/Helsinki",
              "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0300", "TZNAME:EEST",
@@ -116,6 +120,7 @@ def main():
              "BEGIN:STANDARD", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0200", "TZNAME:EET",
              "DTSTART:19701025T040000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
              "END:VTIMEZONE"]
+    zone = ":" if a.local_time else ";TZID=Europe/Helsinki:"
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     for day in sorted(per_day):
         items = per_day[day]
@@ -124,8 +129,8 @@ def main():
         desc = "\n\n".join([*(t["card"](off, c) for off, c in items),
                               "\n".join(next_lines(t, [off for off, _ in items]))])
         lines += ["BEGIN:VEVENT", f"UID:{uuid.uuid4()}@finland-homework-coach", f"DTSTAMP:{now}",
-                  f"DTSTART;TZID=Europe/Helsinki:{start_dt:%Y%m%dT%H%M%S}",
-                  f"DTEND;TZID=Europe/Helsinki:{end_dt:%Y%m%dT%H%M%S}",
+                  f"DTSTART{zone}{start_dt:%Y%m%dT%H%M%S}",
+                  f"DTEND{zone}{end_dt:%Y%m%dT%H%M%S}",
                   fold("SUMMARY:" + text(t["title"](len(items)))),
                   fold("DESCRIPTION:" + text(desc)),
                   "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",

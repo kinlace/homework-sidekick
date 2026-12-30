@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "finland-homework-coach",
-  "version": "0.11.0",
-  "description": "Helps immigrant parents in Finland with everyday Finnish or Swedish homework: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews.",
+  "version": "0.12.0",
+  "description": "Helps parents with everyday homework in a language they read poorly: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews. Works with homework in any language.",
   "keywords": [
     "education",
     "parents",
@@ -14,8 +14,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Homework Sidekick",
-        "shortDescription": "Finnish homework for parents",
-        "longDescription": "For immigrant parents in Finland who can't read their child's Finnish or Swedish homework. Take a photo. Homework Sidekick explains the task in your own language and suggests what caused each mistake.\n\nYou get a short card for tonight and a link to forward: 3 similar problems your child does and checks alone. Before a test, the link is a mock exam.\n\nThe page you forward has no chat, no AI and no sign-in. This tool is for parents, not for children.",
+        "shortDescription": "Homework help for parents",
+        "longDescription": "For parents who can't read their child's homework, such as immigrant families. Any homework language, any country. Take a photo. Homework Sidekick explains the task in your own language and suggests what caused each mistake.\n\nYou get a short card for tonight and a link to forward: 3 similar problems your child does and checks alone. Before a test, the link is a mock exam.\n\nThe page you forward has no chat, no AI and no sign-in. This tool is for parents, not for children.",
         "category": "Education & Research",
         "capabilities": [
           "Read",
@@ -23,7 +23,7 @@
         ],
         "defaultPrompt": [
           "Look at this photo: check the homework or help us get ready for the test, and tell me how to help tonight.",
-          "What does this Wilma message say?",
+          "What does this message from the teacher say?",
           "Make a practice test from this handout."
         ],
         "developerName": "Zhao Hanbo",
@@ -105,18 +105,16 @@
         "commerce_description": "This plugin does not sell products or process payments. It is free."
       },
       "publication": {
-        "countries": [
-          "FI"
-        ],
-        "release_notes": "A photo with no message now works: the plugin checks the homework right away instead of asking what to do. The first starter prompt now covers both homework and tests. Much shorter tool descriptions. No new tools, data or permissions.",
+        "countries": [],
+        "release_notes": "Works with homework in any language and country, not only Finland. The child's practice page uses the language of the homework: Finnish, Swedish, English, German, French, Spanish, Italian, Portuguese, Dutch or Polish; otherwise the browser's language or English. Reminders can use the phone's local time. No new tools or permissions.",
         "translations": {
           "zh-CN": {
-            "subtitle": "孩子的芬兰语作业，拍一张就能看懂",
-            "description": "给在芬兰的移民家长用，尤其是看不懂芬兰语或瑞典语的华人家长。不管哪一科，拍下孩子的作业、批改过的卷子、课本页或 Wilma 消息，它会用你的语言讲清楚题目在问什么、可能错在哪里：是没读懂芬兰语，还是这个知识点不会。\n\n有错题时，你会拿到一张今晚的小卡片，和一个可以转发给孩子的链接：普通网页上的 3 道同类小题。孩子自己做、自己对答案，看到哪几题 3 天后要再做一遍。你不用念芬兰语，也不用批改。想自己带孩子过一遍，就问它怎么讲，它会给你一级一级的提问，引导孩子自己想。\n\n考试前，发 1–2 张老师讲义或本章小结页的照片，或贴上考试通知，链接里就是一份模拟卷。还可以安排第 1、3、7 天的口头复习和手机日历提醒。要纸质版也行，答案单独一页。\n\n作业本身，孩子还是在作业本上做。转发的网页里没有聊天，没有 AI，也不用登录。这是给家长用的工具，不面向儿童。"
+            "subtitle": "孩子的外语作业，拍一张就能看懂",
+            "description": "给看不懂孩子作业的家长用，比如住在国外的华人家庭。作业是什么语言、在哪个国家上学都可以。不管哪一科，拍下孩子的作业、批改过的卷子、课本页或老师发的消息，它会用你的语言讲清楚题目在问什么、可能错在哪里：是没读懂题，还是这个知识点不会。\n\n有错题时，你会拿到一张今晚的小卡片，和一个可以转发给孩子的链接：普通网页上的 3 道同类小题。孩子自己做、自己对答案，看到哪几题 3 天后要再做一遍。你不用念外语，也不用批改。想自己带孩子过一遍，就问它怎么讲，它会给你一级一级的提问，引导孩子自己想。\n\n考试前，发 1–2 张老师讲义或本章小结页的照片，或贴上考试通知，链接里就是一份模拟卷。还可以安排第 1、3、7 天的口头复习和手机日历提醒。要纸质版也行，答案单独一页。\n\n作业本身，孩子还是在作业本上做。转发的网页里没有聊天，没有 AI，也不用登录。这是给家长用的工具，不面向儿童。"
           },
           "fi-FI": {
             "subtitle": "Läksyapua vanhemmille",
-            "description": "Maahanmuuttajavanhemmille Suomessa, jotka eivät ymmärrä lapsen suomen- tai ruotsinkielisiä läksyjä. Ota tavallisena koulupäivänä kuva läksystä, tarkistetusta kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja ehdottaa, mistä virhe todennäköisesti johtuu: jäikö suomenkielinen sana ymmärtämättä vai onko itse asia vielä epäselvä.\n\nJos jokin meni väärin, saat lyhyen kortin illaksi ja linkin, jonka voit lähettää lapselle: tavallisen verkkosivun, jolla on 3 samanlaista tehtävää. Lapsi vastaa, tarkistaa vastauksensa itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea suomea ääneen eikä tarkistaa mitään. Jos haluat käydä tehtävän läpi yhdessä, kysy, miten sen voi selittää, niin saat kysymyksiä, joilla voit ohjata lasta kohti vastausta.\n\nLähetä ennen koetta 1–2 kuvaa opettajan monisteesta tai luvun tiivistelmäsivusta tai liitä koeilmoitus, niin linkistä avautuu harjoituskoe. Lisäksi saat lyhyet suulliset kertaukset päivinä 1, 3 ja 7 ja muistutukset puhelimen kalenteriin. Tehtävät voi myös tulostaa, vastaukset erillisellä sivulla.\n\nLäksyt lapsi tekee omaan vihkoonsa. Lapselle lähetettävällä sivulla ei ole keskustelua, tekoälyä eikä kirjautumista. Työkalu on tarkoitettu vanhemmille, ei lapsille."
+            "description": "Vanhemmille, jotka eivät ymmärrä lapsen läksyjen kieltä, esimerkiksi maahanmuuttajaperheille. Läksyt voivat olla millä kielellä tahansa ja mistä maasta tahansa. Ota tavallisena koulupäivänä kuva läksystä, tarkistetusta kokeesta, oppikirjan sivusta tai Wilma-viestistä. Homework Sidekick kertoo omalla kielelläsi, mitä tehtävässä kysytään, ja ehdottaa, mistä virhe todennäköisesti johtuu: jäikö jokin sana ymmärtämättä vai onko itse asia vielä epäselvä.\n\nJos jokin meni väärin, saat lyhyen kortin illaksi ja linkin, jonka voit lähettää lapselle: tavallisen verkkosivun, jolla on 3 samanlaista tehtävää. Lapsi vastaa, tarkistaa vastauksensa itse ja näkee, mitkä tehtävät kannattaa kerrata kolmen päivän päästä. Sinun ei tarvitse lukea vierasta kieltä ääneen eikä tarkistaa mitään. Jos haluat käydä tehtävän läpi yhdessä, kysy, miten sen voi selittää, niin saat kysymyksiä, joilla voit ohjata lasta kohti vastausta.\n\nLähetä ennen koetta 1–2 kuvaa opettajan monisteesta tai luvun tiivistelmäsivusta tai liitä koeilmoitus, niin linkistä avautuu harjoituskoe. Lisäksi saat lyhyet suulliset kertaukset päivinä 1, 3 ja 7 ja muistutukset puhelimen kalenteriin. Tehtävät voi myös tulostaa, vastaukset erillisellä sivulla.\n\nLäksyt lapsi tekee omaan vihkoonsa. Lapselle lähetettävällä sivulla ei ole keskustelua, tekoälyä eikä kirjautumista. Työkalu on tarkoitettu vanhemmille, ei lapsille."
           }
         }
       }

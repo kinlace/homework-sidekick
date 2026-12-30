@@ -11,6 +11,7 @@
 // text or as encoded values in that one link, and the policy below blocks the rest.
 // Keep it that way: never turn exam text into links, images or markup.
 import template from "../../plugin/finland-homework-coach/skills/finland-homework-coach/assets/koe-page.html";
+import { baseLanguage } from "./calendar";
 import type { Sheet } from "./sheet";
 
 export const PAGE_HTML: string = template;
@@ -29,7 +30,7 @@ export function examPayload(data: Sheet): string {
   const koe = data.mode === "koe";
   return JSON.stringify({
     m: koe ? undefined : 1,
-    s: data.school_language || "fi",
+    s: baseLanguage(data.school_language || "fi"),
     l: data.language || "zh",
     t: data.title || undefined,
     i: data.instructions || undefined,
@@ -73,7 +74,17 @@ async function hashScript(): Promise<string> {
  * What a child sees when the short link has expired or is wrong: readable on a phone, in the
  * school languages and English. Static, no script.
  */
-const EXPIRED_HTML = `<!DOCTYPE html>
+// The other languages of the page, said first when the browser asks for one of them.
+const EXPIRED: Record<string, string> = {
+  de: "Der Link ist abgelaufen. Er gilt 24 Stunden. Bitte einen Erwachsenen um einen neuen Link.",
+  fr: "Le lien a expiré. Il est valable 24 heures. Demande un nouveau lien à un adulte.",
+  es: "El enlace ha caducado. Solo funciona durante 24 horas. Pide un enlace nuevo a una persona adulta.",
+  it: "Il link è scaduto. Vale per 24 ore. Chiedi un nuovo link a un adulto.",
+  pt: "O link expirou. Só funciona durante 24 horas. Pede um link novo a um adulto.",
+  nl: "Deze link is verlopen. De link werkt 24 uur. Vraag een volwassene om een nieuwe link.",
+  pl: "Link wygasł. Działa przez 24 godziny. Poproś kogoś dorosłego o nowy link.",
+};
+const expiredHtml = (own: string) => `<!DOCTYPE html>
 <html lang="fi">
 <head>
 <meta charset="utf-8">
@@ -88,7 +99,7 @@ p { margin: 0 0 12px; }
 </head>
 <body>
 <main>
-<h1>Linkki on vanhentunut</h1>
+${own}<h1>Linkki on vanhentunut</h1>
 <p>Se on voimassa 24 tuntia. Pyydä aikuiselta uusi linkki.</p>
 <p lang="sv">Länken har gått ut. Den gäller i 24 timmar. Be en vuxen om en ny länk.</p>
 <p lang="en">This link has expired. It works for 24 hours. Ask an adult for a new link.</p>
@@ -97,8 +108,11 @@ p { margin: 0 0 12px; }
 </html>
 `;
 
-export const expiredPage = (): Response =>
-  new Response(EXPIRED_HTML, {
+export const expiredPage = (accept = ""): Response => {
+  const code = accept.split(",").map((l) => baseLanguage(l.trim().split(";")[0]))
+    .find((l) => ["fi", "sv", "en"].includes(l) || Object.hasOwn(EXPIRED, l));
+  const own = code && Object.hasOwn(EXPIRED, code) ? `<p lang="${code}">${EXPIRED[code]}</p>\n` : "";
+  return new Response(expiredHtml(own), {
     status: 404,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
@@ -110,6 +124,7 @@ export const expiredPage = (): Response =>
         "default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
     },
   });
+};
 
 /** The headers of the other files, plus a policy that allows the page's own script and nothing else. */
 export async function pageHeaders(): Promise<Record<string, string>> {

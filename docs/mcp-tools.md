@@ -1,13 +1,13 @@
 # Homework Sidekick MCP server: tool documentation
 
-For directory reviewers and developers. Homework Sidekick helps parents in Finland coach their child through Finnish or Swedish schoolwork. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files, and for a mock exam also a web page the parent forwards to the child.
+For directory reviewers and developers. Homework Sidekick helps parents coach their child through schoolwork in a language they may not read well. The assistant explains the homework and writes practice problems or review cards itself; these two tools turn that into files, and for a mock exam also a web page the parent forwards to the child.
 
 ## Setup
 
 - **Endpoint**: `https://homework-sidekick-mcp.parentrecap.workers.dev/mcp`
 - **Transport**: Streamable HTTP, stateless (POST with JSON responses, no sessions).
 - **Authentication**: none. The tools read no account and have no user accounts of their own, so there is nothing to sign in to. No test account is needed: every tool can be called directly.
-- **Availability**: free, no plan or regional limits. Output files are in Chinese, English or Finnish (the parent's language); problem text is in the school's language.
+- **Availability**: free, no plan or regional limits. The parent's part of the files is in Chinese, English or Finnish, and in English for any other parent language; problem text is in the homework's language. The fixed text on the child's page comes in Finnish, Swedish, English, German, French, Spanish, Italian, Portuguese, Dutch and Polish; for other languages the page uses the browser's language, or English.
 
 ## Tools
 
@@ -33,8 +33,8 @@ Input:
 | `title` | string, optional | Shown to the child, in the school's language. Default "Harjoitus" ("Övning" with `school_language: "sv"`). |
 | `subtitle` | string, optional | Note for the parent, answer page only. |
 | `date` | string, optional | e.g. `2026-12-02`; left out, the sheet has a blank date line. |
-| `language` | `zh` \| `en` \| `fi` | The parent's language for the answer page. |
-| `school_language` | `fi` \| `sv`, optional | The school's language for the words the tool prints on the child's page: name, date and answer lines, the mock-exam score line and the `carry_over` box title. Default `fi`. |
+| `language` | language code | The parent's language for the answer page, e.g. `zh`, `en`, `uk`. The tool has its own words in Chinese, English and Finnish; any other code gets English. |
+| `school_language` | language code, optional | The language of the homework, e.g. `fi`, `sv`, `de`, `en`, for the words the tool prints on the child's page: name, date and answer lines, the mock-exam score line and the `carry_over` box title. Default `fi`. |
 | `keywords` | array of [school word, translation], optional | Glossed on the child's page. |
 | `carry_over` | array of strings, optional | Short reminders for the child about mistakes from an earlier practice round, in the school's language, e.g. "Lue koko tehtävä ennen kuin lasket" or "Tarkista yksikkö". Leave it out when there was no earlier round. They must not give away the operation, the formula or the answer; error codes (R1–R6, V1–V5) and the parent's language stay in the chat. At most 3 strings of at most 80 characters, no Chinese characters, no error codes. Printed in a small box at the end of the child's page, in both modes, titled "Muista viime kerrasta" (Swedish school: "Kom ihåg från förra gången"). Left out, the sheet is unchanged. |
 | `teach_back` | object, optional | Everyday practice, web page only: `ask` and `model`, in the school's language, at most 300 characters each. The last step on the page: the child explains the idea in their own words, then sees the model explanation. Never marked. |
@@ -55,9 +55,10 @@ Input:
 | Field | Type | Notes |
 |---|---|---|
 | `cards` | array, 1 to 30 | Each: `topic` (the word or skill), `ask` (the question the parent asks), `key` (what a good answer says). |
-| `language` | `zh` \| `en` \| `fi` | The parent's language for the reminders. |
+| `language` | language code | The parent's language for the reminders; codes other than `zh`, `en` and `fi` get English. |
 | `start` | string, optional | `YYYY-MM-DD`; default today in Helsinki. |
-| `time` | string, optional | `HH:MM`, 24-hour, Helsinki; default 18:30. |
+| `time` | string, optional | `HH:MM`, 24-hour, Helsinki unless `local_time` is true; default 18:30. |
+| `local_time` | boolean, optional | `true` unless the family is known to live in Finland: the phone shows the reminder at this time wherever it is. Default `false`: Helsinki time. |
 
 Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ics` file, valid for 24 hours. It opens in any phone calendar without an account.
 
@@ -69,7 +70,7 @@ Output: a text line such as "3 reminder days for 2 cards" and a link to the `.ic
 - A `hint` or `teach_back` text that is empty, too long or has Chinese characters, or a `hint` that contains the answer: `isError: true` naming the problem; nothing is stored.
 - Request body over 64 KiB: HTTP 413 with a message to split the content into a second call.
 - Each call either returns a link (the file exists) or an error (nothing was stored); there is no pending state. Calling again makes a new file; it never changes an earlier one.
-- After 24 hours a link returns HTTP 404; for `answer_page_url` this is a short page in Finnish, Swedish and English asking for a new link. An answer page that was already opened keeps working.
+- After 24 hours a link returns HTTP 404; for `answer_page_url` this is a short page asking for a new link, in the browser's language where it is one of those ten. An answer page that was already opened keeps working.
 
 ## Rate limits
 

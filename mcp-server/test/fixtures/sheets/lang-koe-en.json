@@ -1,0 +1,12 @@
+{
+  "language": "es",
+  "school_language": "en-GB",
+  "mode": "koe",
+  "problems": [
+    {
+      "text": "What is evaporation?",
+      "answer": "Water turns into vapour",
+      "points": 2
+    }
+  ]
+}

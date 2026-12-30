@@ -1,8 +1,8 @@
 {
   "name": "finland-homework-coach",
   "displayName": "Homework Sidekick",
-  "version": "0.11.0",
-  "description": "Helps immigrant parents in Finland with everyday Finnish or Swedish homework: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews.",
+  "version": "0.12.0",
+  "description": "Helps parents with everyday homework in a language they read poorly: explains the task in their own language, suggests the likely cause of each mistake, and gives a link to a short practice page the child does and checks alone. Makes a mock exam before a test and plans day 1, 3 and 7 reviews. Works with homework in any language.",
   "author": {
     "name": "Zhao Hanbo"
   },

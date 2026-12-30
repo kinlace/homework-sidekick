@@ -19,6 +19,14 @@ const OFFSETS = [1, 3, 7] as const;
 
 export type Language = "zh" | "en" | "fi";
 export const LANGUAGES = ["zh", "en", "fi"] as const;
+/** A language code such as "uk" or "pt-BR". */
+export const LANGUAGE_CODE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/;
+export const baseLanguage = (code: string) => code.toLowerCase().split("-")[0];
+/** Any parent language is welcome. The file's own few words are in it when they exist, else in English. */
+export function wordsIn(language: string): Language {
+  const base = baseLanguage(language);
+  return (LANGUAGES as readonly string[]).includes(base) ? (base as Language) : "en";
+}
 
 // The calendar's own words, one language each. Keep in step with make_review_ics.py.
 const CAL_TEXT: Record<Language, { card: (off: number, c: ReviewCard) => string; title: (n: number) => string; alarm: string; next: string; last: string; early_tag: string; last_tag: string }> = {
@@ -124,10 +132,12 @@ export function makeReviewCalendar(
   cards: ReviewCard[],
   start: string,
   time = "18:30",
-  language: Language = "zh",
+  language = "zh",
   now: Date = new Date(),
+  /** Outside Finland: no time zone, so the phone shows the time as written wherever it is. */
+  localTime = false,
 ): ReviewCalendar {
-  const t = CAL_TEXT[language];
+  const t = CAL_TEXT[wordsIn(language)];
   const startDay = parseDate(start);
   const [hh, mm] = parseTime(time);
 
@@ -145,7 +155,10 @@ export function makeReviewCalendar(
 
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//finland-homework-coach//EN",
-    "CALSCALE:GREGORIAN", "X-WR-TIMEZONE:Europe/Helsinki",
+    "CALSCALE:GREGORIAN",
+  ];
+  if (!localTime) lines.push(
+    "X-WR-TIMEZONE:Europe/Helsinki",
     // Explicit EET/EEST rules so every calendar app reads the time correctly.
     "BEGIN:VTIMEZONE", "TZID:Europe/Helsinki",
     "BEGIN:DAYLIGHT", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0300", "TZNAME:EEST",
@@ -153,7 +166,8 @@ export function makeReviewCalendar(
     "BEGIN:STANDARD", "TZOFFSETFROM:+0300", "TZOFFSETTO:+0200", "TZNAME:EET",
     "DTSTART:19701025T040000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "END:STANDARD",
     "END:VTIMEZONE",
-  ];
+  );
+  const zone = localTime ? ":" : ";TZID=Europe/Helsinki:";
   const stamp = icsUtcStamp(new Date(Math.floor(now.getTime() / 1000) * 1000));
   for (const day of [...perDay.keys()].sort()) {
     const items = perDay.get(day)!;
@@ -163,8 +177,8 @@ export function makeReviewCalendar(
     const desc = [...items.map(([off, c]) => t.card(off, c)), nextLines(t, items.map(([off]) => off)).join("\n")].join("\n\n");
     lines.push(
       "BEGIN:VEVENT", `UID:${crypto.randomUUID()}@finland-homework-coach`, `DTSTAMP:${stamp}`,
-      `DTSTART;TZID=Europe/Helsinki:${icsLocal(startDt)}`,
-      `DTEND;TZID=Europe/Helsinki:${icsLocal(endDt)}`,
+      `DTSTART${zone}${icsLocal(startDt)}`,
+      `DTEND${zone}${icsLocal(endDt)}`,
       fold("SUMMARY:" + text(t.title(items.length))),
       fold("DESCRIPTION:" + text(desc)),
       "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M",

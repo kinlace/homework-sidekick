@@ -1,0 +1,21 @@
+{
+  "language": "uk",
+  "school_language": "de",
+  "problems": [
+    {
+      "level": "L1",
+      "text": "Du hast 30 Euro. Du kaufst ein Buch für 12 Euro. Wie viel Geld bleibt übrig?",
+      "answer": "18 Euro",
+      "accept": "18; 18 €",
+      "hint": "Hast du nach dem Kauf mehr oder weniger Geld?",
+      "parent_note": "Ось підказка"
+    }
+  ],
+  "carry_over": [
+    "Lies die ganze Aufgabe"
+  ],
+  "teach_back": {
+    "ask": "Woran erkennst du, ob du plus oder minus rechnest?",
+    "model": "Übrig heißt: Es wurde etwas weggenommen."
+  }
+}
