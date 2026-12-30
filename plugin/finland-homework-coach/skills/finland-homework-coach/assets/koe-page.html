@@ -101,6 +101,11 @@
   .box .empty { color: var(--muted); font-style: italic; }
   .hint { border-radius: 10px; padding: 8px 12px; background: var(--hint-bg); color: var(--hint); font-size: .95rem; }
   .hint.ok { background: var(--ok-bg); color: var(--ok); }
+  .clue { border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; background: var(--hint-bg); color: var(--hint); }
+  .clue strong { display: block; font-size: .85rem; }
+  .teach { border-color: var(--accent); }
+  .teach .ask-line { font-weight: 600; }
+  .teach textarea { margin-bottom: 10px; }
   .mark { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
   .mark button { flex: 1 1 130px; }
   .mark button.ok[aria-pressed=true] { background: var(--ok); border-color: var(--ok); color: #fff; }
@@ -208,7 +213,15 @@
         found: function (a, b) { return "Löytyi " + a + ". Vertaa itse mallivastaukseen ja merkitse."; },
         title: "Harjoitus", stored: "Vastauksesi tallentuvat vain tälle laitteelle. Niitä ei lähetetä minnekään.", whole: "Kaikki tehtävät", score: "Oikein: ",
         noModel: "Tähän ei ole mallivastausta. Tarkista kirjasta tai opettajan korjauksista.",
-        stateRight: "Oikein", stateNot: "Ei vielä"
+        stateRight: "Oikein", stateNot: "Ei vielä",
+        clue: "Vihje", clueTitle: "Mieti vielä hetki",
+        clueIntro: "Lue vihjeet ja katso vastauksiasi vielä kerran. Voit korjata vastausta tai jättää sen ennalleen, jos se on mielestäsi oikein. Paina sitten Tarkista uudestaan, niin näet mallivastaukset.",
+        checkAgain: "Tarkista uudestaan", withClue: "Hienoa, ratkaisit tehtävän itse vihjeen avulla!",
+        teachTitle: "Nyt sinä olet opettaja",
+        teachIntro: "Selitä tämä niin kuin opettaisit sitä jollekin, joka ei vielä osaa sitä. Voit puhua ääneen tai kirjoittaa, millä kielellä haluat.",
+        teachLabel: "Selityksesi (ei ole pakko kirjoittaa):", teachShow: "Näytä malliselitys", teachModel: "Näin sen voi selittää",
+        teachCompare: "Oliko selityksessäsi sama asia? Jos jotain puuttui, selitä vielä kerran omin sanoin.",
+        teachHome: "Opeta tämä tänään jollekin kotona!"
       }
     },
     sv: {
@@ -270,7 +283,15 @@
         found: function (a, b) { return "Hittade " + a + ". Jämför själv med modellsvaret och markera."; },
         title: "Övning", stored: "Dina svar sparas bara på den här enheten. De skickas inte någonstans.", whole: "Alla uppgifter", score: "Rätt: ",
         noModel: "Det finns inget modellsvar här. Kontrollera i boken eller i lärarens rättning.",
-        stateRight: "Rätt", stateNot: "Inte än"
+        stateRight: "Rätt", stateNot: "Inte än",
+        clue: "Tips", clueTitle: "Fundera en stund till",
+        clueIntro: "Läs tipsen och titta på dina svar en gång till. Du kan ändra svaret eller låta det stå, om du tycker att det är rätt. Tryck sedan på Kontrollera igen, så får du se modellsvaren.",
+        checkAgain: "Kontrollera igen", withClue: "Bra, du löste uppgiften själv med hjälp av tipset!",
+        teachTitle: "Nu är det du som är läraren",
+        teachIntro: "Förklara det här som om du lärde ut det till någon som inte kan det än. Du kan säga det högt eller skriva, på vilket språk du vill.",
+        teachLabel: "Din förklaring (du behöver inte skriva):", teachShow: "Visa ett exempel", teachModel: "Så här kan man förklara det",
+        teachCompare: "Hade du med samma sak i din förklaring? Om något saknades, förklara en gång till med egna ord.",
+        teachHome: "Lär ut det här till någon hemma i dag!"
       }
     }
   };
@@ -415,14 +436,16 @@
     var list = raw && Array.isArray(raw.p) ? raw.p.slice(0, 200) : [];
     var problems = list.filter(function (p) { return p && typeof p === "object" && str(p.q); }).map(function (p) {
       return {
-        text: str(p.q), answer: str(p.a), accept: str(p.c), note: str(p.n), bonus: p.b === 1,
+        text: str(p.q), answer: str(p.a), accept: str(p.c), note: str(p.n), hint: raw.m === 1 ? str(p.h, 500) : "", bonus: p.b === 1,
         points: Number.isInteger(p.p) && p.p >= 1 && p.p <= 20 ? p.p : 1,
         lines: Number.isInteger(p.w) && p.w >= 0 && p.w <= 20 ? p.w : 2
       };
     });
     if (!problems.length) throw new Error("no questions");
     var school = raw.s === "sv" ? "sv" : "fi";
+    var x = raw.m === 1 && raw.x && typeof raw.x === "object" ? raw.x : {};
     return {
+      teach: str(x.q, 500) && str(x.a, 500) ? { ask: str(x.q, 500), model: str(x.a, 500) } : null,
       school: school, practice: raw.m === 1, parent: raw.l === "en" || raw.l === "fi" ? raw.l : "zh",
       title: str(raw.t, 500) || (raw.m === 1 ? TEXT[school].practice : TEXT[school]).title, instructions: str(raw.i),
       carry: (Array.isArray(raw.k) ? raw.k : []).slice(0, 3).map(function (c) { return str(c, 200); }).filter(Boolean),
@@ -488,7 +511,12 @@
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(storeKey) || "null"); } catch (e) {}
     function part(name) { return saved && saved[name] && typeof saved[name] === "object" ? saved[name] : {}; }
-    state = { answers: part("answers"), marks: part("marks"), suggested: part("suggested"), checked: !!(saved && saved.checked) };
+    state = { answers: part("answers"), marks: part("marks"), suggested: part("suggested"), checked: !!(saved && saved.checked),
+      /* everyday practice: the questions that got a hint at the first check (null before it), the
+         ones that were right then, and the first answers; the explanation at the end */
+      clued: saved && Array.isArray(saved.clued) ? saved.clued : null,
+      settled: saved && Array.isArray(saved.settled) ? saved.settled : [], first: part("first"),
+      teach: saved && typeof saved.teach === "string" ? saved.teach : "", teachOpen: !!(saved && saved.teachOpen) };
   }
   function save() { try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) {} }
 
@@ -669,6 +697,12 @@
       ]),
       el("p", { class: "tip", text: T.tip })
     ]));
+    var hinting = state.clued && !state.checked;
+    if (hinting) {
+      app.appendChild(el("section", { class: "card retry-banner", id: "clues", tabindex: "-1" }, [
+        el("h2", { text: T.clueTitle }), el("p", { text: T.clueIntro })
+      ]));
+    }
     if (EXAM.carry.length) {
       app.appendChild(el("section", { class: "card" }, [
         el("h2", { text: T.carry }),
@@ -678,11 +712,12 @@
 
     var form = el("form", { novalidate: true, onsubmit: function (e) { e.preventDefault(); onCheck(bar); } });
     var bar = el("div", { class: "actions" }, [
-      el("button", { type: "submit", class: "primary grow", text: T.check })
+      el("button", { type: "submit", class: "primary grow", text: hinting ? T.checkAgain : T.check })
     ]);
     visible.forEach(function (q) { form.appendChild(renderQuestion(q)); });
     if (!state.checked) form.appendChild(bar);
     app.appendChild(form);
+    if (state.checked && EXAM.teach) app.appendChild(renderTeach());
 
     resultCard = el("section", { class: "card result hidden", id: "result", "aria-labelledby": "result-title" });
     app.appendChild(resultCard);
@@ -707,8 +742,17 @@
   function renderQuestion(q) {
     var id = "a" + q.i, n = q.i + 1;             /* the exam's own number, also in a review */
     var body = el("div", { class: "q-body" });
+    /* between the two checks: an answer that was right is settled, the others can still be changed */
+    var settled = state.clued && state.settled.indexOf(q.i) >= 0;
     if (state.checked) body.appendChild(renderCheck(q));
-    else {
+    else if (settled) {
+      body.appendChild(el("div", { class: "box" }, [
+        el("span", { class: "lbl", text: T.yours }), el("div", { class: "val", text: String(state.answers[q.i]) })
+      ]));
+      body.appendChild(el("p", { class: "q-state ok", text: "\u2713 " + T.stateRight }));
+    } else {
+      var clue = state.clued && state.clued.indexOf(q.i) >= 0;
+      if (clue) body.appendChild(el("p", { class: "clue", id: "clue" + q.i }, [el("strong", { text: T.clue }), q.hint]));
       var input, val = String(state.answers[q.i] || "");
       if (q.lines >= 2 || q.explain || q.answer.length > 40) {   /* room for a whole sentence */
         input = el("textarea", { id: id, rows: String(Math.max(3, q.lines + 1)), autocomplete: "off", spellcheck: "false" });
@@ -718,12 +762,14 @@
         input.addEventListener("keydown", function (e) {
           if (e.key !== "Enter" || e.isComposing) return;
           e.preventDefault();
-          var next = visible[visible.indexOf(q) + 1];
-          if (next) document.getElementById("a" + next.i).focus(); else input.blur();
+          /* a question that is already settled has no field */
+          var next = visible.slice(visible.indexOf(q) + 1).map(function (n) { return document.getElementById("a" + n.i); }).filter(Boolean)[0];
+          if (next) next.focus(); else input.blur();
         });
       }
       input.value = val;
       input.setAttribute("aria-labelledby", "lb" + q.i + " qt" + q.i);
+      if (clue) input.setAttribute("aria-describedby", "clue" + q.i);
       input.addEventListener("input", function () { state.answers[q.i] = input.value; save(); });
       body.appendChild(el("label", { class: "field-label", for: id, id: "lb" + q.i, text: q.explain ? T.ownWords : T.yourAnswer }));
       body.appendChild(input);
@@ -755,7 +801,7 @@
     var s = suggest(q);
     /* everyday practice stays short: a right answer needs no list of other right answers */
     if (q.accept && !(EXAM.practice && s.ok)) box(" model", T.accept, q.accept);
-    wrap.appendChild(el("p", { class: "hint" + (s.ok ? " ok" : ""), text: s.msg }));
+    wrap.appendChild(el("p", { class: "hint" + (s.ok ? " ok" : ""), text: s.ok && fixedWithClue(q) ? T.withClue : s.msg }));
 
     var stateLine = el("p", { class: "q-state", "aria-live": "polite" });
     var out, minus, plus;
@@ -794,6 +840,40 @@
       ]));
     }
     return wrap;
+  }
+
+  function fixedWithClue(q) {
+    return !!state.clued && state.clued.indexOf(q.i) >= 0 && state.first[q.i] !== state.answers[q.i];
+  }
+
+  /* The last step of everyday practice: the child explains the idea. Never marked or counted. */
+  function renderTeach() {
+    var input = el("textarea", { id: "teach-text", rows: "3", autocomplete: "off", spellcheck: "false" });
+    input.value = state.teach;
+    input.addEventListener("input", function () { state.teach = input.value; save(); });
+    var show = el("button", { type: "button", text: T.teachShow, onclick: function () { state.teachOpen = true; save(); open(); model.focus(); } });
+    var card = el("section", { class: "card teach", id: "teach", "aria-labelledby": "teach-title" }, [
+      el("h2", { id: "teach-title", text: T.teachTitle }),
+      el("p", { class: "ask-line", id: "teach-ask", text: EXAM.teach.ask }),
+      el("p", { text: T.teachIntro }),
+      el("label", { class: "field-label", for: "teach-text", text: T.teachLabel }),
+      input
+    ]);
+    input.setAttribute("aria-describedby", "teach-ask");
+    var answer = el("div", { "aria-live": "polite" });
+    /* takes the focus from the button, which goes away */
+    var model = el("div", { class: "box model", tabindex: "-1" }, [
+      el("span", { class: "lbl", text: T.teachModel }), el("div", { class: "val", text: EXAM.teach.model })
+    ]);
+    function open() {
+      show.remove();
+      answer.appendChild(model);
+      answer.appendChild(el("p", { class: "note", text: T.teachCompare }));
+      answer.appendChild(el("p", { class: "hint ok", text: T.teachHome }));
+    }
+    card.appendChild(answer);
+    if (state.teachOpen) open(); else card.appendChild(show);
+    return card;
   }
 
   function goTo(q) {
@@ -945,12 +1025,26 @@
 
   /* ---------- actions ---------- */
   function onCheck(host) {
+    if (state.clued) { showCheck(); return; }   /* the second check: blanks were asked about already */
     var empty = visible.filter(function (q) { return !String(state.answers[q.i] || "").trim(); });
-    if (!empty.length) { showCheck(); return; }
+    if (!empty.length) { firstCheck(); return; }
     var nums = empty.map(function (q) { return q.i + 1; });
     var list = nums.length === 1 ? String(nums[0]) : nums.slice(0, -1).join(", ") + T.and + nums[nums.length - 1];
-    ask(host, nums.length === 1 ? T.emptyOne(list) : T.emptyMany(list), T.checkAnyway, T.goBack, showCheck,
+    ask(host, nums.length === 1 ? T.emptyOne(list) : T.emptyMany(list), T.checkAnyway, T.goBack, firstCheck,
       function () { document.getElementById("a" + empty[0].i).focus(); });
+  }
+  /* Everyday practice with hints: an answer the page does not recognise gets a guiding question
+     and one more try before any model answer. The page cannot be sure that it is wrong, so it
+     never says so. */
+  function firstCheck() {
+    var clued = visible.filter(function (q) { return q.hint && !suggest(q).ok; });
+    if (!clued.length) { showCheck(); return; }
+    state.clued = clued.map(function (q) { return q.i; });
+    state.settled = visible.filter(function (q) { return suggest(q).ok; }).map(function (q) { return q.i; });
+    clued.forEach(function (q) { state.first[q.i] = String(state.answers[q.i] || ""); });
+    save(); render();
+    var top = document.getElementById("clues");
+    top.scrollIntoView(); top.focus();
   }
   function showCheck() {
     state.checked = true;
@@ -997,7 +1091,7 @@
       Q = EXAM.problems.map(function (p, i) {
         return {
           i: i, text: p.bonus ? p.text.replace(/^(lisätehtävä|bonustehtävä|extrauppgift|bonusuppgift)\s*:\s*/i, "") : p.text,
-          answer: p.answer, accept: p.accept, note: p.note, points: p.points, bonus: p.bonus, lines: p.lines,
+          answer: p.answer, accept: p.accept, note: p.note, hint: p.hint, points: p.points, bonus: p.bonus, lines: p.lines,
           explain: /(^|[.?!:]\s+)(selitä|förklara)(?![a-zåäö])|(^|[^a-zåäö])(perustele|motivera)(?![a-zåäö])|omin sanoin|med egna ord/i.test(p.text) || p.lines >= 3
         };
       });

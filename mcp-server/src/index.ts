@@ -34,9 +34,9 @@ const MAX_FIELD = 500;
 
 const SERVER_INSTRUCTIONS = `Tools for parents helping a child with homework from a school in Finland (Finnish or Swedish language), on any school day and before tests. After homework with mistakes, call make_practice_sheet with about 3 similar problems and give the parent one link to forward to the child: answer_page_url. Before a test, ask the parent only for 1 or 2 photos (the teacher's handout, or the chapter summary page) or the pasted Wilma exam notice, call it with mode "koe" for a mock exam, and give that link the same way. The link is a plain web page where the child answers, checks and marks; it is not part of this chat, and the child never needs to use this assistant. Do not ask the parent to read Finnish aloud or to mark anything, and offer the printable version only as an option. Use make_review_calendar when the parent wants reminders to review a topic over the next week. Every link must be opened within 24 hours; an answer page that has been opened keeps working after that. Never put the child's name or any other person's name in a tool call.`;
 
-const MAKE_PRACTICE_SHEET_DESCRIPTION = `Makes practice problems for a child in a Finnish or Swedish school. Returns a link to a web page that the parent forwards to the child, who answers and self-checks there, and a link to a printable A4 version with the answers on a separate page.
+const MAKE_PRACTICE_SHEET_DESCRIPTION = `Makes practice problems for a child in a Finnish or Swedish school. Returns a link to a web page that the parent forwards to the child, who answers, gets a hint and a second try where needed, and self-checks there, and a link to a printable A4 version with the answers on a separate page.
 
-Use it when homework or a marked test has mistakes (about 3 similar problems), when the parent asks for practice, or before a test (mode "koe": 8 to 12 questions from the teacher's handout, the chapter summary page or the exam notice).
+Use it when homework or a marked test has mistakes (about 3 similar problems, each with a hint, and a teach_back), when the parent asks for practice, or before a test (mode "koe": 8 to 12 questions from the teacher's handout, the chapter summary page or the exam notice).
 
 Returns:
 - answer_page_url: the web page for the child, the main link to give the parent. It opens within 24 hours of being made, and keeps working once opened. Answers typed there stay in that browser.
@@ -77,6 +77,7 @@ const problemSchema = z.object({
   text: z.string().min(1).max(MAX_FIELD).describe("The problem, in the school's language: a new situation, without the answer or the reason the child should write. Speaks to the child ('Sinulla on 30 euroa') instead of naming a person."),
   parent_note: z.string().max(MAX_FIELD).optional().describe("Hint for the parent. Not on the child's printed page; the web page has it under a closed heading for an adult."),
   answer: z.string().max(MAX_FIELD).optional().describe("The correct answer, in the school's language and short: the web page shows it to the child when checking. On paper it is on the answer page only."),
+  hint: z.string().max(MAX_FIELD).optional().describe("Everyday practice, web page only: one short guiding question for the child, in the school's language, e.g. \"Onko rahaa ostoksen jälkeen enemmän vai vähemmän?\". Shown after the first check when the answer is not recognised, before one more try and before the answer. Points to the word or step to look at again, never to the answer. At most 160 characters."),
   work_lines: z.number().int().min(0).max(MAX_WORK_LINES).optional()
     .describe("Blank lines to work on. Default 4; 0 for a redo in the notebook."),
   trap: z.string().max(MAX_FIELD).optional()
@@ -170,6 +171,11 @@ function buildServer(env: Env, origin: string): McpServer {
         // with the same message as make_worksheet.py.
         carry_over: z.array(z.string().max(MAX_FIELD)).max(MAX_KEYWORDS).optional()
           .describe(`Reminders about mistakes from an earlier practice round, in the school's language, e.g. "Tarkista yksikkö". Left out when there was no earlier round. Without the operation, the answer or error codes: at most ${MAX_CARRY} short strings, ${MAX_CARRY_CHARS} characters each. Child's page.`),
+        teach_back: z.object({
+          ask: z.string().max(MAX_FIELD).describe('What the child explains, e.g. "Mistä sanoista tiedät, milloin lasket plussaa ja milloin miinusta?". Makes sense on its own, after all the problems.'),
+          model: z.string().max(MAX_FIELD).describe("A good explanation in one or two short sentences a child would say."),
+        }).optional()
+          .describe("Everyday practice, web page only: the last step, where the child explains the one idea of these problems in their own words, aloud or in writing, then sees a model explanation. Both in the school's language, at most 300 characters each."),
         problems: z.array(problemSchema).min(1, "Pass at least one problem.")
           .max(MAX_PROBLEMS, `Too many problems: at most ${MAX_PROBLEMS} per call. Make a second sheet for the rest.`).describe("Practice problems, 1 to 30."),
       },

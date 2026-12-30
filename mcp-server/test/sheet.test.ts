@@ -19,7 +19,7 @@ describe("make_practice_sheet over MCP", () => {
     expect(tool).toBeDefined();
     expect(tool.description).toMatch(/leave the child's name, .* out of every field/i);
     expect(JSON.stringify(tool.inputSchema)).toMatch(/trap must differ from its answer/i);
-    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "school_language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "problems"]);
+    expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual(["language", "school_language", "mode", "instructions", "title", "subtitle", "date", "keywords", "carry_over", "teach_back", "problems"]);
     expect(tool.inputSchema.required).toEqual(["language", "problems"]);
   });
 

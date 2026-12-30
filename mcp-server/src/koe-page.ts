@@ -34,11 +34,13 @@ export function examPayload(data: Sheet): string {
     t: data.title || undefined,
     i: data.instructions || undefined,
     k: data.carry_over?.length ? data.carry_over : undefined,
+    x: !koe && data.teach_back ? { q: data.teach_back.ask, a: data.teach_back.model } : undefined,
     p: data.problems.map((p) => ({
       q: p.text,
       a: p.answer || undefined,
       c: p.accept || undefined,
       n: p.parent_note || undefined,
+      h: (!koe && p.hint) || undefined,
       p: koe ? (p.points ?? 1) : 1,
       w: koe ? Math.trunc(p.work_lines ?? 2) : 1,
       b: koe && p.bonus ? 1 : undefined,

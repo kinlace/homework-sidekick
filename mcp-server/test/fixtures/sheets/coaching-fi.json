@@ -1,0 +1,13 @@
+{
+  "language": "zh",
+  "title": "Harjoitus: jäljellä",
+  "teach_back": {
+    "ask": "Mistä sanasta tiedät, että tässä lasketaan miinuslasku?",
+    "model": "Sana jäljellä kertoo, mitä jää, kun osa on otettu pois. Siksi lasken miinuslaskun."
+  },
+  "problems": [
+    { "text": "Sinulla on 30 euroa. Ostat kirjan, joka maksaa 12 euroa. Paljonko rahaa on jäljellä?", "answer": "18 euroa", "accept": "18; 18 €", "hint": "Onko rahaa ostoksen jälkeen enemmän vai vähemmän?", "trap": "42", "work_lines": 2 },
+    { "text": "Pussissa on 25 karkkia. Syöt 7 karkkia. Montako karkkia on jäljellä?", "answer": "18 karkkia", "accept": "18", "hint": "Riittääkö 18,5 vai 180? Lue vielä sana jäljellä: mitä pussille tapahtuu?", "trap": "32" },
+    { "text": "Sinulla on 14 tarraa ja saat 9 lisää. Montako tarraa sinulla on yhteensä?", "answer": "23 tarraa", "accept": "23", "trap": "5" }
+  ]
+}

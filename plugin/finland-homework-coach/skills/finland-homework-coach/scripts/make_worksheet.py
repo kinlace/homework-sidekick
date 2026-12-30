@@ -54,6 +54,14 @@ give an answer away. Up to 3 strings, each 80 characters or fewer, printed in a 
 end of the child's page. The script refuses more than 3, a longer string, Chinese characters
 and error codes such as R1 or V2 (those stay in the chat with the parent).
 
+"hint" on a problem and "teach_back" on the sheet are for the --page file in everyday practice; the
+printed sheet and mock exams leave them out. A hint is one guiding question (160 characters or
+fewer), shown after the first check when the answer is not recognised, before one more try.
+"teach_back": {"ask": "Mistä sanoista tiedät, milloin lasket plussaa ja milloin miinusta?",
+"model": "Jäljellä: osa on otettu pois, siis miinusta. Yhteensä: kaikki yhteen, siis plussaa."} (300 characters each) ends the page: the child
+explains the idea, then sees the model. Both are in the school's language. The script refuses
+Chinese characters in them and a hint that contains the answer.
+
 "school_language" sets every word the script itself prints on the child's page (Nimi/Namn,
 Päivä/Datum, Vastaus/Svar, the koe score line and the carry_over box title "Muista viime
 kerrasta" / "Kom ihåg från förra gången"). The answer page follows "language".
@@ -136,6 +144,74 @@ def carry_over(data):
     return items
 
 
+# The hints and the closing question on the child's web page. Everyday practice only. Keep in step
+# with mcp-server/src/sheet.ts.
+MAX_HINT_CHARS = 160
+MAX_TEACH_CHARS = 300
+
+
+def child_text(what, v, most):
+    if not isinstance(v, str) or not v.strip():
+        sys.exit(f"{what} is empty")
+    if len(v) > most:
+        sys.exit(f"{what} is {len(v)} characters, at most {most} are allowed; shorten it")
+    if CARRY_CJK.search(v):
+        sys.exit(f"{what} has Chinese characters; write it for the child in the school's language")
+
+
+def plain(s):
+    s = str(s).lower().replace(",", ".").replace("\u2212", "-").replace("\u2013", "-")
+    return re.sub("(?<=[0-9])[ \u00a0](?=[0-9]{3}(?![0-9]))", "", s)
+
+
+def holds(text, v):
+    """Whether text holds v as separate words. Both come from plain()."""
+    def at(i):
+        return text[i] if 0 <= i < len(text) else ""
+
+    def wordy(i, step):
+        # 18 is not in 18.5
+        return at(i).isalnum() or (at(i) == "." and at(i + step).isnumeric())
+
+    return any(text.startswith(v, i) and not wordy(i - 1, -1) and not wordy(i + len(v), 1)
+               for i in range(len(text) - len(v) + 1))
+
+
+def gives_away(hint, p):
+    """Whether the hint holds the answer or another accepted answer, with or without its unit.
+
+    What the problem itself already says may be repeated.
+    """
+    said, text = plain(p["text"]), plain(hint)
+    for raw in [p.get("answer") or "", *re.split("[;\n]| / ", str(p.get("accept") or ""))]:
+        v = plain(raw).strip().rstrip(".")
+        number = re.match("(-?[0-9]+(?:\\.[0-9]+)?)[ \u00a0]*(?:[^\\W\\d_]|[€%°])", v)
+        for value in [v, number.group(1)] if number else [v]:
+            # Short words such as "on" turn up in any hint.
+            if not value or (len(value) < 4 and not any(c.isnumeric() for c in value)):
+                continue
+            if not holds(said, value) and holds(text, value):
+                return True
+    return False
+
+
+def coaching(data):
+    for i, p in enumerate(data.get("problems") or [], 1):
+        if p.get("hint") is None:
+            continue
+        child_text(f"problem {i}: hint", p["hint"], MAX_HINT_CHARS)
+        if gives_away(p["hint"], p):
+            sys.exit(f"problem {i}: the hint gives the answer away; ask about the word or the step "
+                     "to look at again instead")
+    teach = data.get("teach_back")
+    if teach is None:
+        return
+    if not isinstance(teach, dict):
+        sys.exit("teach_back must have ask and model")
+    child_text("teach_back ask", teach.get("ask"), MAX_TEACH_CHARS)
+    child_text("teach_back model", teach.get("model"), MAX_TEACH_CHARS)
+
+
 def build(data):
     mode = data.get("mode") or "harjoitus"
     if mode not in ("harjoitus", "koe"):
@@ -165,6 +241,8 @@ def build(data):
         if p.get("trap") and norm(p["trap"]) == norm(p.get("answer")):
             sys.exit(f"problem {i}: trap answer equals the correct answer ({p['trap']}); "
                      "change the numbers so the old mistake gives a different result")
+    if not koe:
+        coaching(data)
     if koe:
         pts = [points(p, i) for i, p in enumerate(problems, 1)]
         top = sum(v for v, p in zip(pts, problems) if not p.get("bonus"))
@@ -285,12 +363,16 @@ def exam_payload(data):
         out["i"] = str(data["instructions"])
     if data.get("carry_over"):
         out["k"] = data["carry_over"]
+    if not koe and data.get("teach_back"):
+        out["x"] = {"q": data["teach_back"]["ask"], "a": data["teach_back"]["model"]}
     out["p"] = []
     for i, p in enumerate(data["problems"], 1):
         q = {"q": str(p["text"])}
         for short, name in (("a", "answer"), ("c", "accept"), ("n", "parent_note")):
             if p.get(name):
                 q[short] = str(p[name])
+        if not koe and p.get("hint"):
+            q["h"] = p["hint"]
         q["p"] = points(p, i) if koe else 1
         q["w"] = int(p.get("work_lines", 2)) if koe else 1
         if koe and p.get("bonus"):

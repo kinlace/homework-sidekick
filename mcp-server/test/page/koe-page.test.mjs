@@ -485,3 +485,135 @@ describe("everyday practice", () => {
     expect(hint(page, 2)).toContain("näyttää oikealta");
   });
 });
+
+describe("hints and the closing explanation in everyday practice", () => {
+  const TEACH = { q: "Mistä tiedät, että lasketaan miinuslasku?", a: "Sana jäljellä kertoo sen." };
+  const HINT = "Onko rahaa enemmän vai vähemmän?";
+  const practice = (over = {}) => ({
+    m: 1, s: "fi", l: "zh", x: TEACH,
+    p: [q({ q: "Paljonko rahaa on jäljellä?", a: "18 euroa", c: "18", h: HINT }),
+      q({ q: "Montako on yhteensä?", a: "23", h: "Tuleeko lisää?" }),
+      q({ q: "Miksi? Perustele.", a: "Koska on kylmä." })],
+    ...over,
+  });
+  const start = (e, answers, options) => {
+    const page = openPage({ hash: link(e), ...options });
+    answers.forEach((a, i) => page.answer(i + 1, a));
+    page.press(e.s === "sv" ? "Kontrollera svaren" : "Tarkista vastaukset");
+    return page;
+  };
+
+  it("shows neither hints nor the explanation before the first check", () => {
+    const page = openPage({ hash: link(practice()) });
+    for (const t of [HINT, TEACH.q, TEACH.a]) expect(page.text).not.toContain(t);
+  });
+
+  it("gives a hint and one more try, without any model answer, then the answers", () => {
+    const page = start(practice(), ["42", "23", "En tiedä"]);
+    expect(page.question(1).textContent).toContain(HINT);
+    expect(page.question(2).textContent).toContain("✓ Oikein");
+    expect(page.question(2).textContent).not.toContain("Tuleeko lisää?");
+    for (const t of ["18", "Koska on kylmä", "Mallivastaus:", "Ei vielä", TEACH.q]) expect(page.text).not.toContain(t);
+    expect(page.byText("Tarkista vastaukset")).toHaveLength(0);
+    page.answer(1, "18 euroa");
+    page.press("Tarkista uudestaan");
+    expect(hint(page, 1)).toContain("vihjeen avulla");
+    expect(hint(page, 2)).not.toContain("vihjeen avulla");
+    expect(page.question(3).textContent).toContain("Koska on kylmä.");
+    expect(page.text).not.toContain(HINT);
+  });
+
+  it("goes straight to the answers when nothing needs a hint", () => {
+    expect(start(practice(), ["18", "23", "En tiedä"]).question(3).textContent).toContain("Koska on kylmä.");
+  });
+
+  it("hints at a blank answer too, and asks about blanks only once", () => {
+    const page = start(practice(), ["", "23", "x"]);
+    page.press("Tarkista silti");
+    expect(page.question(1).textContent).toContain(HINT);
+    page.press("Tarkista uudestaan");
+    expect(page.byText("Tarkista silti")).toHaveLength(0);
+    expect(page.question(1).textContent).toContain("18 euroa");
+  });
+
+  it("does not praise an answer that stayed the same, nor mark it right by itself", () => {
+    const page = start(practice(), ["42", "23", "x"]);
+    page.press("Tarkista uudestaan");
+    expect(page.question(1).textContent).not.toContain("vihjeen avulla");
+    expect(page.question(1).textContent).toContain("Merkitse itse");
+  });
+
+  it("keeps the step and the answers when the page is opened again, and starts over clean", () => {
+    const storage = new Map();
+    start(practice(), ["42", "23", "x"], { storage });
+    const again = openPage({ hash: link(practice()), storage });
+    expect(again.question(1).textContent).toContain(HINT);
+    again.press("Aloita alusta");
+    again.press("Kyllä, aloita alusta");
+    expect(again.text).not.toContain(HINT);
+    expect(again.byText("Tarkista vastaukset")).toHaveLength(1);
+  });
+
+  it("says nothing about a corrected answer until the second check, also after a reload", () => {
+    const storage = new Map();
+    start(practice(), ["42", "23", "x"], { storage }).answer(1, "18");
+    const again = openPage({ hash: link(practice()), storage });
+    expect(again.question(1).textContent).toContain(HINT);
+    expect(again.question(1).textContent).not.toContain("Oikein");
+    expect(again.question(2).textContent).toContain("✓ Oikein");
+  });
+
+  it("ends with the child explaining, with the model only when asked for, and never counts it", () => {
+    const storage = new Map();
+    const page = start(practice(), ["18", "23", "x"], { storage });
+    expect(page.text).toContain(TEACH.q);
+    expect(page.text).not.toContain(TEACH.a);
+    expect(page.text).toContain("3 tehtävää");
+    page.press("Näytä malliselitys");
+    expect(page.text).toContain(TEACH.a);
+    expect(page.byText("Näytä malliselitys")).toHaveLength(0);
+    expect(openPage({ hash: link(practice()), storage }).text).toContain(TEACH.a);
+  });
+
+  it("works in the review three days later", () => {
+    const page = start(practice({ p: practice().p.slice(0, 2) }), ["42", "23"]);
+    page.press("Tarkista uudestaan");
+    page.press("✗ Ei vielä");
+    page.go(missedOf(page));
+    expect(page.text).not.toContain(HINT);
+    page.answer(1, "41");
+    page.press("Tarkista vastaukset");
+    expect(page.question(1).textContent).toContain(HINT);
+  });
+
+  it("keeps mock exams, old links and odd data as before", () => {
+    const koe = practice({ m: undefined });
+    const page = start(koe, ["42", "23", "x"]);
+    for (const t of [HINT, TEACH.q]) expect(page.text).not.toContain(t);
+    expect(page.question(1).textContent).toContain("18 euroa");
+    for (const x of [undefined, null, 5, "x", {}, { q: "a" }, { q: 1, a: 2 }, []]) {
+      const odd = start(practice({ x, p: [q({ h: { a: 1 } })] }), ["väärin"]);
+      expect(odd.question(1).textContent).toContain("Mallivastaus");
+      expect(odd.text).not.toContain("opettaja");
+    }
+  });
+
+  it("keeps hostile hints and explanations as text", () => {
+    const bad = '<img src=x onerror=alert(1)><script>x</script>';
+    const page = start(practice({ x: { q: bad, a: bad }, p: [q({ h: bad })] }), ["väärin"]);
+    expect(page.text).toContain(bad);
+    page.press("Tarkista uudestaan");
+    page.press("Näytä malliselitys");
+    expect(page.tags().has("img")).toBe(false);
+    expect(page.tags().has("script")).toBe(false);
+  });
+
+  it("is all Swedish for a Swedish school", () => {
+    const page = start(practice({ s: "sv" }), ["42", "23", "x"]);
+    expect(page.text).toContain("Fundera en stund till");
+    page.press("Kontrollera igen");
+    expect(page.text).toContain("Nu är det du som är läraren");
+    page.press("Visa ett exempel");
+    expect(page.text).toContain("Lär ut det här");
+  });
+});

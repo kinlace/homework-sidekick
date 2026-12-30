@@ -7,6 +7,8 @@ export interface Problem {
   parent_note?: string;
   answer?: string;
   work_lines?: number;
+  /** Everyday practice only, web page only: a guiding question for the child after the first try, in the school's language. */
+  hint?: string;
   trap?: string;
   trap_note?: string;
   /** Mock exam only: points for this problem, a whole number 1–20. Default 1. */
@@ -108,6 +110,8 @@ export interface Sheet {
   keywords?: Array<[string, string]> | string[][];
   /** Reminders for the child from last time, in the school's language: up to 3 strings of at most 80 characters, on the child's page. */
   carry_over?: string[];
+  /** Everyday practice only, web page only: the child explains the idea at the end, in the school's language. */
+  teach_back?: { ask: string; model: string };
   problems: Problem[];
 }
 
@@ -200,6 +204,70 @@ function carryOver(data: Sheet): string[] {
   return items;
 }
 
+/** The hints and the closing question on the child's web page. Everyday practice only. Keep in step with make_worksheet.py. */
+export const MAX_HINT_CHARS = 160;
+export const MAX_TEACH_CHARS = 300;
+
+function childText(what: string, v: unknown, max: number): void {
+  if (typeof v !== "string" || !v.trim()) throw new SheetError(`${what} is empty`);
+  const n = [...v].length;
+  if (n > max) throw new SheetError(`${what} is ${n} characters, at most ${max} are allowed; shorten it`);
+  if (CARRY_CJK.test(v)) {
+    throw new SheetError(`${what} has Chinese characters; write it for the child in the school's language`);
+  }
+}
+
+const plain = (s: string) =>
+  s.toLowerCase().replaceAll(",", ".").replace(/[−–]/g, "-").replace(/(?<=[0-9])[ \u00a0](?=[0-9]{3}(?![0-9]))/g, "");
+
+/** Whether `inside` holds `value` as separate words. Both come from plain(). */
+function holds(inside: string, value: string): boolean {
+  const text = [...inside];
+  const v = [...value];
+  const wordy = (i: number, step: number) => {
+    const c = text[i] ?? "";
+    // 18 is not in 18.5
+    return /[\p{L}\p{N}]/u.test(c) || (c === "." && /\p{N}/u.test(text[i + step] ?? ""));
+  };
+  for (let i = 0; i + v.length <= text.length; i++) {
+    if (v.every((c, j) => text[i + j] === c) && !wordy(i - 1, -1) && !wordy(i + v.length, 1)) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether the hint holds the answer or another accepted answer, with or without its unit. What the
+ * problem itself already says may be repeated.
+ */
+function givesAway(hint: string, p: Problem): boolean {
+  const said = plain(p.text);
+  const values = [p.answer ?? "", ...(p.accept ?? "").split(/;|\n| \/ /)].flatMap((raw) => {
+    const v = plain(raw).trim().replace(/\.+$/, "");
+    const number = /^(-?[0-9]+(?:\.[0-9]+)?)[ \u00a0]*[\p{L}€%°]/u.exec(v);
+    return number ? [v, number[1]] : [v];
+  });
+  return values.some((v) => {
+    // Short words such as "on" turn up in any hint.
+    if (!v || ([...v].length < 4 && !/\p{N}/u.test(v))) return false;
+    return !holds(said, v) && holds(plain(hint), v);
+  });
+}
+
+function coaching(data: Sheet): void {
+  (data.problems ?? []).forEach((p, idx) => {
+    if (p.hint === undefined || p.hint === null) return;
+    childText(`problem ${idx + 1}: hint`, p.hint, MAX_HINT_CHARS);
+    if (givesAway(p.hint, p)) {
+      throw new SheetError(
+        `problem ${idx + 1}: the hint gives the answer away; ask about the word or the step to look at again instead`,
+      );
+    }
+  });
+  if (data.teach_back === undefined || data.teach_back === null) return;
+  childText("teach_back ask", data.teach_back.ask, MAX_TEACH_CHARS);
+  childText("teach_back model", data.teach_back.model, MAX_TEACH_CHARS);
+}
+
 export function makePracticeSheet(data: Sheet): string {
   const mode = data.mode || "harjoitus";
   if (mode !== "harjoitus" && mode !== "koe") {
@@ -238,6 +306,7 @@ export function makePracticeSheet(data: Sheet): string {
       );
     }
   });
+  if (!koe) coaching(data);
   let pts: number[] = [];
   if (koe) {
     pts = problems.map((p, idx) => points(p, idx + 1));

@@ -1,0 +1,5 @@
+{
+  "mode": "koe",
+  "teach_back": { "ask": "中文", "model": "" },
+  "problems": [{ "text": "Mikä on 6 · 7?", "answer": "42", "hint": "Se on 42." }]
+}
