@@ -106,7 +106,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Tonight's tutoring card is now a card in the chat, with buttons: copy the practice link for your child, look at the practice page, or choose how you want to help. One new read-only tool, show_tutoring_card, shows the card. It stores nothing.",
+        "release_notes": "Tonight's tutoring card is now a card in the chat, with buttons: copy the practice link for your child, look at the practice page, or choose how you want to help. One new read-only tool, show_tutoring_card, shows the card. It stores nothing. For puzzles and other hard problems, the parent now gets the key insight, a few steps to ask through with what to do when the child is stuck, and the answer to check against.",
         "translations": {
           "zh-CN": {
             "subtitle": "孩子的外语作业，拍一张就能看懂",
