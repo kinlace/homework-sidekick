@@ -48,7 +48,7 @@ Leave the child's name, other people's names, the school and the class out of ev
 /** Comes back just before the reply is written, when long skill instructions are easiest to forget. */
 const REPLY_CHECK =
   "If the parent sent work the child has done, check your reply before sending it: " +
-  "(1) tasks the child left blank: say they are not done yet and what they ask, without the answer, unless the parent asked for it; " +
+  "(1) tasks the child left blank: say they are not done yet and what they ask, without the answer, unless the parent asked for it or it is a puzzle or other problem that needs a non-obvious insight (not an ordinary one- or two-step problem): then give the key insight, the steps to ask through and the answer, marked for the parent only; " +
   "(2) units: look again at each blank with no unit printed after it, where the child has to write the unit. " +
   "A right number with a wrong unit (cm where ml was asked, dm where l was asked) is a mistake and goes in the table. " +
   "Whether or not you could read them, add one line after the table asking the parent to look at those units, " +
